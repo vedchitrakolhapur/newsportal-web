@@ -1,0 +1,15 @@
+{
+  "id": 1,
+  "question": "आजचा क्रिकेट सामना कोण जिंकेल?",
+  "options": [
+    "MI",
+    "RCB",
+    "CSK",
+    "KKR"
+  ],
+  "isActive": true,
+  "showHome": false,
+  "showArticle": true,
+  "paraNum": 2,
+  "updated_at": 1795931976
+}
