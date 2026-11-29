@@ -8,8 +8,8 @@
     "KKR"
   ],
   "isActive": true,
-  "showHome": false,
-  "showArticle": true,
+  "showHome": true,
+  "showArticle": false,
   "paraNum": 2,
-  "updated_at": 1795931976
+  "updated_at": 1795931996
 }
