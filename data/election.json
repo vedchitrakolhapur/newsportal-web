@@ -1,0 +1,82 @@
+{
+  "isActive": "Yes",
+  "electionName": "आजरा नगरपंचयात निवडणुक 2026",
+  "featuredImage": "",
+  "totalSeats": "2",
+  "unopposedSeats": "1",
+  "parties": [
+    {
+      "name": "श्री देव सत्ताधारी आघाडी",
+      "logo": ""
+    },
+    {
+      "name": "श्री चाळोबा विकास आघाडी",
+      "logo": ""
+    },
+    {
+      "name": "परिवर्तन आघाडी",
+      "logo": ""
+    }
+  ],
+  "lists": [
+    {
+      "listName": "प्रभाग 3",
+      "candidates": [
+        {
+          "name": "राहुल माने",
+          "party": "श्री देव सत्ताधारी आघाडी",
+          "votes": "",
+          "icon": "",
+          "isLeading": false,
+          "isWinner": false
+        },
+        {
+          "name": "प्रतीक पाटील",
+          "party": "श्री चाळोबा विकास आघाडी",
+          "votes": "",
+          "icon": "",
+          "isLeading": false,
+          "isWinner": false
+        },
+        {
+          "name": "रमेश यादव",
+          "party": "परिवर्तन आघाडी",
+          "votes": "",
+          "icon": "",
+          "isLeading": false,
+          "isWinner": false
+        }
+      ]
+    },
+    {
+      "listName": "प्रभाग 7",
+      "candidates": [
+        {
+          "name": "आरती पाटील",
+          "party": "श्री देव सत्ताधारी आघाडी",
+          "votes": "",
+          "icon": "",
+          "isLeading": false,
+          "isWinner": false
+        },
+        {
+          "name": "गीता राणे",
+          "party": "श्री चाळोबा विकास आघाडी",
+          "votes": "",
+          "icon": "",
+          "isLeading": false,
+          "isWinner": false
+        },
+        {
+          "name": "मधू देसाई",
+          "party": "परिवर्तन आघाडी",
+          "votes": "",
+          "icon": "",
+          "isLeading": false,
+          "isWinner": false
+        }
+      ]
+    }
+  ],
+  "updated_at": 1795933562
+}
