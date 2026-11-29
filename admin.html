@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>News Portal Admin Dashboard</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Mukta', sans-serif; background: #f0f2f5; margin: 0; padding: 0; color: #333; }
+    * { box-sizing: border-box; }
+
+    /* Login Screen */
+    #loginScreen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+    .login-box { background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 380px; }
+    .login-box h2 { margin-top: 0; text-align: center; color: #000080; }
+
+    /* Main App */
+    #appScreen { display: none; }
+    .header { background: #000080; color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 10px; }
+    .header h2 { margin: 0; font-size: 20px; }
+    .header-actions { display: flex; gap: 10px; }
+    .container { padding: 20px; max-width: 1050px; margin: 0 auto; }
+
+    .tab-container { display: flex; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 20px; border-radius: 8px; overflow-x: auto; }
+    .tab-btn { flex: 1; text-align: center; padding: 14px 12px; font-weight: bold; cursor: pointer; color: #666; transition: 0.2s; border-bottom: 3px solid transparent; font-size: 15px; white-space: nowrap; }
+    .tab-btn.active { color: #000080; border-bottom: 3px solid #000080; background: #f8f9fa; }
+
+    .btn { background: #007bff; color: white; border: none; padding: 9px 18px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 7px; font-family: 'Mukta', sans-serif; }
+    .btn-success { background: #28a745; }
+    .btn-danger { background: #dc3545; padding: 6px 12px; font-size: 13px; }
+    .btn-edit { background: #ffc107; color: #000; padding: 6px 12px; font-size: 13px; }
+    .btn-outline { background: transparent; border: 1px solid #007bff; color: #007bff; }
+    .btn:hover:not(:disabled) { opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .table-responsive { overflow-x: auto; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-top: 15px; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; font-size: 15px; }
+    th { background: #f8f9fa; font-weight: 700; color: #000080; }
+    td img { width: 60px; height: 40px; object-fit: cover; border-radius: 4px; }
+    .news-title-cell { max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; display: none; flex-direction: column; overflow-y: auto; }
+    .modal-header { background: #000080; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 2001; }
+    .modal-close { background: none; border: none; color: white; font-size: 26px; cursor: pointer; }
+    .modal-body { padding: 20px; overflow-y: auto; flex: 1; max-width: 900px; margin: 0 auto; width: 100%; }
+
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-weight: bold; margin-bottom: 6px; color: #444; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="url"], input[type="number"], textarea, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; font-family: 'Mukta', sans-serif;
+    }
+    #quillEditor { height: 380px; background: white; font-family: 'Mukta', sans-serif; font-size: 16px; }
+    .img-upload-box { border: 2px dashed #ccc; padding: 18px; text-align: center; cursor: pointer; background: #fafafa; border-radius: 6px; }
+    .img-preview { max-width: 100%; max-height: 180px; border-radius: 6px; display: none; margin-top: 10px; }
+
+    #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.92); z-index: 3000; display: none; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; color: #000080; font-weight: bold; }
+    .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #000080; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 10px; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .accordion { background: #fff; color: #000080; cursor: pointer; padding: 15px 20px; width: 100%; border: 1px solid #ddd; text-align: left; font-size: 17px; font-weight: bold; border-radius: 8px; margin-top: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .accordion.active { background: #f8f9fa; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: none; }
+    .panel { padding: 20px; display: none; background: white; border: 1px solid #ddd; border-top: none; border-radius: 0 0 8px 8px; margin-bottom: 15px; }
+
+    .switch { position: relative; display: inline-block; width: 50px; height: 26px; vertical-align: middle; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #ccc; transition: .3s; border-radius: 26px; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background: white; transition: .3s; border-radius: 50%; }
+    input:checked + .slider { background: #28a745; }
+    input:checked + .slider:before { transform: translateX(24px); }
+
+    .ad-type-toggle { display: flex; gap: 15px; margin-bottom: 10px; }
+    .ad-type-toggle label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: normal; }
+    .dynamic-ad-box { border: 1px dashed #007bff; padding: 15px; border-radius: 6px; margin-bottom: 15px; position: relative; background: #fdfdfd; }
+    .poll-option-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+
+    .election-card { background: #fafafa; border: 1px dashed #ccc; padding: 15px; border-radius: 8px; margin-bottom: 15px; position: relative; }
+    .party-row-grid { display: grid; grid-template-columns: 1fr 110px 45px; gap: 10px; align-items: center; background: white; padding: 10px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 10px; }
+    .cand-row-grid { display: grid; grid-template-columns: 170px 135px 95px minmax(160px, 1fr) 65px 65px 38px; gap: 8px; align-items: center; background: white; padding: 8px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 8px; overflow-x: auto; }
+    .square-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 6px; }
+    .thumb-container { position: relative; width: 40px; height: 40px; background: #f0f0f0; border-radius: 6px; border: 1px solid #ccc; display: inline-block; }
+    .thumb-container img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
+    .thumb-remove { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; background: #dc3545; color: white; border-radius: 50%; border: none; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  </style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <div id="loader-text">Loading...</div>
+</div>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h2><i class="fas fa-newspaper"></i> News Portal Admin</h2>
+    <div class="form-group">
+      <label>Admin Password (ADMIN_KEY)</label>
+      <input type="password" id="adminPassInput" placeholder="पासवर्ड टाका..." onkeydown="if(event.key==='Enter') login()">
+    </div>
+    <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="login()">लॉगिन करा</button>
+    <p id="loginErr" style="color:#dc3545; font-size:14px; text-align:center; margin-top:10px;"></p>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="appScreen">
+  <div class="header">
+    <h2><i class="fas fa-newspaper"></i> News Portal Admin</h2>
+    <div class="header-actions">
+      <button class="btn btn-outline" style="color:white; border-color:white;" onclick="openSettingsModal()">
+        <i class="fas fa-cog"></i> Settings
+      </button>
+      <button class="btn btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="tab-container">
+      <div id="tabNews" class="tab-btn active" onclick="switchTab('news')"><i class="fas fa-list"></i> बातम्या (News)</div>
+      <div id="tabAds" class="tab-btn" onclick="switchTab('ads')"><i class="fas fa-ad"></i> जाहिराती (Ads)</div>
+      <div id="tabPolls" class="tab-btn" onclick="switchTab('polls')"><i class="fas fa-chart-pie"></i> पोल (Polls)</div>
+      <div id="tabElection" class="tab-btn" onclick="switchTab('election')"><i class="fas fa-vote-yea"></i> निवडणूक निकाल</div>
+      <div id="tabPages" class="tab-btn" onclick="switchTab('pages')"><i class="fas fa-file-alt"></i> पेजेस (Pages)</div>
+    </div>
+
+    <!-- 1. NEWS SECTION -->
+    <div id="sectionNews">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h3 style="margin:0;">प्रकाशित बातम्या</h3>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-outline" onclick="loadNewsData()"><i class="fas fa-sync"></i> Refresh</button>
+          <button class="btn btn-success" onclick="openNewsModal()"><i class="fas fa-plus"></i> नवीन बातमी जोडा</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>क्र.</th>
+              <th>Image</th>
+              <th>बातमीचे शीर्षक (Title)</th>
+              <th>कॅटेगरी</th>
+              <th>तारीख</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="newsTableBody"></tbody>
+        </table>
+      </div>
+      <div id="paginationControls" style="display:flex; justify-content:center; gap:10px; margin-top:20px;"></div>
+    </div>
+
+    <!-- 2. ADS SECTION -->
+    <div id="sectionAds" style="display:none;">
+      <button class="accordion"><span><i class="fas fa-window-restore"></i> 1. Popup Ad (वेबसाईट उघडल्यावर)</span> <i class="fas fa-chevron-down"></i></button>
+      <div class="panel">
+        <div class="form-group" style="display:flex; align-items:center; gap:15px;">
+          <label style="margin:0;">जाहिरात चालू/बंद:</label>
+          <label class="switch"><input type="checkbox" id="adPopupStatus"><span class="slider"></span></label>
+        </div>
+        <div class="ad-type-toggle">
+          <label><input type="radio" name="popupType" value="image" checked onchange="toggleAdInput('Popup')"> Upload Banner Image</label>
+          <label><input type="radio" name="popupType" value="code" onchange="toggleAdInput('Popup')"> HTML / Script Code</label>
+        </div>
+        <div class="form-group" id="popupImageUploadBox">
+          <div class="img-upload-box" onclick="document.getElementById('popupImgInput').click()">
+            <i class="fas fa-cloud-upload-alt" style="font-size:24px; color:#888;"></i>
+            <p style="margin:5px 0; color:#666;">बॅनर फोटो निवडण्यासाठी क्लिक करा</p>
+            <img id="popupImgPreview" class="img-preview" src="">
+          </div>
+          <input type="file" id="popupImgInput" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'popupImgUrl', 'popupImgPreview')">
+          <input type="hidden" id="popupImgUrl">
+        </div>
+        <div class="form-group" id="popupCodeBox" style="display:none;">
+          <textarea id="popupAdCode" rows="4" placeholder="येथे AdSense किंवा HTML कोड पेस्ट करा..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>जाहिरातीची लिंक (पर्यायी):</label>
+          <input type="text" id="adPopupLink" placeholder="उदा. 8007262504 किंवा https://...">
+        </div>
+      </div>
+
+      <button class="accordion"><span><i class="fas fa-align-left"></i> 2. In-Article Ads (बातमीच्या मध्ये)</span> <i class="fas fa-chevron-down"></i></button>
+      <div class="panel">
+        <div id="inArticleAdsContainer"></div>
+        <button class="btn btn-outline" style="margin-top:10px;" onclick="addInArticleAdBlock()"><i class="fas fa-plus"></i> आणखी एक जाहिरात जोडा</button>
+      </div>
+
+      <button class="accordion"><span><i class="fas fa-shoe-prints"></i> 3. Footer Ad (बातमी संपल्यानंतर)</span> <i class="fas fa-chevron-down"></i></button>
+      <div class="panel">
+        <div class="form-group" style="display:flex; align-items:center; gap:15px;">
+          <label style="margin:0;">जाहिरात चालू/बंद:</label>
+          <label class="switch"><input type="checkbox" id="adFooterStatus"><span class="slider"></span></label>
+        </div>
+        <div class="ad-type-toggle">
+          <label><input type="radio" name="footerType" value="image" checked onchange="toggleAdInput('Footer')"> Upload Banner Image</label>
+          <label><input type="radio" name="footerType" value="code" onchange="toggleAdInput('Footer')"> HTML / Script Code</label>
+        </div>
+        <div class="form-group" id="footerImageUploadBox">
+          <div class="img-upload-box" onclick="document.getElementById('footerImgInput').click()">
+            <i class="fas fa-cloud-upload-alt" style="font-size:24px; color:#888;"></i>
+            <p style="margin:5px 0; color:#666;">बॅनर फोटो निवडण्यासाठी क्लिक करा</p>
+            <img id="footerImgPreview" class="img-preview" src="">
+          </div>
+          <input type="file" id="footerImgInput" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'footerImgUrl', 'footerImgPreview')">
+          <input type="hidden" id="footerImgUrl">
+        </div>
+        <div class="form-group" id="footerCodeBox" style="display:none;">
+          <textarea id="footerAdCode" rows="4" placeholder="येथे AdSense किंवा HTML कोड पेस्ट करा..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>जाहिरातीची लिंक (पर्यायी):</label>
+          <input type="text" id="adFooterLink" placeholder="उदा. 8007262504 किंवा https://...">
+        </div>
+      </div>
+
+      <button class="btn btn-success" style="width:100%; justify-content:center; padding:14px; font-size:17px; margin-top:20px;" onclick="saveAdsConfig()">
+        <i class="fas fa-save"></i> सर्व जाहिराती सेव्ह करा
+      </button>
+    </div>
+
+    <!-- 3. POLLS SECTION -->
+    <div id="sectionPolls" style="display:none;">
+      <div style="background:white; padding:25px; border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:2px solid #f0f2f5; padding-bottom:15px;">
+          <h3 style="margin:0; color:#000080;"><i class="fas fa-poll"></i> जनमत कौल (Cloudflare D1 Poll)</h3>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label style="margin:0;">पोल चालू/बंद:</label>
+            <label class="switch"><input type="checkbox" id="pollStatus"><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>पोलचा मुख्य प्रश्न (Question):</label>
+          <input type="text" id="pollQuestion" placeholder="उदा. आजचा सामना कोण जिंकेल?">
+        </div>
+        <div style="background:#fafafa; padding:15px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+          <label>पोलचे पर्याय:</label>
+          <div id="pollOptionsContainer"></div>
+          <button class="btn btn-outline" style="margin-top:8px; padding:6px 12px; font-size:14px;" onclick="addPollOption()">
+            <i class="fas fa-plus"></i> आणखी पर्याय जोडा
+          </button>
+        </div>
+        <div style="background:#f8f9fa; padding:18px; border-radius:8px; border:1px dashed #ccc;">
+          <label style="color:#000080;">पोल कुठे दाखवायचा?</label>
+          <div style="display:flex; gap:25px; align-items:center; margin-top:10px; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; gap:8px; font-weight:normal; cursor:pointer;">
+              <input type="checkbox" id="pollShowHome" style="width:18px; height:18px;"> होमपेजवर दाखवा
+            </label>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:normal; cursor:pointer;">
+                <input type="checkbox" id="pollShowArticle" style="width:18px; height:18px;" onchange="document.getElementById('pollParaConfig').style.display=this.checked?'flex':'none'"> बातमीमध्ये दाखवा
+              </label>
+              <div id="pollParaConfig" style="display:none; align-items:center; gap:6px;">
+                <span>(पॅराग्राफ क्र.:</span>
+                <input type="number" id="pollParaNum" value="4" min="1" style="width:65px; padding:5px; text-align:center;">
+                <span>)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-success" style="width:100%; justify-content:center; padding:14px; font-size:17px; margin-top:20px;" onclick="savePollConfig()">
+          <i class="fas fa-save"></i> पोल सेव्ह आणि पब्लिश करा
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. ELECTION SECTION -->
+    <div id="sectionElection" style="display:none;">
+      <div style="background:white; padding:25px; border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:2px solid #f0f2f5; padding-bottom:15px;">
+          <h3 style="margin:0; color:#000080;"><i class="fas fa-vote-yea"></i> निवडणूक निकाल लाइव्ह अपडेट्स</h3>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label style="margin:0;">बॅनर Active:</label>
+            <label class="switch"><input type="checkbox" id="elIsActive"><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>निवडणुकीचे नाव:</label>
+          <input type="text" id="elElectionName" placeholder="उदा. विधानसभा निवडणूक २०२६">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+          <div class="form-group"><label>एकूण जागा:</label><input type="number" id="elTotalSeats"></div>
+          <div class="form-group"><label>बिनविरोध जागा:</label><input type="number" id="elUnopposedSeats"></div>
+        </div>
+        <div class="form-group">
+          <label>मुख्य बॅनर फोटो:</label>
+          <div class="img-upload-box" onclick="document.getElementById('elImgInput').click()">
+            <i class="fas fa-cloud-upload-alt" style="font-size:24px; color:#888;"></i>
+            <p style="margin:5px 0; color:#666;">बॅनर फोटो निवडण्यासाठी क्लिक करा</p>
+            <img id="elImgPreview" class="img-preview" src="">
+            <input type="hidden" id="elFeaturedImage">
+          </div>
+          <input type="file" id="elImgInput" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'elFeaturedImage', 'elImgPreview')">
+        </div>
+        <div style="background:#fafafa; padding:15px; border-radius:8px; border:1px solid #eee; margin-bottom:20px;">
+          <label><i class="fas fa-flag"></i> पक्ष / पॅनल नोंदणी:</label>
+          <div id="elPartiesContainer" style="margin-top:10px;"></div>
+          <button class="btn btn-outline" style="padding:6px 12px; font-size:14px;" onclick="addElectionPartyBlock()"><i class="fas fa-plus"></i> पक्ष जोडा</button>
+        </div>
+        <div style="background:#fff; padding:15px; border-radius:8px; border:1px solid #ddd;">
+          <label style="color:#000080;"><i class="fas fa-list-ol"></i> मतदारसंघ / वॉर्ड आणि उमेदवार:</label>
+          <div id="elListsContainer" style="margin-top:15px;"></div>
+          <button class="btn" style="margin-top:10px;" onclick="addElectionListBlock()"><i class="fas fa-plus"></i> नवीन वॉर्ड जोडा</button>
+        </div>
+        <button class="btn btn-success" style="width:100%; justify-content:center; padding:14px; font-size:17px; margin-top:25px;" onclick="saveElectionLiveConfig()">
+          <i class="fas fa-save"></i> संपूर्ण निवडणूक डेटा पब्लिश करा
+        </button>
+      </div>
+    </div>
+
+    <!-- 5. STATIC PAGES SECTION -->
+    <div id="sectionPages" style="display:none;">
+      <div style="background:white; padding:25px; border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
+        <h3 style="margin-top:0; color:#000080;"><i class="fas fa-file-alt"></i> वेबसाईट पेजेस (About, Privacy, ToC)</h3>
+        <div class="form-group">
+          <label>पेज निवडा:</label>
+          <select id="selectPageKey" onchange="loadActivePageContent()">
+            <option value="about">आमच्याबद्दल (About Us)</option>
+            <option value="privacy">Privacy Policy</option>
+            <option value="toc">Terms & Conditions (ToC)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>पेजचा मजकूर (HTML किंवा साधा मजकूर):</label>
+          <textarea id="pageTextContent" rows="14" placeholder="येथे मजकूर लिहा..."></textarea>
+        </div>
+        <button class="btn btn-success" style="width:100%; justify-content:center; padding:14px; font-size:17px;" onclick="saveStaticPagesData()">
+          <i class="fas fa-save"></i> हे पेज पब्लिश करा
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== NEWS MODAL ==================== -->
+<div id="newsModal" class="modal-overlay">
+  <div class="modal-header">
+    <h3 id="modalTitle" style="margin:0;"><i class="fas fa-edit"></i> बातमी जोडा</h3>
+    <button class="modal-close" onclick="closeNewsModal()">&times;</button>
+  </div>
+  <div class="modal-body">
+    <input type="hidden" id="editNewsId" value="">
+    <div class="form-group">
+      <label>बातमीचे शीर्षक (Title):</label>
+      <input type="text" id="newsTitle" placeholder="येथे मुख्य शीर्षक लिहा...">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+      <div class="form-group">
+        <label>बातमीची कॅटेगरी:</label>
+        <select id="newsCategory">
+          <option value="लोकल न्यूज">लोकल न्यूज (सामान्य घडामोडी)</option>
+          <option value="निधन वार्ता">निधन वार्ता 🖤</option>
+          <option value="अभिनंदन वार्ता">अभिनंदन वार्ता 🎉</option>
+          <option value="राजकीय">राजकीय घडामोडी</option>
+          <option value="अपघात/क्राईम">अपघात / क्राईम</option>
+          <option value="शेती/कृषी">शेती / कृषी वृत्त</option>
+          <option value="शैक्षणिक">शैक्षणिक व क्रीडा</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>तारीख (Publish Date):</label>
+        <input type="date" id="newsDate">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>मुख्य फोटो (Featured Image):</label>
+      <div class="img-upload-box" onclick="document.getElementById('featuredImgInput').click()">
+        <i class="fas fa-cloud-upload-alt" style="font-size:24px; color:#888;"></i>
+        <p style="margin:5px 0; color:#666;">क्लिक करा आणि फोटो निवडा (आपोआप WebP मध्ये कॉम्प्रेस होईल)</p>
+        <img id="featuredImgPreview" class="img-preview" src="">
+        <input type="hidden" id="featuredImgUrl">
+      </div>
+      <input type="file" id="featuredImgInput" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'featuredImgUrl', 'featuredImgPreview')">
+    </div>
+    <div class="form-group">
+      <label>सविस्तर बातमी (Description):</label>
+      <div id="quillEditor"></div>
+    </div>
+    <div style="text-align:right; margin-top:20px; padding-bottom:40px;">
+      <button class="btn" style="background:#6c757d;" onclick="closeNewsModal()">रद्द करा</button>
+      <button class="btn btn-success" onclick="saveNewsData()"><i class="fas fa-paper-plane"></i> बातमी पब्लिश करा</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SETTINGS MODAL ==================== -->
+<div id="settingsModal" class="modal-overlay">
+  <div class="modal-header">
+    <h3 style="margin:0;"><i class="fas fa-sliders-h"></i> वेबसाईट मुख्य सेटिंग्ज</h3>
+    <button class="modal-close" onclick="closeSettingsModal()">&times;</button>
+  </div>
+  <div class="modal-body" style="padding-bottom:60px;">
+    <div class="form-group"><label>वेबसाईटचे नाव:</label><input type="text" id="cfg_siteName"></div>
+    <div class="form-group"><label>स्लोगन / टॅगलाईन:</label><input type="text" id="cfg_slogan"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+      <div class="form-group"><label>साईट लोगो (Logo URL):</label><input type="text" id="cfg_logoUrl" placeholder="https://..."></div>
+      <div class="form-group"><label>फॅव्हिकॉन (Favicon URL):</label><input type="text" id="cfg_faviconUrl" placeholder="https://..."></div>
+    </div>
+    <div class="form-group"><label>SEO कीवर्ड्स:</label><input type="text" id="cfg_seoKeywords"></div>
+    <div class="form-group"><label>SEO डिस्क्रिप्शन:</label><textarea id="cfg_seoDescription" rows="2"></textarea></div>
+    <div class="form-group"><label>Google Analytics / Search Console Meta Tag:</label><input type="text" id="cfg_analyticsMeta"></div>
+    <h4 style="color:#000080; border-bottom:1px solid #ddd; padding-bottom:5px;">सोशल मीडिया लिंक्स</h4>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+      <div class="form-group"><label>Facebook:</label><input type="text" id="cfg_fbLink"></div>
+      <div class="form-group"><label>Twitter/X:</label><input type="text" id="cfg_twLink"></div>
+      <div class="form-group"><label>Instagram:</label><input type="text" id="cfg_instaLink"></div>
+      <div class="form-group"><label>YouTube:</label><input type="text" id="cfg_ytLink"></div>
+    </div>
+    <h4 style="color:#000080; border-bottom:1px solid #ddd; padding-bottom:5px;">संपर्क माहिती</h4>
+    <div class="form-group"><label>कार्यालयाचा पत्ता:</label><input type="text" id="cfg_contactAddress"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+      <div class="form-group"><label>फोन नंबर:</label><input type="text" id="cfg_contactNumber"></div>
+      <div class="form-group"><label>WhatsApp नंबर:</label><input type="text" id="cfg_whatsappNumber"></div>
+    </div>
+    <div style="text-align:right; margin-top:20px;">
+      <button class="btn" style="background:#6c757d;" onclick="closeSettingsModal()">रद्द करा</button>
+      <button class="btn btn-success" onclick="saveSiteConfigData()"><i class="fas fa-save"></i> सेटिंग्ज सेव्ह करा</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="quillImageInput" accept="image/*" style="display:none;">
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+
+<script>
+  /* ================= CONFIGURATION (तुमच्या लिंक्स येथे टाका) ================= */
+  const WORKER_URL = "https://newsportal-web-2b80.vedchitragroups.workers.dev";
+  const DATA_BASE_URL = "https://raw.githubusercontent.com/vedchitrakolhapur/newsportal-web/main";
+  /* ============================================================================ */
+
+  let ADMIN_TOKEN = sessionStorage.getItem("news_admin_key") || "";
+  let allNews = [];
+  let currentPage = 1;
+  const itemsPerPage = 20;
+  let quill = null;
+  let inArticleAdCount = 0;
+  let elPartyCount = 0;
+  let elListCount = 0;
+  let cachedPartiesList = [];
+  let globalCachedPages = {};
+
+  window.onload = function() {
+    initQuillEditor();
+    setupAccordions();
+    document.getElementById("quillImageInput").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      showLoader("इमेज अपलोड होत आहे...");
+      compressToWebP(file, async (base64) => {
+        try {
+          const res = await apiPost("/api/upload-image", { imageBase64: base64, date: document.getElementById("newsDate").value });
+          const range = quill.getSelection();
+          quill.insertEmbed(range ? range.index : 0, "image", res.url);
+        } catch (err) { alert("Image Upload Error: " + err.message); }
+        hideLoader();
+        e.target.value = "";
+      });
+    });
+
+    if (ADMIN_TOKEN) verifyAndStart(ADMIN_TOKEN);
+  };
+
+  /* ================= AUTH & API HELPERS ================= */
+  async function login() {
+    const pass = document.getElementById("adminPassInput").value.trim();
+    if (!pass) return;
+    await verifyAndStart(pass);
+  }
+
+  async function verifyAndStart(pass) {
+    showLoader("लॉगिन तपासत आहे...");
+    try {
+      const res = await fetch(`${WORKER_URL}/api/verify`, { headers: { Authorization: `Bearer ${pass}` } });
+      if (!res.ok) throw new Error("चुकीचा पासवर्ड!");
+      ADMIN_TOKEN = pass;
+      sessionStorage.setItem("news_admin_key", pass);
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      await Promise.all([loadNewsData(), loadAdsData(), loadPollData(), loadElectionData(), loadSiteConfig(), loadStaticPagesData()]);
+    } catch (e) {
+      document.getElementById("loginErr").textContent = e.message;
+      sessionStorage.removeItem("news_admin_key");
+    }
+    hideLoader();
+  }
+
+  function logout() { sessionStorage.removeItem("news_admin_key"); location.reload(); }
+
+  async function apiPost(path, body) {
+    const res = await fetch(`${WORKER_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ADMIN_TOKEN}` },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "API Error");
+    return data;
+  }
+
+  async function fetchJsonSafe(relPath) {
+    try {
+      const res = await fetch(`${DATA_BASE_URL}/${relPath}?t=${Date.now()}`);
+      return res.ok ? await res.json() : null;
+    } catch { return null; }
+  }
+
+  function showLoader(txt) { document.getElementById("loader").style.display = "flex"; document.getElementById("loader-text").innerText = txt || "Loading..."; }
+  function hideLoader() { document.getElementById("loader").style.display = "none"; }
+
+  function getTodayStr() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  }
+
+  /* ================= UI TABS & ACCORDIONS ================= */
+  function switchTab(tab) {
+    ["news","ads","polls","election","pages"].forEach(t => {
+      document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+      document.getElementById("section" + t.charAt(0).toUpperCase() + t.slice(1)).style.display = (t === tab) ? "block" : "none";
+    });
+    if (tab === "election") syncPartyDropdowns();
+  }
+
+  function setupAccordions() {
+    document.querySelectorAll(".accordion").forEach(acc => {
+      acc.addEventListener("click", function() {
+        this.classList.toggle("active");
+        const panel = this.nextElementSibling;
+        panel.style.display = (panel.style.display === "block") ? "none" : "block";
+      });
+    });
+  }
+
+  /* ================= IMAGE COMPRESS & UPLOAD ================= */
+  function compressToWebP(file, cb) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let w = img.width, h = img.height, maxW = 900;
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL("image/webp", 0.8));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function uploadImageToWorker(input, urlFieldId, previewImgId) {
+    if (!input.files || !input.files[0]) return;
+    showLoader("इमेज अपलोड होत आहे...");
+    compressToWebP(input.files[0], async (base64) => {
+      try {
+        const res = await apiPost("/api/upload-image", { imageBase64: base64, date: getTodayStr() });
+        document.getElementById(urlFieldId).value = res.url;
+        if (previewImgId) {
+          const prev = document.getElementById(previewImgId);
+          prev.src = res.url; prev.style.display = "inline-block";
+        }
+      } catch (e) { alert("Upload Error: " + e.message); }
+      hideLoader();
+      input.value = "";
+    });
+  }
+
+  /* ================= 1. NEWS MANAGEMENT ================= */
+  function initQuillEditor() {
+    quill = new Quill("#quillEditor", {
+      theme: "snow",
+      modules: {
+        toolbar: [
+          ["bold", "italic", "underline", "strike"], ["blockquote"],
+          [{ header: [2, 3, 4, false] }], [{ list: "ordered" }, { list: "bullet" }],
+          [{ color: [] }, { background: [] }], [{ align: [] }],
+          ["link", "image", "video"], ["clean"]
+        ]
+      }
+    });
+    quill.getModule("toolbar").addHandler("image", () => document.getElementById("quillImageInput").click());
+  }
+
+  async function loadNewsData() {
+    allNews = (await fetchJsonSafe("data/index.json")) || [];
+    currentPage = 1;
+    renderNewsTable();
+  }
+
+  function renderNewsTable() {
+    const tbody = document.getElementById("newsTableBody");
+    const pag = document.getElementById("paginationControls");
+    if (!allNews.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px;">कोणत्याही बातम्या नाहीत.</td></tr>`;
+      pag.innerHTML = ""; return;
+    }
+    const totalPages = Math.ceil(allNews.length / itemsPerPage);
+    const start = (currentPage - 1) * itemsPerPage;
+    const slice = allNews.slice(start, start + itemsPerPage);
+
+    tbody.innerHTML = slice.map((n, idx) => {
+      const imgHtml = n.featuredImage ? `<img src="${n.featuredImage}">` : `<div style="width:60px;height:40px;background:#eee;display:flex;align-items:center;justify-content:center;"><i class="fas fa-image" style="color:#ccc;"></i></div>`;
+      return `<tr>
+        <td>${start + idx + 1}</td>
+        <td>${imgHtml}</td>
+        <td class="news-title-cell">${n.title || ""}</td>
+        <td>${n.category || ""}</td>
+        <td>${n.date || ""}</td>
+        <td>
+          <button class="btn btn-edit" onclick="editNews('${n.id}', '${n.date}')"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-danger" onclick="deleteNewsConfirm('${n.id}', '${n.date}')"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`;
+    }).join("");
+
+    pag.innerHTML = `
+      <button class="btn btn-outline" ${currentPage===1?"disabled":""} onclick="changePage(-1)">Prev</button>
+      <span style="padding:8px; font-weight:bold;">Page ${currentPage} of ${totalPages}</span>
+      <button class="btn btn-outline" ${currentPage===totalPages?"disabled":""} onclick="changePage(1)">Next</button>`;
+  }
+
+  function changePage(d) { currentPage += d; renderNewsTable(); }
+
+  function openNewsModal() {
+    document.getElementById("newsModal").style.display = "flex";
+    document.getElementById("modalTitle").innerHTML = '<i class="fas fa-edit"></i> नवीन बातमी जोडा';
+    document.getElementById("editNewsId").value = "";
+    document.getElementById("newsTitle").value = "";
+    document.getElementById("newsCategory").value = "लोकल न्यूज";
+    document.getElementById("newsDate").value = getTodayStr();
+    document.getElementById("newsDate").disabled = false;
+    document.getElementById("featuredImgUrl").value = "";
+    document.getElementById("featuredImgPreview").style.display = "none";
+    quill.root.innerHTML = "";
+  }
+
+  function closeNewsModal() { document.getElementById("newsModal").style.display = "none"; }
+
+  async function editNews(id, dateStr) {
+    showLoader("बातमी लोड होत आहे...");
+    const [yyyy, mm, dd] = dateStr.split("-");
+    const dailyList = (await fetchJsonSafe(`data/archive/${yyyy}/${mm}/${dd}.json`)) || [];
+    const news = dailyList.find(item => item.id === id);
+    hideLoader();
+    if (!news) return alert("बातमी सापडली नाही.");
+
+    openNewsModal();
+    document.getElementById("modalTitle").innerHTML = '<i class="fas fa-edit"></i> बातमी एडिट करा';
+    document.getElementById("editNewsId").value = news.id;
+    document.getElementById("newsTitle").value = news.title || "";
+    document.getElementById("newsCategory").value = news.category || "लोकल न्यूज";
+    document.getElementById("newsDate").value = news.date;
+    document.getElementById("newsDate").disabled = true; // एडिट करताना तारीख बदलू नये म्हणजे लिंक ब्रेक होत नाही
+    if (news.featuredImage) {
+      document.getElementById("featuredImgUrl").value = news.featuredImage;
+      document.getElementById("featuredImgPreview").src = news.featuredImage;
+      document.getElementById("featuredImgPreview").style.display = "inline-block";
+    }
+    quill.root.innerHTML = news.content || "";
+  }
+
+  async function saveNewsData() {
+    const title = document.getElementById("newsTitle").value.trim();
+    const category = document.getElementById("newsCategory").value;
+    const date = document.getElementById("newsDate").value || getTodayStr();
+    const featuredImage = document.getElementById("featuredImgUrl").value;
+    const content = quill.root.innerHTML;
+    const id = document.getElementById("editNewsId").value || null;
+
+    if (!title || !content || content === "<p><br></p>") return alert("कृपया शीर्षक आणि बातमीचा मजकूर लिहा.");
+
+    showLoader("बातमी Publish होत आहे...");
+    try {
+      await apiPost("/api/save-news", { id, date, title, category, featuredImage, content });
+      alert("बातमी यशस्वीरित्या पब्लिश झाली!");
+      closeNewsModal();
+      await loadNewsData();
+    } catch (e) { alert("Error: " + e.message); }
+    hideLoader();
+  }
+
+  async function deleteNewsConfirm(id, date) {
+    if (!confirm("ही बातमी डिलीट करायची आहे का?")) return;
+    showLoader("डिलीट करत आहे...");
+    try {
+      await apiPost("/api/delete-news", { id, date });
+      await loadNewsData();
+    } catch (e) { alert("Delete Error: " + e.message); }
+    hideLoader();
+  }
+
+  /* ================= 2. ADS MANAGEMENT ================= */
+  function toggleAdInput(section, idPrefix) {
+    if (idPrefix) {
+      const isCode = document.querySelector(`input[name="type_${idPrefix}"]:checked`)?.value === "code";
+      document.getElementById(`uploadBox_${idPrefix}`).style.display = isCode ? "none" : "block";
+      document.getElementById(`codeBox_${idPrefix}`).style.display = isCode ? "block" : "none";
+    } else {
+      const s = section.toLowerCase();
+      const isCode = document.querySelector(`input[name="${s}Type"]:checked`)?.value === "code";
+      document.getElementById(`${s}ImageUploadBox`).style.display = isCode ? "none" : "block";
+      document.getElementById(`${s}CodeBox`).style.display = isCode ? "block" : "none";
+    }
+  }
+
+  function addInArticleAdBlock(data) {
+    inArticleAdCount++;
+    const idStr = "InArticleAd_" + inArticleAdCount;
+    const isActive = data ? (data.isActive === "Yes") : true;
+    const isCode = data && data.imageOrCode && String(data.imageOrCode).includes("<");
+    const valData = data ? (data.imageOrCode || "") : "";
+    const linkData = data ? (data.link || "") : "";
+    const paraNum = data ? (data.paraNum || "3") : "3";
+
+    const div = document.createElement("div");
+    div.className = "dynamic-ad-box";
+    div.id = "box_" + idStr;
+    div.innerHTML = `
+      <button class="btn-danger" style="position:absolute; top:10px; right:10px;" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+      <div style="display:flex; gap:15px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+        <label style="margin:0;">पॅराग्राफ क्र.:</label>
+        <input type="number" id="para_${idStr}" value="${paraNum}" min="1" style="width:75px; padding:5px;">
+        <label style="margin:0;">चालू/बंद:</label>
+        <label class="switch"><input type="checkbox" id="status_${idStr}" ${isActive?"checked":""}><span class="slider"></span></label>
+      </div>
+      <div class="ad-type-toggle">
+        <label><input type="radio" name="type_${idStr}" value="image" ${!isCode?"checked":""} onchange="toggleAdInput('InArticle','${idStr}')"> Upload Banner</label>
+        <label><input type="radio" name="type_${idStr}" value="code" ${isCode?"checked":""} onchange="toggleAdInput('InArticle','${idStr}')"> HTML Code</label>
+      </div>
+      <div class="form-group" id="uploadBox_${idStr}" style="display:${!isCode?"block":"none"};">
+        <div class="img-upload-box" onclick="document.getElementById('file_${idStr}').click()">
+          <p style="margin:0; color:#666;">बॅनर फोटो निवडण्यासाठी क्लिक करा</p>
+          <img id="preview_${idStr}" class="img-preview" src="${!isCode?valData:""}" style="display:${!isCode&&valData?"inline-block":"none"}; height:80px;">
+        </div>
+        <input type="file" id="file_${idStr}" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'val_${idStr}', 'preview_${idStr}')">
+        <input type="hidden" id="val_${idStr}" value="${!isCode?valData:""}">
+      </div>
+      <div class="form-group" id="codeBox_${idStr}" style="display:${isCode?"block":"none"};">
+        <textarea id="codeval_${idStr}" rows="2" placeholder="HTML कोड">${isCode?valData:""}</textarea>
+      </div>
+      <input type="text" id="link_${idStr}" value="${linkData}" placeholder="लिंक किंवा मोबाईल नंबर">`;
+    document.getElementById("inArticleAdsContainer").appendChild(div);
+  }
+
+  async function loadAdsData() {
+    const ads = (await fetchJsonSafe("data/ads.json")) || {};
+    if (ads.Popup_Ad) {
+      document.getElementById("adPopupStatus").checked = ads.Popup_Ad.isActive === "Yes";
+      document.getElementById("adPopupLink").value = ads.Popup_Ad.link || "";
+      if (String(ads.Popup_Ad.imageOrCode || "").includes("<")) {
+        document.querySelector('input[name="popupType"][value="code"]').checked = true;
+        document.getElementById("popupAdCode").value = ads.Popup_Ad.imageOrCode;
+      } else if (ads.Popup_Ad.imageOrCode) {
+        document.getElementById("popupImgUrl").value = ads.Popup_Ad.imageOrCode;
+        document.getElementById("popupImgPreview").src = ads.Popup_Ad.imageOrCode;
+        document.getElementById("popupImgPreview").style.display = "inline-block";
+      }
+      toggleAdInput("Popup");
+    }
+    const container = document.getElementById("inArticleAdsContainer");
+    container.innerHTML = "";
+    let hasIn = false;
+    Object.keys(ads).forEach(k => {
+      if (k.startsWith("Paragraph_")) {
+        hasIn = true;
+        addInArticleAdBlock({ ...ads[k], paraNum: k.split("_")[1] });
+      }
+    });
+    if (!hasIn) addInArticleAdBlock();
+
+    if (ads.Footer_Ad) {
+      document.getElementById("adFooterStatus").checked = ads.Footer_Ad.isActive === "Yes";
+      document.getElementById("adFooterLink").value = ads.Footer_Ad.link || "";
+      if (String(ads.Footer_Ad.imageOrCode || "").includes("<")) {
+        document.querySelector('input[name="footerType"][value="code"]').checked = true;
+        document.getElementById("footerAdCode").value = ads.Footer_Ad.imageOrCode;
+      } else if (ads.Footer_Ad.imageOrCode) {
+        document.getElementById("footerImgUrl").value = ads.Footer_Ad.imageOrCode;
+        document.getElementById("footerImgPreview").src = ads.Footer_Ad.imageOrCode;
+        document.getElementById("footerImgPreview").style.display = "inline-block";
+      }
+      toggleAdInput("Footer");
+    }
+  }
+
+  async function saveAdsConfig() {
+    const adsObj = {};
+    const popIsCode = document.querySelector('input[name="popupType"]:checked')?.value === "code";
+    adsObj.Popup_Ad = {
+      isActive: document.getElementById("adPopupStatus").checked ? "Yes" : "No",
+      imageOrCode: popIsCode ? document.getElementById("popupAdCode").value : document.getElementById("popupImgUrl").value,
+      link: document.getElementById("adPopupLink").value.trim()
+    };
+    const footIsCode = document.querySelector('input[name="footerType"]:checked')?.value === "code";
+    adsObj.Footer_Ad = {
+      isActive: document.getElementById("adFooterStatus").checked ? "Yes" : "No",
+      imageOrCode: footIsCode ? document.getElementById("footerAdCode").value : document.getElementById("footerImgUrl").value,
+      link: document.getElementById("adFooterLink").value.trim()
+    };
+    document.querySelectorAll(".dynamic-ad-box").forEach(box => {
+      const idStr = box.id.replace("box_", "");
+      const pNum = document.getElementById("para_" + idStr).value || "3";
+      const isCode = document.querySelector(`input[name="type_${idStr}"]:checked`)?.value === "code";
+      const val = (isCode ? document.getElementById("codeval_" + idStr).value : document.getElementById("val_" + idStr).value).trim();
+      if (val) {
+        adsObj[`Paragraph_${pNum}_${idStr}`] = {
+          isActive: document.getElementById("status_" + idStr).checked ? "Yes" : "No",
+          imageOrCode: val,
+          link: document.getElementById("link_" + idStr).value.trim()
+        };
+      }
+    });
+
+    showLoader("जाहिराती सेव्ह होत आहेत...");
+    try {
+      await apiPost("/api/save-ads", { adsConfig: adsObj, uploads: [] });
+      alert("जाहिराती यशस्वीरित्या सेव्ह झाल्या!");
+    } catch (e) { alert("Error: " + e.message); }
+    hideLoader();
+  }
+
+  /* ================= 3. POLLS MANAGEMENT (D1) ================= */
+  function addPollOption(val = "") {
+    const container = document.getElementById("pollOptionsContainer");
+    const count = container.children.length + 1;
+    const row = document.createElement("div");
+    row.className = "poll-option-row";
+    row.innerHTML = `
+      <label style="width:70px; margin:0; font-weight:normal;">पर्याय ${count}:</label>
+      <input type="text" class="poll-opt-input" value="${val}" placeholder="पर्याय लिहा...">
+      ${count > 2 ? `<button class="btn btn-danger" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>` : ""}`;
+    container.appendChild(row);
+  }
+
+  async function loadPollData() {
+    const poll = await fetchJsonSafe("data/poll.json");
+    const container = document.getElementById("pollOptionsContainer");
+    container.innerHTML = "";
+    if (poll) {
+      document.getElementById("pollStatus").checked = !!poll.isActive;
+      document.getElementById("pollQuestion").value = poll.question || "";
+      document.getElementById("pollShowHome").checked = !!poll.showHome;
+      document.getElementById("pollShowArticle").checked = !!poll.showArticle;
+      document.getElementById("pollParaConfig").style.display = poll.showArticle ? "flex" : "none";
+      document.getElementById("pollParaNum").value = poll.paraNum || 4;
+      (poll.options || ["", ""]).forEach(opt => addPollOption(opt));
+    } else {
+      addPollOption(""); addPollOption("");
+    }
+  }
+
+  async function savePollConfig() {
+    const isActive = document.getElementById("pollStatus").checked;
+    const question = document.getElementById("pollQuestion").value.trim();
+    const options = Array.from(document.querySelectorAll(".poll-opt-input")).map(i => i.value.trim()).filter(Boolean);
+    if (isActive && (!question || options.length < 2)) return alert("पोलसाठी प्रश्न आणि किमान २ पर्याय आवश्यक आहेत.");
+
+    showLoader("पोल सेव्ह होत आहे...");
+    try {
+      await apiPost("/api/save-poll", {
+        isActive, question, options,
+        showHome: document.getElementById("pollShowHome").checked,
+        showArticle: document.getElementById("pollShowArticle").checked,
+        paraNum: Number(document.getElementById("pollParaNum").value) || 4
+      });
+      alert("पोल यशस्वीरित्या सेव्ह झाला!");
+    } catch (e) { alert("Error: " + e.message); }
+    hideLoader();
+  }
+
+  /* ================= 4. ELECTION MANAGEMENT ================= */
+  function addElectionPartyBlock(data) {
+    elPartyCount++;
+    const idStr = "party_" + elPartyCount;
+    const pName = data?.name || "", pLogo = data?.logo || "";
+    const div = document.createElement("div");
+    div.className = "party-row-grid";
+    div.id = "box_" + idStr;
+    div.innerHTML = `
+      <input type="text" class="el-party-name" value="${pName}" placeholder="पक्षाचे नाव" onchange="syncPartyDropdowns()">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <div class="thumb-container">
+          <img id="prev_${idStr}" src="${pLogo}" style="display:${pLogo?"block":"none"};">
+          <button type="button" class="thumb-remove" style="display:${pLogo?"flex":"none"};" onclick="document.getElementById('url_${idStr}').value=''; document.getElementById('prev_${idStr}').style.display='none'; this.style.display='none';">×</button>
+        </div>
+        <button type="button" class="btn btn-outline square-btn" onclick="document.getElementById('file_${idStr}').click()"><i class="fas fa-upload"></i></button>
+        <input type="file" id="file_${idStr}" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'url_${idStr}', 'prev_${idStr}')">
+        <input type="hidden" id="url_${idStr}" class="el-party-logo" value="${pLogo}">
+      </div>
+      <button type="button" class="btn btn-danger square-btn" onclick="this.parentElement.remove(); syncPartyDropdowns();"><i class="fas fa-trash"></i></button>`;
+    document.getElementById("elPartiesContainer").appendChild(div);
+    syncPartyDropdowns();
+  }
+
+  function syncPartyDropdowns() {
+    cachedPartiesList = Array.from(document.querySelectorAll(".el-party-name")).map(i => i.value.trim()).filter(Boolean);
+    document.querySelectorAll(".el-cand-party-select").forEach(sel => {
+      const curr = sel.value;
+      sel.innerHTML = `<option value="">पक्ष निवडा...</option>` + cachedPartiesList.map(n => `<option value="${n}" ${n===curr?"selected":""}>${n}</option>`).join("");
+    });
+  }
+
+  function addElectionListBlock(data) {
+    elListCount++;
+    const idStr = "list_" + elListCount;
+    const div = document.createElement("div");
+    div.className = "election-card";
+    div.id = "box_" + idStr;
+    div.innerHTML = `
+      <button class="btn-danger" style="position:absolute; top:10px; right:10px;" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+      <div class="form-group">
+        <label>मतदारसंघ / वॉर्ड नाव:</label>
+        <input type="text" class="el-list-name" value="${data?.listName || ""}" placeholder="उदा. प्रभाग क्र. १">
+      </div>
+      <div id="cands_${idStr}"></div>
+      <button class="btn btn-outline" style="padding:5px 10px; font-size:13px;" onclick="addCandidateRow('${idStr}')"><i class="fas fa-plus"></i> उमेदवार जोडा</button>`;
+    document.getElementById("elListsContainer").appendChild(div);
+    if (data?.candidates?.length) data.candidates.forEach(c => addCandidateRow(idStr, c));
+    else addCandidateRow(idStr);
+  }
+
+  function addCandidateRow(listIdStr, c) {
+    const container = document.getElementById("cands_" + listIdStr);
+    const cid = `${listIdStr}_c_${Date.now()}_${Math.floor(Math.random()*100)}`;
+    const opts = `<option value="">पक्ष निवडा...</option>` + cachedPartiesList.map(n => `<option value="${n}" ${n===(c?.party)?"selected":""}>${n}</option>`).join("");
+    const div = document.createElement("div");
+    div.className = "cand-row-grid";
+    div.innerHTML = `
+      <input type="text" class="el-c-name" value="${c?.name || ""}" placeholder="उमेदवार नाव">
+      <select class="el-cand-party-select">${opts}</select>
+      <div style="display:flex; align-items:center; gap:5px;">
+        <div class="thumb-container"><img id="cprev_${cid}" src="${c?.icon || ""}" style="display:${c?.icon?"block":"none"};"></div>
+        <button type="button" class="btn btn-outline square-btn" onclick="document.getElementById('cfile_${cid}').click()"><i class="fas fa-image"></i></button>
+        <input type="file" id="cfile_${cid}" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'curl_${cid}', 'cprev_${cid}')">
+        <input type="hidden" id="curl_${cid}" class="el-c-icon" value="${c?.icon || ""}">
+      </div>
+      <input type="text" class="el-c-votes" value="${c?.votes || ""}" placeholder="फेरी / मते">
+      <label style="margin:0; font-size:13px; font-weight:normal;"><input type="radio" name="lead_${listIdStr}" class="el-c-lead" ${c?.isLeading?"checked":""}> आघाडी</label>
+      <label style="margin:0; font-size:13px; font-weight:normal;"><input type="checkbox" class="el-c-win" ${c?.isWinner?"checked":""}> विजयी</label>
+      <button type="button" class="btn btn-danger square-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>`;
+    container.appendChild(div);
+  }
+
+  async function loadElectionData() {
+    const data = await fetchJsonSafe("data/election.json");
+    if (!data) return;
+    document.getElementById("elIsActive").checked = data.isActive === "Yes";
+    document.getElementById("elElectionName").value = data.electionName || "";
+    document.getElementById("elTotalSeats").value = data.totalSeats || "";
+    document.getElementById("elUnopposedSeats").value = data.unopposedSeats || "";
+    if (data.featuredImage) {
+      document.getElementById("elFeaturedImage").value = data.featuredImage;
+      document.getElementById("elImgPreview").src = data.featuredImage;
+      document.getElementById("elImgPreview").style.display = "inline-block";
+    }
+    document.getElementById("elPartiesContainer").innerHTML = "";
+    (data.parties || []).forEach(p => addElectionPartyBlock(p));
+    document.getElementById("elListsContainer").innerHTML = "";
+    (data.lists || []).forEach(l => addElectionListBlock(l));
+  }
+
+  async function saveElectionLiveConfig() {
+    const parties = Array.from(document.querySelectorAll("#elPartiesContainer .party-row-grid")).map(r => ({
+      name: r.querySelector(".el-party-name").value.trim(),
+      logo: r.querySelector(".el-party-logo").value.trim()
+    })).filter(p => p.name);
+
+    const lists = Array.from(document.querySelectorAll("#elListsContainer .election-card")).map(card => ({
+      listName: card.querySelector(".el-list-name").value.trim(),
+      candidates: Array.from(card.querySelectorAll(".cand-row-grid")).map(r => ({
+        name: r.querySelector(".el-c-name").value.trim(),
+        party: r.querySelector(".el-cand-party-select").value,
+        votes: r.querySelector(".el-c-votes").value.trim(),
+        icon: r.querySelector(".el-c-icon").value,
+        isLeading: r.querySelector(".el-c-lead").checked,
+        isWinner: r.querySelector(".el-c-win").checked
+      })).filter(c => c.name)
+    })).filter(l => l.listName);
+
+    showLoader("निवडणूक डेटा पब्लिश होत आहे...");
+    try {
+      await apiPost("/api/save-election", {
+        isActive: document.getElementById("elIsActive").checked ? "Yes" : "No",
+        electionName: document.getElementById("elElectionName").value.trim(),
+        featuredImage: document.getElementById("elFeaturedImage").value,
+        totalSeats: document.getElementById("elTotalSeats").value,
+        unopposedSeats: document.getElementById("elUnopposedSeats").value,
+        parties, lists
+      });
+      alert("निवडणूक निकाल यशस्वीरित्या पब्लिश झाले!");
+    } catch (e) { alert("Error: " + e.message); }
+    hideLoader();
+  }
+
+  /* ================= 5. SETTINGS & STATIC PAGES ================= */
+  function openSettingsModal() { document.getElementById("settingsModal").style.display = "flex"; }
+  function closeSettingsModal() { document.getElementById("settingsModal").style.display = "none"; }
+
+  async function loadSiteConfig() {
+    const cfg = (await fetchJsonSafe("data/config.json")) || {};
+    Object.keys(cfg).forEach(k => { const el = document.getElementById("cfg_" + k); if (el) el.value = cfg[k]; });
+  }
+
+  async function saveSiteConfigData() {
+    const fields = ["siteName","slogan","logoUrl","faviconUrl","seoKeywords","seoDescription","analyticsMeta","fbLink","twLink","instaLink","ytLink","contactAddress","contactNumber","whatsappNumber"];
+    const cfgObj = {};
+    fields.forEach(f => { const el = document.getElementById("cfg_" + f); if (el) cfgObj[f] = el.value.trim(); });
+    showLoader("सेटिंग्ज सेव्ह होत आहेत...");
+    try {
+      await apiPost("/api/save-config", cfgObj);
+      alert("वेबसाईट सेटिंग्ज यशस्वीरित्या सेव्ह झाल्या!");
+      closeSettingsModal();
+    } catch (e) { alert("Error: " + e.message); }
+    hideLoader();
+  }
+
+  async function loadStaticPagesData() {
+    globalCachedPages = (await fetchJsonSafe("data/pages.json")) || {};
+    loadActivePageContent();
+  }
+
+  function loadActivePageContent() {
+    const key = document.getElementById("selectPageKey").value;
+    document.getElementById("pageTextContent").value = globalCachedPages[key] || "";
+  }
+
+  async function saveStaticPagesData() {
+    const key = document.getElementById("selectPageKey").value;
+    globalCachedPages[key] = document.getElementById("pageTextContent").value;
+    showLoader("पेज पब्लिश होत आहे...");
+    try {
+      await apiPost("/api/save-pages", globalCachedPages);
+      alert("पेज यशस्वीरित्या पब्लिश झाले!");
+    } catch (e) { alert("Error: " + e.message); }
+    hideLoader();
+  }
+</script>
+</body>
+</html>

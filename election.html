@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title id="dyn-page-title">निवडणूक निकाल थेट अपडेट | महाराष्ट्र LIVE</title>
+    <meta id="dyn-seo-desc" name="description" content="निवडणूक निकाल थेट अपडेटची अद्ययावत फेरीनिहाय आकडेवारी आणि सविस्तर विश्लेषण.">
+    <meta id="dyn-seo-keys" name="keywords" content="Election, Live Results, Election Updates, Marathi News">
+
+    <link id="dyn-favicon1" rel="icon" type="image/x-icon" href="">
+    <link id="dyn-favicon2" rel="apple-touch-icon" href="">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Mukta', sans-serif; }
+        body { background: #f4f6f9; color: #333; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* Header */
+        header { background: #000080; color: white; padding: 12px 20px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; }
+        .back-btn { font-size: 18px; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.15); transition: 0.2s; flex-shrink: 0; }
+        .back-btn:hover { background: rgba(255,255,255,0.3); }
+        .menu-toggle-btn { background: rgba(255,255,255,0.15); border: none; color: white; width: 38px; height: 38px; border-radius: 8px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        /* Slide Drawer Menu */
+        .nav-drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 5000; display: none; opacity: 0; transition: opacity 0.3s ease; }
+        .nav-drawer { position: fixed; top: 0; right: -280px; width: 280px; height: 100%; background: white; z-index: 5001; box-shadow: -5px 0 25px rgba(0,0,0,0.15); display: flex; flex-direction: column; transition: right 0.3s ease; }
+        .drawer-header { background: #000080; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .drawer-header h3 { font-size: 18px; font-weight: 700; }
+        .drawer-close-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+        .drawer-menu-links { list-style: none; padding: 10px 0; flex: 1; overflow-y: auto; }
+        .drawer-menu-links li a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; color: #333; text-decoration: none; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; }
+        .drawer-menu-links li a i { width: 20px; color: #000080; }
+        .drawer-social-box { padding: 15px; background: #f8f9fa; border-top: 1px solid #eee; text-align: center; }
+        .drawer-social-box p { font-size: 13px; font-weight: 700; color: #666; margin-bottom: 8px; }
+        .drawer-social-icons { display: flex; justify-content: center; gap: 10px; }
+        .drawer-social-icons a { width: 35px; height: 35px; border-radius: 50%; background: #000080; color: white; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; }
+        .drawer-social-icons a.fb-icon { background: #3b5998; }
+        .drawer-social-icons a.tw-icon { background: #1da1f2; }
+        .drawer-social-icons a.insta-icon { background: #e1306c; }
+        .drawer-social-icons a.yt-icon { background: #ff0000; }
+
+        .container { max-width: 900px; width: 100%; margin: 20px auto; padding: 0 15px 50px; flex: 1; }
+
+        /* Banner */
+        .live-banner { background: linear-gradient(135deg, #000080, #0040ff); color: white; border-radius: 10px; padding: 25px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,128,0.2); }
+        .live-banner h1 { font-size: 26px; font-weight: 700; margin-bottom: 5px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .live-banner p { font-size: 15px; opacity: 0.9; }
+        .live-banner-img { max-width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; margin-top: 14px; display: none; }
+
+        .seats-counter-bar { display: flex; gap: 12px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+        .seat-badge { background: rgba(255,255,255,0.2); padding: 4px 15px; border-radius: 20px; font-size: 15px; font-weight: bold; border: 1px solid rgba(255,255,255,0.3); }
+
+        /* Refresh Bar */
+        .refresh-bar { background: white; border-radius: 8px; padding: 14px 16px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #eee; gap: 10px; }
+        .refresh-btn { background: #28a745; color: white; border: none; padding: 9px 18px; border-radius: 6px; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .refresh-btn:hover { background: #218838; }
+
+        /* Summary Table */
+        .summary-box { background: white; border-radius: 10px; padding: 20px; margin-bottom: 25px; box-shadow: 0 3px 12px rgba(0,0,0,0.05); border: 1px solid #e1e8ed; }
+        .summary-title { font-size: 18px; font-weight: 700; color: #000080; margin-bottom: 15px; border-bottom: 2px solid #f0f2f5; padding-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .summary-table-responsive { overflow-x: auto; border-radius: 8px; border: 1px solid #eee; }
+        .summary-table { width: 100%; border-collapse: collapse; text-align: left; background: white; }
+        .summary-table th, .summary-table td { padding: 12px 15px; vertical-align: middle; }
+        .summary-table th { background: #000080; color: white; font-weight: bold; font-size: 15px; }
+        .summary-table th:nth-child(2), .summary-table td:nth-child(2),
+        .summary-table th:nth-child(3), .summary-table td:nth-child(3) { text-align: center; width: 85px; }
+        .party-td-info { display: flex; align-items: center; gap: 12px; }
+        .party-summary-logo { width: 36px; height: 36px; flex-shrink: 0; object-fit: contain; border-radius: 4px; background: white; border: 1px solid #e1e8ed; padding: 2px; }
+        .party-name { font-size: 16px; font-weight: 700; color: #333; }
+        .badge-count { font-size: 16px; font-weight: 700; display: inline-block; padding: 2px 10px; border-radius: 12px; }
+        .badge-lead { background: #e3f2fd; color: #0d47a1; }
+        .badge-win { background: #e8f5e9; color: #1b5e20; }
+        .summary-table tr:nth-child(even) td { background-color: #f8fafc; }
+
+        /* Ward Cards */
+        .list-card { background: white; border-radius: 10px; padding: 18px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid #dcdfe6; border-left: 5px solid #000080; }
+        .list-title { font-size: 19px; font-weight: 700; color: #000080; margin-bottom: 14px; border-bottom: 2px solid #edf2f7; padding-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .cand-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #f8f9fa; border-radius: 6px; margin-bottom: 10px; border: 1px solid #e9ecef; gap: 10px; }
+        .cand-row.leading { border-left: 4px solid #0d47a1; background: #f1f7fc; }
+        .cand-row.winner { border-left: 4px solid #28a745; background: #f4faf6; }
+        .cand-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+        .cand-logo { width: 42px; height: 42px; flex-shrink: 0; object-fit: cover; border-radius: 50%; background: #fff; padding: 2px; border: 1px solid #ddd; }
+        .cand-details { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .cand-name { font-size: 16px; font-weight: 700; color: #111; word-break: break-word; }
+        .cand-party { font-size: 13px; color: #555; font-weight: 600; }
+        .cand-votes-info { font-size: 12px; color: #666; }
+
+        .cand-update { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-width: 85px; flex-shrink: 0; gap: 2px; }
+        .cand-status-icon { font-size: 16px; }
+        .lead-text { color: #0d47a1; font-weight: 700; font-size: 14px; }
+        .win-text { color: #28a745; font-weight: 700; font-size: 14px; }
+        .loose-text { color: #dc3545; font-weight: 700; font-size: 14px; }
+        .pending-text { color: #777; font-size: 13px; }
+
+        /* Ad Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 6000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: white; padding: 10px; border-radius: 8px; position: relative; max-width: 450px; width: 100%; text-align: center; box-shadow: 0 5px 25px rgba(0,0,0,0.2); }
+        .modal-content img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 0 auto; }
+        .modal-close { position: absolute; top: -12px; right: -12px; background: #ff9933; color: white; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
+        .state-box { text-align: center; padding: 45px 20px; color: #666; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+        /* Footer */
+        footer { background: #0b132b; color: #a0aec0; padding: 20px 15px; text-align: center; font-size: 14px; border-top: 3px solid #000080; margin-top: auto; }
+        footer a { color: white; text-decoration: none; font-weight: 600; margin: 0 8px; }
+        .footer-credits { margin-top: 8px; font-size: 12px; color: #718096; }
+        .footer-credits a { color: #718096; font-weight: normal; margin: 0; }
+
+        @media (max-width: 600px) {
+            .live-banner h1 { font-size: 21px; }
+            .refresh-bar { flex-direction: column; text-align: center; }
+            .summary-table th, .summary-table td { padding: 10px 8px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <div style="display:flex; align-items:center; gap:15px;">
+                <a href="index.html" class="back-btn" title="होमपेज">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <a href="index.html" style="display:flex; flex-direction:column; text-decoration:none; color:white;">
+                    <div id="dyn-site-name" style="font-size:20px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; line-height:1.2;">महाराष्ट्र <span style="color:#ff9933;">LIVE</span></div>
+                    <div id="dyn-site-slogan" style="font-size:11px; opacity:0.85; line-height:1.2;">ताज्या घडामोडी</div>
+                </a>
+            </div>
+            <button class="menu-toggle-btn" onclick="toggleNavDrawer(true)" aria-label="Open Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="nav-drawer-overlay" id="navDrawerOverlay" onclick="toggleNavDrawer(false)"></div>
+    <nav class="nav-drawer" id="navDrawer">
+        <div class="drawer-header">
+            <h3>मेनु बार (Menu)</h3>
+            <button class="drawer-close-btn" onclick="toggleNavDrawer(false)">&times;</button>
+        </div>
+        <ul class="drawer-menu-links">
+            <li><a href="index.html"><i class="fas fa-home"></i> होमपेज (Home)</a></li>
+            <li><a href="page.html?p=about"><i class="fas fa-info-circle"></i> आमच्याबद्दल (About Us)</a></li>
+            <li><a href="page.html?p=contact"><i class="fas fa-address-book"></i> संपर्क साधा (Contact)</a></li>
+            <li><a href="page.html?p=privacy"><i class="fas fa-user-shield"></i> Privacy Policy</a></li>
+            <li><a href="page.html?p=toc"><i class="fas fa-file-contract"></i> Terms & Conditions</a></li>
+        </ul>
+        <div class="drawer-social-box" id="dyn-social-box" style="display:none;">
+            <p>आमच्याशी जोडून रहा</p>
+            <div class="drawer-social-icons">
+                <a id="dyn-fb-link" href="#" target="_blank" class="fb-icon" style="display:none;"><i class="fab fa-facebook-f"></i></a>
+                <a id="dyn-tw-link" href="#" target="_blank" class="tw-icon" style="display:none;"><i class="fab fa-twitter"></i></a>
+                <a id="dyn-insta-link" href="#" target="_blank" class="insta-icon" style="display:none;"><i class="fab fa-instagram"></i></a>
+                <a id="dyn-yt-link" href="#" target="_blank" class="yt-icon" style="display:none;"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="electionMainContainer">
+            <div class="state-box">
+                <i class="fas fa-spinner fa-spin fa-2x" style="color:#000080;"></i>
+                <p style="margin-top:10px;">निवडणूक निकाल लोड होत आहेत...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="dynamicAdModal" class="modal-overlay" onclick="if(event.target===this) closeAdModal()">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeAdModal()">&times;</button>
+            <div id="adModalBody"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-links">
+            <a href="index.html">होमपेज</a> |
+            <a href="page.html?p=about">आमच्याबद्दल</a> |
+            <a href="page.html?p=contact">संपर्क साधा</a> |
+            <a href="page.html?p=privacy">Privacy Policy</a> |
+            <a href="page.html?p=toc">Terms of Service</a>
+        </div>
+        <div class="footer-credits">
+            &copy; 2026 <span id="dyn-footer-name">वृत्त पोर्टल</span> | Developed by <a href="https://mbiz.in" target="_blank">mbiz.in</a>
+        </div>
+    </footer>
+
+    <script>
+        let currentSiteName = "महाराष्ट्र LIVE";
+
+        async function fetchJson(path) {
+            try {
+                const res = await fetch(`${path}?t=${Date.now()}`);
+                return res.ok ? await res.json() : null;
+            } catch { return null; }
+        }
+
+        (async function init() {
+            const [elRes, configRes, adsRes] = await Promise.allSettled([
+                fetchJson("data/election.json"),
+                fetchJson("data/config.json"),
+                fetchJson("data/ads.json")
+            ]);
+
+            if (configRes.status === "fulfilled" && configRes.value) applySiteConfig(configRes.value);
+            if (adsRes.status === "fulfilled" && adsRes.value) handleRotatingPopupAd(adsRes.value);
+
+            const liveData = (elRes.status === "fulfilled" && elRes.value) ? elRes.value : null;
+            renderElectionPage(liveData);
+        })();
+
+        function renderElectionPage(liveData) {
+            const container = document.getElementById("electionMainContainer");
+            if (!liveData || (!liveData.lists && !liveData.electionName)) {
+                container.innerHTML = `<div class="state-box"><i class="fas fa-vote-yea fa-2x" style="color:#999;"></i><p style="margin-top:10px;">सध्या कोणतेही निवडणूक निकाल उपलब्ध नाहीत.</p></div>`;
+                return;
+            }
+
+            const title = liveData.electionName || "निवडणूक निकाल थेट अपडेट";
+            document.title = `${title} | ${currentSiteName}`;
+
+            let seatsHtml = "";
+            if (liveData.totalSeats || liveData.unopposedSeats) {
+                seatsHtml = `<div class="seats-counter-bar">
+                    ${liveData.totalSeats ? `<div class="seat-badge">एकूण जागा: ${liveData.totalSeats}</div>` : ""}
+                    ${liveData.unopposedSeats ? `<div class="seat-badge">बिनविरोध जागा: ${liveData.unopposedSeats}</div>` : ""}
+                </div>`;
+            }
+
+            const updatedTime = liveData.updated_at
+                ? new Date(liveData.updated_at * 1000).toLocaleTimeString("mr-IN", { hour: "2-digit", minute: "2-digit" })
+                : "आत्ताच";
+
+            let html = `
+                <div class="live-banner">
+                    <h1><i class="fas fa-broadcast-tower"></i> ${title}</h1>
+                    <p>थेट फेरीनिहाय अद्ययावत आकडेवारी</p>
+                    ${seatsHtml}
+                    ${liveData.featuredImage ? `<img src="${liveData.featuredImage}" class="live-banner-img" style="display:inline-block;" alt="Election Banner">` : ""}
+                </div>
+
+                <div class="refresh-bar">
+                    <div style="font-size:15px; color:#555;">शेवटचे अद्यतन: <strong>${updatedTime}</strong></div>
+                    <button class="refresh-btn" onclick="location.reload()"><i class="fas fa-sync-alt"></i> रिफ्रेश (Refresh)</button>
+                </div>`;
+
+            // १. Party Summary Table
+            const parties = liveData.parties || [];
+            const lists = liveData.lists || [];
+
+            if (parties.length > 0) {
+                const partySummary = {};
+                parties.forEach(p => {
+                    if (p.name) partySummary[p.name] = { lead: 0, win: 0, logo: p.logo || "" };
+                });
+
+                lists.forEach(listObj => {
+                    (listObj.candidates || []).forEach(c => {
+                        if (c.party && partySummary[c.party]) {
+                            if (c.isWinner === true || c.isWinner === "Yes") partySummary[c.party].win++;
+                            else if (c.isLeading === true || c.isLeading === "Yes") partySummary[c.party].lead++;
+                        }
+                    });
+                });
+
+                const sortedParties = Object.keys(partySummary).sort((a, b) => {
+                    if (partySummary[b].win !== partySummary[a].win) return partySummary[b].win - partySummary[a].win;
+                    return partySummary[b].lead - partySummary[a].lead;
+                });
+
+                const rowsHtml = sortedParties.map(pName => {
+                    const stats = partySummary[pName];
+                    const logoEl = stats.logo
+                        ? `<img src="${stats.logo}" class="party-summary-logo" alt="Logo">`
+                        : `<div class="party-summary-logo" style="display:flex;align-items:center;justify-content:center;"><i class="fas fa-flag" style="color:#888;"></i></div>`;
+                    return `
+                        <tr>
+                            <td><div class="party-td-info">${logoEl}<div class="party-name">${pName}</div></div></td>
+                            <td style="text-align:center;"><span class="badge-count badge-lead">${stats.lead}</span></td>
+                            <td style="text-align:center;"><span class="badge-count badge-win">${stats.win}</span></td>
+                        </tr>`;
+                }).join("");
+
+                html += `
+                    <div class="summary-box">
+                        <div class="summary-title"><i class="fas fa-chart-pie"></i> पक्ष / पॅनल स्थिती सारांश</div>
+                        <div class="summary-table-responsive">
+                            <table class="summary-table">
+                                <thead>
+                                    <tr>
+                                        <th>चिन्ह व पक्ष नाव</th>
+                                        <th style="text-align:center;">आघाडी</th>
+                                        <th style="text-align:center;">विजयी</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rowsHtml}</tbody>
+                            </table>
+                        </div>
+                    </div>`;
+            }
+
+            // २. Ward / Constituency Cards
+            lists.forEach((listObj, idx) => {
+                const candidates = [...(listObj.candidates || [])];
+                const wardHasWinner = candidates.some(c => c.isWinner === true || c.isWinner === "Yes");
+                const wardHasLeader = candidates.some(c => c.isLeading === true || c.isLeading === "Yes");
+
+                candidates.sort((a, b) => {
+                    const aScore = (a.isWinner === true || a.isWinner === "Yes") ? 2 : ((a.isLeading === true || a.isLeading === "Yes") ? 1 : 0);
+                    const bScore = (b.isWinner === true || b.isWinner === "Yes") ? 2 : ((b.isLeading === true || b.isLeading === "Yes") ? 1 : 0);
+                    return bScore - aScore;
+                });
+
+                const candsHtml = candidates.length ? candidates.map(c => {
+                    const isWin = c.isWinner === true || c.isWinner === "Yes";
+                    const isLead = c.isLeading === true || c.isLeading === "Yes";
+
+                    let statusHtml = `<div class="cand-status-icon" style="color:#777;"><i class="far fa-clock"></i></div><div class="pending-text">निकाल प्रतिक्षेत</div>`;
+                    if (isWin) statusHtml = `<div class="cand-status-icon" style="color:#28a745;"><i class="fas fa-trophy"></i></div><div class="win-text">विजयी</div>`;
+                    else if (wardHasWinner) statusHtml = `<div class="cand-status-icon" style="color:#dc3545;"><i class="fas fa-arrow-down"></i></div><div class="loose-text">पराभूत</div>`;
+                    else if (isLead) statusHtml = `<div class="cand-status-icon" style="color:#0d47a1;"><i class="fas fa-arrow-up"></i></div><div class="lead-text">आघाडीवर</div>`;
+                    else if (wardHasLeader) statusHtml = `<div class="cand-status-icon" style="color:#dc3545;"><i class="fas fa-arrow-down"></i></div><div class="loose-text">पिछाडीवर</div>`;
+
+                    const iconEl = c.icon
+                        ? `<img src="${c.icon}" class="cand-logo" alt="Candidate">`
+                        : `<div class="cand-logo" style="display:flex;align-items:center;justify-content:center;background:#eee;"><i class="fas fa-user" style="color:#ccc;"></i></div>`;
+
+                    return `
+                        <div class="cand-row ${isWin ? "winner" : (isLead ? "leading" : "")}">
+                            <div class="cand-info">
+                                ${iconEl}
+                                <div class="cand-details">
+                                    <span class="cand-name">${c.name}</span>
+                                    <span class="cand-party">${c.party || "अपक्ष"}</span>
+                                    ${c.votes ? `<span class="cand-votes-info">${c.votes}</span>` : ""}
+                                </div>
+                            </div>
+                            <div class="cand-update">${statusHtml}</div>
+                        </div>`;
+                }).join("") : `<p style="color:#666; padding:10px 0;">उमेदवार उपलब्ध नाहीत.</p>`;
+
+                html += `
+                    <div class="list-card">
+                        <div class="list-title"><i class="fas fa-map-marker-alt"></i> ${listObj.listName || ("मतदारसंघ / वॉर्ड " + (idx + 1))}</div>
+                        <div>${candsHtml}</div>
+                    </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        /* ================= ROTATING POPUP AD ================= */
+        function handleRotatingPopupAd(adsConfig) {
+            let refreshCount = parseInt(localStorage.getItem("el_refresh_idx") || "0", 10);
+            const inArticleAds = Object.keys(adsConfig)
+                .filter(k => k.startsWith("Paragraph_") && adsConfig[k].isActive === "Yes")
+                .map(k => adsConfig[k]);
+            const mainPopupAd = (adsConfig.Popup_Ad && adsConfig.Popup_Ad.isActive === "Yes") ? adsConfig.Popup_Ad : null;
+
+            let selectedAd = null;
+            if (refreshCount === 0 || inArticleAds.length === 0) {
+                selectedAd = mainPopupAd;
+            } else {
+                const adIndex = (refreshCount - 1) % inArticleAds.length;
+                selectedAd = inArticleAds[adIndex];
+                if ((refreshCount - 1) >= inArticleAds.length) {
+                    selectedAd = mainPopupAd;
+                    refreshCount = -1;
+                }
+            }
+
+            if (selectedAd && selectedAd.imageOrCode) {
+                const body = document.getElementById("adModalBody");
+                const val = String(selectedAd.imageOrCode).trim();
+                if (val.startsWith("<")) {
+                    body.innerHTML = val;
+                } else {
+                    let linkUrl = (selectedAd.link || "").trim();
+                    if (/^\+?[0-9\s\-]{10,15}$/.test(linkUrl)) linkUrl = "tel:" + linkUrl.replace(/\s+/g, "");
+                    const targetAttr = linkUrl.startsWith("tel:") ? "" : 'target="_blank" rel="noopener"';
+                    body.innerHTML = linkUrl
+                        ? `<a href="${linkUrl}" ${targetAttr}><img src="${val}" alt="Advertisement"></a>`
+                        : `<img src="${val}" alt="Advertisement">`;
+                }
+                setTimeout(() => { document.getElementById("dynamicAdModal").style.display = "flex"; }, 1000);
+            }
+            localStorage.setItem("el_refresh_idx", String(refreshCount + 1));
+        }
+
+        function closeAdModal() { document.getElementById("dynamicAdModal").style.display = "none"; }
+
+        /* ================= SITE CONFIG & DRAWER ================= */
+        function applySiteConfig(config) {
+            if (config.siteName) {
+                document.getElementById("dyn-site-name").innerHTML = config.siteName;
+                currentSiteName = config.siteName.replace(/<\/?[^>]+(>|$)/g, "");
+                document.getElementById("dyn-footer-name").innerText = currentSiteName;
+            }
+            if (config.slogan) document.getElementById("dyn-site-slogan").innerHTML = config.slogan;
+            if (config.faviconUrl) {
+                document.getElementById("dyn-favicon1").href = config.faviconUrl;
+                document.getElementById("dyn-favicon2").href = config.faviconUrl;
+            }
+            if (config.seoKeywords) document.getElementById("dyn-seo-keys").setAttribute("content", config.seoKeywords);
+
+            let showSocial = false;
+            [["fbLink","dyn-fb-link"],["twLink","dyn-tw-link"],["instaLink","dyn-insta-link"],["ytLink","dyn-yt-link"]].forEach(([k, id]) => {
+                if (config[k]) {
+                    const el = document.getElementById(id);
+                    el.href = config[k]; el.style.display = "flex"; showSocial = true;
+                }
+            });
+            if (showSocial) document.getElementById("dyn-social-box").style.display = "block";
+        }
+
+        function toggleNavDrawer(open) {
+            const overlay = document.getElementById("navDrawerOverlay");
+            const drawer = document.getElementById("navDrawer");
+            if (open) {
+                overlay.style.display = "block";
+                setTimeout(() => { overlay.style.opacity = "1"; drawer.style.right = "0"; }, 10);
+            } else {
+                drawer.style.right = "-280px";
+                overlay.style.opacity = "0";
+                setTimeout(() => { overlay.style.display = "none"; }, 300);
+            }
+        }
+    </script>
+</body>
+</html>
