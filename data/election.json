@@ -25,9 +25,9 @@
         {
           "name": "राहुल माने",
           "party": "श्री देव सत्ताधारी आघाडी",
-          "votes": "",
+          "votes": "5 वी फेरी अखेर 300 मतानी आघाडीवर",
           "icon": "",
-          "isLeading": false,
+          "isLeading": true,
           "isWinner": false
         },
         {
@@ -54,7 +54,7 @@
         {
           "name": "आरती पाटील",
           "party": "श्री देव सत्ताधारी आघाडी",
-          "votes": "",
+          "votes": "7655",
           "icon": "",
           "isLeading": false,
           "isWinner": false
@@ -62,15 +62,15 @@
         {
           "name": "गीता राणे",
           "party": "श्री चाळोबा विकास आघाडी",
-          "votes": "",
+          "votes": "9209",
           "icon": "",
           "isLeading": false,
-          "isWinner": false
+          "isWinner": true
         },
         {
           "name": "मधू देसाई",
           "party": "परिवर्तन आघाडी",
-          "votes": "",
+          "votes": "2580",
           "icon": "",
           "isLeading": false,
           "isWinner": false
@@ -78,5 +78,5 @@
       ]
     }
   ],
-  "updated_at": 1795933562
+  "updated_at": 1795935190
 }
