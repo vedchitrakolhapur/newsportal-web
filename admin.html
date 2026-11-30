@@ -381,6 +381,15 @@
       <label>सविस्तर बातमी (Description):</label>
       <div id="quillEditor"></div>
     </div>
+	<div class="form-group">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label style="margin:0;">न्यूज Shorts Summary:</label>
+        <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:13px;" onclick="generateAiSummary()">
+          <i class="fas fa-magic"></i> AI सारांश बनवा
+        </button>
+      </div>
+      <textarea id="newsSummary" rows="3" placeholder="३-४ ओळींचा सारांश लिहा किंवा वरील AI बटणावर क्लिक करा..."></textarea>
+    </div>
     <div style="text-align:right; margin-top:20px; padding-bottom:40px;">
       <button class="btn" style="background:#6c757d;" onclick="closeNewsModal()">रद्द करा</button>
       <button class="btn btn-success" onclick="saveNewsData()"><i class="fas fa-paper-plane"></i> बातमी पब्लिश करा</button>
@@ -635,6 +644,7 @@
     document.getElementById("newsCategory").value = "लोकल न्यूज";
     document.getElementById("newsDate").value = getTodayStr();
     document.getElementById("newsDate").disabled = false;
+	document.getElementById("newsSummary").value = "";
     document.getElementById("featuredImgUrl").value = "";
     document.getElementById("featuredImgPreview").style.display = "none";
     quill.root.innerHTML = "";
@@ -656,7 +666,8 @@
     document.getElementById("newsTitle").value = news.title || "";
     document.getElementById("newsCategory").value = news.category || "लोकल न्यूज";
     document.getElementById("newsDate").value = news.date;
-    document.getElementById("newsDate").disabled = true; // एडिट करताना तारीख बदलू नये म्हणजे लिंक ब्रेक होत नाही
+    document.getElementById("newsDate").disabled = true;
+	document.getElementById("newsSummary").value = news.summary || "";
     if (news.featuredImage) {
       document.getElementById("featuredImgUrl").value = news.featuredImage;
       document.getElementById("featuredImgPreview").src = news.featuredImage;
@@ -669,6 +680,7 @@
     const title = document.getElementById("newsTitle").value.trim();
     const category = document.getElementById("newsCategory").value;
     const date = document.getElementById("newsDate").value || getTodayStr();
+	const summary = document.getElementById("newsSummary").value.trim();
     const featuredImage = document.getElementById("featuredImgUrl").value;
     const content = quill.root.innerHTML;
     const id = document.getElementById("editNewsId").value || null;
@@ -677,11 +689,23 @@
 
     showLoader("बातमी Publish होत आहे...");
     try {
-      await apiPost("/api/save-news", { id, date, title, category, featuredImage, content });
+      await apiPost("/api/save-news", { id, date, title, category, featuredImage, content, summary })
       alert("बातमी यशस्वीरित्या पब्लिश झाली!");
       closeNewsModal();
       await loadNewsData();
     } catch (e) { alert("Error: " + e.message); }
+    hideLoader();
+  }
+  
+  async function generateAiSummary() {
+    const title = document.getElementById("newsTitle").value.trim();
+    const content = quill.root.innerHTML;
+    if (!title && (!content || content === "<p><br></p>")) return alert("आधी बातमीचे शीर्षक आणि मजकूर लिहा.");
+    showLoader("AI सारांश तयार होत आहे...");
+    try {
+      const res = await apiPost("/api/summarize", { title, content });
+      document.getElementById("newsSummary").value = res.summary || "";
+    } catch (e) { alert("AI Error: " + e.message); }
     hideLoader();
   }
 

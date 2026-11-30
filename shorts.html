@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title id="dyn-page-title">न्यूज शॉर्ट्स | महाराष्ट्र LIVE</title>
+    <meta name="description" content="ताज्या बातम्यांचा झटपट सारांश — स्वाईप करा आणि वाचा.">
+    <link id="dyn-favicon1" rel="icon" type="image/x-icon" href="">
+    <link id="dyn-favicon2" rel="apple-touch-icon" href="">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Mukta', sans-serif; }
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background: #0f172a;
+            color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Floating Top Bar */
+        .shorts-topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.75), rgba(0,0,0,0));
+            pointer-events: none;
+        }
+        .shorts-topbar > * { pointer-events: auto; }
+
+        .top-left { display: flex; align-items: center; gap: 10px; }
+        .back-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .shorts-brand {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .shorts-brand i { color: #ff3b30; }
+
+        .slide-counter {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Vertical Snap Feed */
+        .shorts-feed {
+            height: 100dvh;
+            width: 100%;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+        }
+        .shorts-feed::-webkit-scrollbar { display: none; }
+
+        /* Single Slide */
+        .short-slide {
+            height: 100dvh;
+            width: 100%;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 58px 14px 18px;
+            position: relative;
+        }
+
+        .short-card {
+            width: 100%;
+            max-width: 460px;
+            height: 100%;
+            max-height: 780px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Featured Image Area */
+        .short-img-wrap {
+            width: 100%;
+            height: 40%;
+            min-height: 200px;
+            background: rgba(0,0,0,0.25);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .short-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .short-img-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: rgba(255,255,255,0.25);
+        }
+        .short-cat-tag {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            background: rgba(0, 0, 0, 0.72);
+            color: #ffbe3d;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Content Area */
+        .short-body {
+            padding: 16px 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .short-meta {
+            font-size: 12.5px;
+            color: rgba(255, 255, 255, 0.78);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .short-title {
+            font-size: 21px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+        .short-summary {
+            font-size: 16px;
+            line-height: 1.65;
+            color: rgba(255, 255, 255, 0.92);
+            text-align: justify;
+        }
+
+        /* Bottom Action Buttons */
+        .short-actions {
+            padding: 12px 16px 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.22);
+            flex-shrink: 0;
+        }
+        .btn-read-full {
+            flex: 1;
+            background: #ffffff;
+            color: #0f172a;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: 0.2s;
+        }
+        .btn-read-full:hover { background: #f1f5f9; }
+        .btn-wa-share {
+            background: #25D366;
+            color: #fff;
+            text-decoration: none;
+            width: 46px;
+            height: 44px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Swipe Hint on First Slide */
+        .swipe-hint {
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            animation: bounceUp 1.6s infinite;
+            pointer-events: none;
+        }
+        @keyframes bounceUp {
+            0%, 100% { transform: translate(-50%, 0); }
+            50% { transform: translate(-50%, -5px); }
+        }
+
+        /* Ad Slide Styling */
+        .ad-card {
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.85);
+        }
+        .ad-badge {
+            background: #ff9933;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 12px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+        .ad-media-wrap {
+            width: 100%;
+            max-height: 62vh;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+        .ad-media-wrap img {
+            max-width: 100%;
+            max-height: 60vh;
+            object-fit: contain;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+        }
+        .ad-cta {
+            margin-top: 14px;
+            color: #fbbf24;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Desktop Up/Down Floating Controls */
+        .desktop-nav {
+            position: fixed;
+            right: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .nav-circle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(15, 23, 42, 0.75);
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .nav-circle-btn:hover { background: #ff9933; border-color: #ff9933; }
+
+        .empty-state {
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            color: #cbd5e1;
+        }
+
+        @media (max-width: 768px) {
+            .desktop-nav { display: none; }
+            .short-title { font-size: 19px; }
+            .short-summary { font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Floating Bar -->
+    <div class="shorts-topbar">
+        <div class="top-left">
+            <a href="index.html" class="back-pill">
+                <i class="fas fa-arrow-left"></i> होम
+            </a>
+            <div class="shorts-brand">
+                <i class="fas fa-bolt"></i>
+                <span id="dyn-brand-name">न्यूज शॉर्ट्स</span>
+            </div>
+        </div>
+        <div class="slide-counter" id="slideCounter">1 / 1</div>
+    </div>
+
+    <!-- Desktop Up/Down Controls -->
+    <div class="desktop-nav">
+        <button class="nav-circle-btn" onclick="scrollSlide(-1)" title="मागील बातमी"><i class="fas fa-chevron-up"></i></button>
+        <button class="nav-circle-btn" onclick="scrollSlide(1)" title="पुढील बातमी"><i class="fas fa-chevron-down"></i></button>
+    </div>
+
+    <!-- Main Vertical Swipe Feed -->
+    <div class="shorts-feed" id="shortsFeed">
+        <div class="empty-state">
+            <i class="fas fa-spinner fa-spin fa-2x" style="color:#ff9933; margin-bottom:12px;"></i>
+            <p>न्यूज शॉर्ट्स लोड होत आहेत...</p>
+        </div>
+    </div>
+
+    <script>
+        /* प्रत्येक बातमीसाठी आकर्षक वेगवेगळे बॅकग्राऊंड कलर्स */
+        const BG_GRADIENTS = [
+            "linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%)",
+            "linear-gradient(160deg, #1e1b4b 0%, #581c87 100%)",
+            "linear-gradient(160deg, #064e3b 0%, #0f766e 100%)",
+            "linear-gradient(160deg, #450a0a 0%, #991b1b 100%)",
+            "linear-gradient(160deg, #172554 0%, #0369a1 100%)",
+            "linear-gradient(160deg, #3b0764 0%, #9d174d 100%)",
+            "linear-gradient(160deg, #1c1917 0%, #78350f 100%)",
+            "linear-gradient(160deg, #0f172a 0%, #334155 100%)"
+        ];
+
+        const AD_EVERY_N_NEWS = 3; // दर ३ बातम्यांनंतर १ जाहिरात
+        let totalSlides = 0;
+
+        async function fetchJson(path) {
+            try {
+                const res = await fetch(`${path}?t=${Date.now()}`);
+                return res.ok ? await res.json() : null;
+            } catch { return null; }
+        }
+
+        (async function init() {
+            const [newsRes, adsRes, configRes] = await Promise.allSettled([
+                fetchJson("data/latest.json"),
+                fetchJson("data/ads.json"),
+                fetchJson("data/config.json")
+            ]);
+
+            if (configRes.status === "fulfilled" && configRes.value) {
+                const cfg = configRes.value;
+                if (cfg.siteName) {
+                    const plain = cfg.siteName.replace(/<\/?[^>]+(>|$)/g, "");
+                    document.title = `न्यूज शॉर्ट्स | ${plain}`;
+                }
+                if (cfg.faviconUrl) {
+                    document.getElementById("dyn-favicon1").href = cfg.faviconUrl;
+                    document.getElementById("dyn-favicon2").href = cfg.faviconUrl;
+                }
+            }
+
+            const newsList = (newsRes.status === "fulfilled" && Array.isArray(newsRes.value)) ? newsRes.value : [];
+            const adsData = (adsRes.status === "fulfilled" && adsRes.value) ? adsRes.value : {};
+
+            if (!newsList.length) {
+                document.getElementById("shortsFeed").innerHTML = `
+                    <div class="empty-state">
+                        <i class="far fa-newspaper fa-2x" style="margin-bottom:10px;"></i>
+                        <p>सध्या कोणत्याही बातम्या उपलब्ध नाहीत.</p>
+                        <a href="index.html" class="back-pill" style="margin-top:15px;">होमपेजवर जा</a>
+                    </div>`;
+                document.getElementById("slideCounter").style.display = "none";
+                return;
+            }
+
+            // अ‍ॅक्टिव्ह जाहिराती गोळा करा
+            const activeAds = [];
+            Object.keys(adsData).forEach(k => {
+                if ((k.startsWith("Paragraph_") || k === "Popup_Ad" || k === "Footer_Ad") && adsData[k]?.isActive === "Yes" && adsData[k]?.imageOrCode) {
+                    activeAds.push(adsData[k]);
+                }
+            });
+
+            renderShortsFeed(newsList, activeAds);
+        })();
+
+        function formatDateDisplay(dateStr) {
+            if (!dateStr) return "";
+            const parts = dateStr.split("-");
+            return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : dateStr;
+        }
+
+        function formatAdHtml(adData) {
+            const val = String(adData.imageOrCode || "").trim();
+            if (val.startsWith("<")) return val;
+            let linkUrl = (adData.link || "").trim();
+            if (/^\+?[0-9\s\-]{10,15}$/.test(linkUrl)) linkUrl = "tel:" + linkUrl.replace(/\s+/g, "");
+            const targetAttr = linkUrl.startsWith("tel:") ? "" : 'target="_blank" rel="noopener"';
+            return linkUrl
+                ? `<a href="${linkUrl}" ${targetAttr}><img src="${val}" alt="जाहिरात"></a>`
+                : `<img src="${val}" alt="जाहिरात">`;
+        }
+
+        function renderShortsFeed(newsList, activeAds) {
+            const feed = document.getElementById("shortsFeed");
+            let html = "";
+            let adIdx = 0;
+            let slideCount = 0;
+
+            newsList.forEach((news, idx) => {
+                const bg = BG_GRADIENTS[idx % BG_GRADIENTS.length];
+                const newsUrl = `${location.origin}/news?date=${news.date}&id=${news.id}`;
+                const waText = `*${news.title}*\n\n${news.summary || ""}\n\nसंपूर्ण बातमी वाचा 👇\n${newsUrl}`;
+
+                const imgHtml = news.featuredImage
+                    ? `<img src="${news.featuredImage}" alt="${news.title}" loading="${idx < 2 ? "eager" : "lazy"}">`
+                    : `<div class="short-img-placeholder"><i class="fas fa-newspaper"></i></div>`;
+
+                const summaryText = (news.summary && news.summary.trim() !== "")
+                    ? news.summary
+                    : "सविस्तर बातमी वाचण्यासाठी खालील 'संपूर्ण बातमी वाचा' बटणावर क्लिक करा.";
+
+                slideCount++;
+                html += `
+                    <section class="short-slide" style="background:${bg};" data-index="${slideCount}">
+                        <article class="short-card">
+                            <div class="short-img-wrap">
+                                ${imgHtml}
+                                <span class="short-cat-tag">${news.category || "ताजी बातमी"}</span>
+                            </div>
+                            <div class="short-body">
+                                <div class="short-meta">
+                                    <span><i class="far fa-calendar-alt"></i> ${formatDateDisplay(news.date)}</span>
+                                    ${news.time ? `<span>• <i class="far fa-clock"></i> ${news.time}</span>` : ""}
+                                </div>
+                                <h2 class="short-title">${news.title}</h2>
+                                <p class="short-summary">${summaryText}</p>
+                            </div>
+                            <div class="short-actions">
+                                <a href="news?date=${news.date}&id=${news.id}" class="btn-read-full">
+                                    संपूर्ण बातमी वाचा <i class="fas fa-arrow-right"></i>
+                                </a>
+                                <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}" target="_blank" class="btn-wa-share" title="WhatsApp वर शेअर करा">
+                                    <i class="fab fa-whatsapp"></i>
+                                </a>
+                            </div>
+                        </article>
+                        ${idx === 0 && newsList.length > 1 ? `<div class="swipe-hint"><i class="fas fa-chevron-up"></i> पुढील बातमीसाठी वर स्वाईप करा</div>` : ""}
+                    </section>`;
+
+                // दर N बातम्यांनंतर मधली जाहिरात
+                if (activeAds.length > 0 && (idx + 1) % AD_EVERY_N_NEWS === 0 && idx < newsList.length - 1) {
+                    const ad = activeAds[adIdx % activeAds.length];
+                    adIdx++;
+                    slideCount++;
+                    html += `
+                        <section class="short-slide" style="background: linear-gradient(160deg, #090d16 0%, #1e293b 100%);" data-index="${slideCount}">
+                            <div class="short-card ad-card">
+                                <span class="ad-badge"><i class="fas fa-bullhorn"></i> विशेष जाहिरात</span>
+                                <div class="ad-media-wrap">${formatAdHtml(ad)}</div>
+                                ${ad.link ? `<div class="ad-cta"><i class="fas fa-hand-pointer"></i> अधिक माहितीसाठी जाहिरातीवर क्लिक करा</div>` : ""}
+                            </div>
+                            <div class="swipe-hint"><i class="fas fa-chevron-up"></i> पुढील बातमीसाठी वर स्वाईप करा</div>
+                        </section>`;
+                }
+            });
+
+            totalSlides = slideCount;
+            feed.innerHTML = html;
+            document.getElementById("slideCounter").innerText = `1 / ${totalSlides}`;
+
+            // स्क्रोल करताना स्लाईड नंबर अपडेट करणे
+            feed.addEventListener("scroll", () => {
+                const current = Math.round(feed.scrollTop / feed.clientHeight) + 1;
+                document.getElementById("slideCounter").innerText = `${Math.min(Math.max(1, current), totalSlides)} / ${totalSlides}`;
+            });
+        }
+
+        function scrollSlide(direction) {
+            const feed = document.getElementById("shortsFeed");
+            feed.scrollBy({ top: direction * feed.clientHeight, behavior: "smooth" });
+        }
+
+        // डेस्कटॉपवर Up/Down Arrow Keys ने स्वाईप
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); scrollSlide(1); }
+            if (e.key === "ArrowUp") { e.preventDefault(); scrollSlide(-1); }
+        });
+    </script>
+</body>
+</html>
