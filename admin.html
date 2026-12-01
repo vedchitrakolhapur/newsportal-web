@@ -345,6 +345,15 @@
   </div>
   <div class="modal-body">
     <input type="hidden" id="editNewsId" value="">
+	<div class="form-group" style="background:#f0f4ff; border:1px dashed #000080; padding:14px; border-radius:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px;">
+        <label style="margin:0; color:#000080;"><i class="fas fa-robot"></i> Raw मजकूर (AI ऑटो-बातमी):</label>
+        <button type="button" class="btn" style="padding:5px 12px; font-size:13px; background:#000080;" onclick="formatRawNews()">
+          <i class="fas fa-magic"></i> AI ने बातमी तयार करा
+        </button>
+      </div>
+      <textarea id="rawNewsInput" rows="4" placeholder="रिपोर्टरने पाठवलेला कच्चा (Raw) मजकूर येथे पेस्ट करा आणि वरील बटणावर क्लिक करा..."></textarea>
+    </div>
     <div class="form-group">
       <label>बातमीचे शीर्षक (Title):</label>
       <input type="text" id="newsTitle" placeholder="येथे मुख्य शीर्षक लिहा...">
@@ -640,6 +649,7 @@
     document.getElementById("newsModal").style.display = "flex";
     document.getElementById("modalTitle").innerHTML = '<i class="fas fa-edit"></i> नवीन बातमी जोडा';
     document.getElementById("editNewsId").value = "";
+	document.getElementById("rawNewsInput").value = "";
     document.getElementById("newsTitle").value = "";
     document.getElementById("newsCategory").value = "लोकल न्यूज";
     document.getElementById("newsDate").value = getTodayStr();
@@ -706,6 +716,21 @@
       const res = await apiPost("/api/summarize", { title, content });
       document.getElementById("newsSummary").value = res.summary || "";
     } catch (e) { alert("AI Error: " + e.message); }
+    hideLoader();
+  }
+  
+  async function formatRawNews() {
+    const rawText = document.getElementById("rawNewsInput").value.trim();
+    if (!rawText) return alert("कृपया आधी Raw मजकूर पेस्ट करा.");
+    showLoader("AI द्वारे संपूर्ण बातमी तयार होत आहे...");
+    try {
+      const res = await apiPost("/api/format-raw-news", { rawText });
+      if (res.title) document.getElementById("newsTitle").value = res.title;
+      if (res.content) quill.root.innerHTML = res.content;
+      if (res.summary) document.getElementById("newsSummary").value = res.summary;
+    } catch (e) {
+      alert("AI Error: " + e.message);
+    }
     hideLoader();
   }
 
