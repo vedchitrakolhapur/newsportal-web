@@ -1,5 +1,15 @@
 [
   {
+    "id": "news-1796108924238",
+    "date": "2026-12-01",
+    "time": "04:58 pm",
+    "title": "आजरा तालुक्यातील गवसे येथे साखर कारखान्याच्या प्रदूषणविरोधात ग्रामस्थांचे ठिय्या आंदोलन",
+    "mainCategory": "लोकल न्यूज",
+    "category": "लोकल न्यूज",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796108911209.webp",
+    "updated_at": 1796124512
+  },
+  {
     "id": "news-1796110006064",
     "date": "2026-12-01",
     "time": "04:58 pm",
@@ -18,15 +28,6 @@
     "category": "स्थानिक",
     "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796104310761.webp",
     "updated_at": 1796124452
-  },
-  {
-    "id": "news-1796108924238",
-    "date": "2026-12-01",
-    "time": "12:38 pm",
-    "title": "आजरा तालुक्यातील गवसे येथे साखर कारखान्याच्या प्रदूषणविरोधात ग्रामस्थांचे ठिय्या आंदोलन",
-    "category": "लोकल न्यूज",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796108911209.webp",
-    "updated_at": 1796108924
   },
   {
     "id": "news-1795930939443",
