@@ -1,5 +1,15 @@
 [
   {
+    "id": "news-1796104503647",
+    "date": "2026-12-01",
+    "time": "05:02 pm",
+    "title": "अशोकअण्णा चराटी यांचा वाढदिवस उत्साहात साजरा...",
+    "mainCategory": "लोकल न्यूज",
+    "category": "स्थानिक",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796104310761.webp",
+    "updated_at": 1796124722
+  },
+  {
     "id": "news-1796038372024",
     "date": "2026-11-30",
     "time": "04:59 pm",
@@ -28,16 +38,6 @@
     "category": "स्थानिक",
     "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796109993757.webp",
     "updated_at": 1796124484
-  },
-  {
-    "id": "news-1796104503647",
-    "date": "2026-12-01",
-    "time": "04:57 pm",
-    "title": "अशोकअण्णा चराटी यांचा वाढदिवस उत्साहात साजरा...",
-    "mainCategory": "लोकल न्यूज",
-    "category": "स्थानिक",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796104310761.webp",
-    "updated_at": 1796124452
   },
   {
     "id": "news-1795930939443",
