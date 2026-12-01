@@ -85,6 +85,15 @@
     .thumb-container { position: relative; width: 40px; height: 40px; background: #f0f0f0; border-radius: 6px; border: 1px solid #ccc; display: inline-block; }
     .thumb-container img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
     .thumb-remove { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; background: #dc3545; color: white; border-radius: 50%; border: none; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+	.reaction-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .reaction-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1;
+      background: #f8fafc; cursor: pointer; font-size: 14px; font-weight: 600;
+      user-select: none; transition: 0.2s;
+    }
+    .reaction-chip input { width: 15px; height: 15px; margin: 0; cursor: pointer; }
+    .reaction-chip:has(input:checked) { background: #e0e7ff; border-color: #000080; color: #000080; }
   </style>
 </head>
 <body>
@@ -358,22 +367,36 @@
       <label>बातमीचे शीर्षक (Title):</label>
       <input type="text" id="newsTitle" placeholder="येथे मुख्य शीर्षक लिहा...">
     </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
       <div class="form-group">
-        <label>बातमीची कॅटेगरी:</label>
-        <select id="newsCategory">
-          <option value="लोकल न्यूज">लोकल न्यूज (सामान्य घडामोडी)</option>
-          <option value="निधन वार्ता">निधन वार्ता 🖤</option>
-          <option value="अभिनंदन वार्ता">अभिनंदन वार्ता 🎉</option>
-          <option value="राजकीय">राजकीय घडामोडी</option>
-          <option value="अपघात/क्राईम">अपघात / क्राईम</option>
-          <option value="शेती/कृषी">शेती / कृषी वृत्त</option>
-          <option value="शैक्षणिक">शैक्षणिक व क्रीडा</option>
+        <label>मुख्य कॅटेगरी:</label>
+        <select id="newsMainCategory" onchange="updateSubCategories(true)">
+          <option value="लोकल न्यूज">लोकल न्यूज</option>
+          <option value="विशेष न्यूज">विशेष न्यूज</option>
         </select>
+      </div>
+      <div class="form-group">
+        <label>सब-कॅटेगरी:</label>
+        <select id="newsCategory" onchange="autoSelectReactionButtons()"></select>
       </div>
       <div class="form-group">
         <label>तारीख (Publish Date):</label>
         <input type="date" id="newsDate">
+      </div>
+    </div>
+
+    <div class="form-group" style="background:#fafafa; border:1px solid #e2e8f0; padding:12px; border-radius:8px;">
+      <label style="margin-bottom:4px; color:#000080;"><i class="fas fa-hand-pointer"></i> बातमीसाठी Reaction बटणे निवडा (एकापेक्षा जास्त टिक करता येतील):</label>
+      <div class="reaction-chips" id="reactionButtonsContainer">
+        <label class="reaction-chip"><input type="checkbox" class="news-btn-chk" value="like"> 👍 Like</label>
+        <label class="reaction-chip"><input type="checkbox" class="news-btn-chk" value="dislike"> 👎 Dislike</label>
+        <label class="reaction-chip"><input type="checkbox" class="news-btn-chk" value="heart"> ❤️ आवडले</label>
+        <label class="reaction-chip"><input type="checkbox" class="news-btn-chk" value="angry"> 😡 निषेध / राग</label>
+        <label class="reaction-chip"><input type="checkbox" class="news-btn-chk" value="alert"> ⚠️ सावध रहा</label>
+        <label class="reaction-chip"><input type="checkbox" class="news-btn-chk" value="sad"> 😔 दुःखद</label>
+        <label class="reaction-chip"><input type="checkbox" class="news-btn-chk" value="birthday"> 🎂 Happy Birthday</label>
+        <label class="reaction-chip"><input type="checkbox" class="news-btn-chk" value="congrats"> 🎉 हार्दिक अभिनंदन</label>
+        <label class="reaction-chip"><input type="checkbox" class="news-btn-chk" value="condolence"> 🙏 भावपूर्ण श्रद्धांजली</label>
       </div>
     </div>
     <div class="form-group">
@@ -644,6 +667,44 @@
   }
 
   function changePage(d) { currentPage += d; renderNewsTable(); }
+  
+  const CATEGORY_MAP = {
+    "लोकल न्यूज": ["स्थानिक", "अपघात", "क्राईम", "वाढदिवस", "अभिनंदन वार्ता", "निधन वार्ता"],
+    "विशेष न्यूज": ["राज्य व देश", "क्रीडा", "मनोरंजन", "आरोग्य"]
+  };
+
+  const DEFAULT_BTN_MAP = {
+    "निधन वार्ता": ["condolence"],
+    "अभिनंदन वार्ता": ["congrats"],
+    "वाढदिवस": ["birthday"],
+    "अपघात": ["sad"],
+    "क्राईम": ["alert", "angry"],
+    "स्थानिक": ["like"],
+    "राज्य व देश": ["like"],
+    "क्रीडा": ["like"],
+    "मनोरंजन": ["like"],
+    "आरोग्य": ["like"]
+  };
+
+  function updateSubCategories(autoBtns = false) {
+    const mainCat = document.getElementById("newsMainCategory").value;
+    const subSel = document.getElementById("newsCategory");
+    const list = CATEGORY_MAP[mainCat] || [];
+    subSel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join("");
+    if (autoBtns) autoSelectReactionButtons();
+  }
+
+  function setSelectedButtons(btnArray) {
+    const set = new Set(Array.isArray(btnArray) ? btnArray : []);
+    document.querySelectorAll(".news-btn-chk").forEach(chk => {
+      chk.checked = set.has(chk.value);
+    });
+  }
+
+  function autoSelectReactionButtons() {
+    const subCat = document.getElementById("newsCategory").value;
+    setSelectedButtons(DEFAULT_BTN_MAP[subCat] || ["like"]);
+  }
 
   function openNewsModal() {
     document.getElementById("newsModal").style.display = "flex";
@@ -651,7 +712,8 @@
     document.getElementById("editNewsId").value = "";
 	document.getElementById("rawNewsInput").value = "";
     document.getElementById("newsTitle").value = "";
-    document.getElementById("newsCategory").value = "लोकल न्यूज";
+    document.getElementById("newsMainCategory").value = "लोकल न्यूज";
+    updateSubCategories(true);
     document.getElementById("newsDate").value = getTodayStr();
     document.getElementById("newsDate").disabled = false;
 	document.getElementById("newsSummary").value = "";
@@ -674,7 +736,15 @@
     document.getElementById("modalTitle").innerHTML = '<i class="fas fa-edit"></i> बातमी एडिट करा';
     document.getElementById("editNewsId").value = news.id;
     document.getElementById("newsTitle").value = news.title || "";
-    document.getElementById("newsCategory").value = news.category || "लोकल न्यूज";
+    const mainCat = news.mainCategory || (CATEGORY_MAP["विशेष न्यूज"].includes(news.category) ? "विशेष न्यूज" : "लोकल न्यूज");
+    document.getElementById("newsMainCategory").value = mainCat;
+    updateSubCategories(false);
+    const subSel = document.getElementById("newsCategory");
+    if (news.category && ![...subSel.options].some(o => o.value === news.category)) {
+      subSel.innerHTML += `<option value="${news.category}">${news.category}</option>`;
+    }
+    subSel.value = news.category || "स्थानिक";
+    setSelectedButtons(news.buttons || DEFAULT_BTN_MAP[subSel.value] || ["like"]);
     document.getElementById("newsDate").value = news.date;
     document.getElementById("newsDate").disabled = true;
 	document.getElementById("newsSummary").value = news.summary || "";
@@ -688,7 +758,9 @@
 
   async function saveNewsData() {
     const title = document.getElementById("newsTitle").value.trim();
+	const mainCategory = document.getElementById("newsMainCategory").value;
     const category = document.getElementById("newsCategory").value;
+    const buttons = Array.from(document.querySelectorAll(".news-btn-chk:checked")).map(c => c.value);
     const date = document.getElementById("newsDate").value || getTodayStr();
 	const summary = document.getElementById("newsSummary").value.trim();
     const featuredImage = document.getElementById("featuredImgUrl").value;
@@ -699,7 +771,7 @@
 
     showLoader("बातमी Publish होत आहे...");
     try {
-      await apiPost("/api/save-news", { id, date, title, category, featuredImage, content, summary })
+      await apiPost("/api/save-news", { id, date, title, mainCategory, category, buttons, featuredImage, content, summary });
       alert("बातमी यशस्वीरित्या पब्लिश झाली!");
       closeNewsModal();
       await loadNewsData();

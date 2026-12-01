@@ -215,7 +215,11 @@
         let pollConfigData = null;
         let bulletinPage = 1;
         const bulletinItemsPerPage = 20;
-        const bulletinCategories = ["लोकल न्यूज", "अभिनंदन वार्ता", "निधन वार्ता"];
+        const bulletinCategories = ["लोकल न्यूज", "स्थानिक", "अपघात", "क्राईम", "वाढदिवस", "अभिनंदन वार्ता", "निधन वार्ता"];
+        function isLocalNews(n) {
+            if (n.mainCategory) return n.mainCategory === "लोकल न्यूज";
+            return bulletinCategories.includes(n.category);
+        }
 
         document.getElementById("currentDate").innerText = new Date().toLocaleDateString("mr-IN", {
             weekday: "long", year: "numeric", month: "long", day: "numeric"
@@ -334,7 +338,7 @@
                 const dd = String(d.getDate()).padStart(2, "0");
                 const dateKey = `${yyyy}-${mm}-${dd}`;
 
-                const hasNewsForDay = masterNewsList.some(n => n.date === dateKey && bulletinCategories.includes(n.category));
+                const hasNewsForDay = masterNewsList.some(n => n.date === dateKey && isLocalNews(n));
                 if (hasNewsForDay) {
                     validDaysCount++;
                     const mrLabel = i === 0 ? "आजच्या सर्व बातम्या" : (i === 1 ? "कालच्या सर्व बातम्या" : `${d.getDate()} ${mrMonths[d.getMonth()]} च्या बातम्या`);
@@ -384,7 +388,7 @@
             const separateCategoriesMap = {};
             masterNewsList.forEach(news => {
                 const cat = news.category || "इतर";
-                if (bulletinCategories.includes(cat)) bulletinNewsList.push(news);
+                if (isLocalNews(news)) bulletinNewsList.push(news);
                 else {
                     if (!separateCategoriesMap[cat]) separateCategoriesMap[cat] = [];
                     separateCategoriesMap[cat].push(news);
@@ -461,7 +465,7 @@
 
         function changeBulletinPage(delta) {
             bulletinPage += delta;
-            const list = masterNewsList.filter(n => bulletinCategories.includes(n.category));
+            const list = masterNewsList.filter(isLocalNews);
             renderPaginatedBulletinGrid(list);
             document.getElementById("bulletinCategorySection").scrollIntoView({ behavior: "smooth" });
         }

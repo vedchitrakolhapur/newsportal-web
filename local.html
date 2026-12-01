@@ -59,6 +59,10 @@
         .badge-local { background: #000080; }
         .badge-death { background: #333; }
         .badge-congrats { background: #e91e63; }
+		.news-card.birthday-card { border-left: 5px solid #f59e0b; }
+        .news-card.alert-card { border-left: 5px solid #dc2626; }
+        .badge-birthday { background: #f59e0b; }
+        .badge-alert { background: #dc2626; }
 
         .news-title { font-size: 19px; font-weight: 700; color: #111; line-height: 1.4; margin-bottom: 12px; }
         .news-image-wrapper { width: 100%; text-align: center; margin-bottom: 12px; background: #f9f9f9; border-radius: 8px; overflow: hidden; }
@@ -181,7 +185,11 @@
 
     <script>
         const mrMonths = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
-        const localCategories = ["लोकल न्यूज", "निधन वार्ता", "अभिनंदन वार्ता"];
+        const localCategories = ["लोकल न्यूज", "स्थानिक", "अपघात", "क्राईम", "वाढदिवस", "अभिनंदन वार्ता", "निधन वार्ता"];
+        function isLocalNews(n) {
+            if (n.mainCategory) return n.mainCategory === "लोकल न्यूज";
+            return localCategories.includes(n.category);
+        }
         let currentSiteName = "महाराष्ट्र LIVE";
         let cachedAdsData = {};
 
@@ -245,7 +253,7 @@
             const [yyyy, mm, dd] = dateStr.split("-");
             const dailyList = (await fetchJson(`data/archive/${yyyy}/${mm}/${dd}.json`)) || [];
 
-            const filtered = dailyList.filter(n => localCategories.includes(n.category));
+            const filtered = dailyList.filter(isLocalNews);
             if (!filtered.length) {
                 container.innerHTML = `<div class="state-box"><i class="far fa-newspaper fa-2x" style="color:#999;"></i><p style="margin-top:10px;">${mrDate} रोजी कोणतीही लोकल बातमी उपलब्ध नाही.</p></div>`;
                 return;
@@ -261,7 +269,7 @@
             container.innerHTML = filtered.map(news => {
                 let cardClass = "news-card";
                 let badgeClass = "badge badge-local";
-                let badgeText = "लोकल न्यूज";
+                let badgeText = news.category || "स्थानिक";
 
                 if (news.category === "निधन वार्ता") {
                     cardClass = "news-card condolence-card";
@@ -271,6 +279,14 @@
                     cardClass = "news-card congrats-card";
                     badgeClass = "badge badge-congrats";
                     badgeText = "अभिनंदन वार्ता 🎉";
+                } else if (news.category === "वाढदिवस") {
+                    cardClass = "news-card birthday-card";
+                    badgeClass = "badge badge-birthday";
+                    badgeText = "वाढदिवस 🎂";
+                } else if (news.category === "अपघात" || news.category === "क्राईम") {
+                    cardClass = "news-card alert-card";
+                    badgeClass = "badge badge-alert";
+                    badgeText = news.category + " ⚠️";
                 }
 
                 const imgHtml = news.featuredImage

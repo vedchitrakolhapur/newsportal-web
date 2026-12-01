@@ -30,7 +30,7 @@
             left: 0;
             right: 0;
             z-index: 100;
-            padding: 12px 16px;
+            padding: 10px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -44,11 +44,11 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(15, 23, 42, 0.7);
+            background: rgba(15, 23, 42, 0.72);
             backdrop-filter: blur(8px);
             color: #fff;
             text-decoration: none;
-            padding: 6px 14px;
+            padding: 5px 13px;
             border-radius: 25px;
             font-size: 14px;
             font-weight: 700;
@@ -95,7 +95,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 58px 14px 18px;
+            padding: 54px 12px 16px;
             position: relative;
         }
 
@@ -103,7 +103,7 @@
             width: 100%;
             max-width: 460px;
             height: 100%;
-            max-height: 780px;
+            max-height: 760px;
             background: rgba(255, 255, 255, 0.08);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.16);
@@ -114,15 +114,19 @@
             box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
         }
 
-        /* Featured Image Area */
+        /* Featured Image Area (कमी केलेली उंची) */
         .short-img-wrap {
             width: 100%;
-            height: 40%;
-            min-height: 200px;
-            background: rgba(0,0,0,0.25);
+            height: 32%;
+            min-height: 170px;
+            max-height: 245px;
+            background: rgba(0,0,0,0.28);
             position: relative;
             overflow: hidden;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .short-img-wrap img {
             width: 100%;
@@ -136,25 +140,68 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 48px;
+            font-size: 46px;
             color: rgba(255,255,255,0.25);
         }
+
+        /* उभ्या फोटोसाठी स्पेशल थीम (वाढदिवस, अभिनंदन वार्ता, निधन वार्ता) */
+        .short-img-wrap.portrait-themed {
+            height: 38%;
+            max-height: 290px;
+            padding: 12px 24px;
+        }
+        .short-img-wrap.portrait-themed img {
+            width: auto;
+            height: 100%;
+            max-width: 85%;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        }
+        .short-img-wrap.theme-birthday {
+            background: radial-gradient(circle at top right, #f59e0b 0%, #db2777 52%, #4c1d95 100%);
+        }
+        .short-img-wrap.theme-birthday img {
+            border: 3px solid #fde047;
+        }
+        .short-img-wrap.theme-congrats {
+            background: radial-gradient(circle at top left, #fbbf24 0%, #b45309 48%, #1e3a8a 100%);
+        }
+        .short-img-wrap.theme-congrats img {
+            border: 3px solid #fef08a;
+        }
+        .short-img-wrap.theme-condolence {
+            background: radial-gradient(circle at center, #334155 0%, #0f172a 75%, #020617 100%);
+        }
+        .short-img-wrap.theme-condolence img {
+            border: 3px solid rgba(255, 255, 255, 0.55);
+        }
+
         .short-cat-tag {
             position: absolute;
-            bottom: 10px;
-            left: 12px;
+            bottom: 8px;
+            left: 10px;
             background: rgba(0, 0, 0, 0.72);
             color: #ffbe3d;
-            padding: 3px 10px;
+            padding: 2px 10px;
             border-radius: 6px;
             font-size: 12px;
             font-weight: 700;
             backdrop-filter: blur(4px);
+            z-index: 2;
         }
 
-        /* Content Area */
+        /* Right / Bottom Content Wrapper */
+        .short-content-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
         .short-body {
-            padding: 16px 18px;
+            padding: 14px 16px 10px;
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -163,34 +210,73 @@
         .short-meta {
             font-size: 12.5px;
             color: rgba(255, 255, 255, 0.78);
-            margin-bottom: 6px;
+            margin-bottom: 5px;
             display: flex;
             align-items: center;
             gap: 8px;
         }
         .short-title {
-            font-size: 21px;
+            font-size: 20px;
             font-weight: 700;
             line-height: 1.35;
             color: #ffffff;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .short-summary {
-            font-size: 16px;
-            line-height: 1.65;
+            font-size: 15.5px;
+            line-height: 1.6;
             color: rgba(255, 255, 255, 0.92);
             text-align: justify;
         }
 
+        /* Reaction Buttons Strip */
+        .reaction-bar {
+            padding: 8px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.14);
+            flex-shrink: 0;
+        }
+        .react-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 20px;
+            padding: 5px 11px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.15s, background 0.2s, border-color 0.2s;
+        }
+        .react-btn:active { transform: scale(0.94); }
+        .react-btn.reacted {
+            background: #ff9933;
+            border-color: #ffd180;
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(255, 153, 51, 0.4);
+        }
+        .react-count {
+            background: rgba(0, 0, 0, 0.28);
+            padding: 1px 7px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
         /* Bottom Action Buttons */
         .short-actions {
-            padding: 12px 16px 14px;
+            padding: 10px 14px 12px;
             border-top: 1px solid rgba(255, 255, 255, 0.14);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            background: rgba(0, 0, 0, 0.22);
+            background: rgba(0, 0, 0, 0.24);
             flex-shrink: 0;
         }
         .btn-read-full {
@@ -198,7 +284,7 @@
             background: #ffffff;
             color: #0f172a;
             text-decoration: none;
-            padding: 10px 14px;
+            padding: 9px 14px;
             border-radius: 10px;
             font-size: 15px;
             font-weight: 700;
@@ -214,8 +300,8 @@
             background: #25D366;
             color: #fff;
             text-decoration: none;
-            width: 46px;
-            height: 44px;
+            width: 44px;
+            height: 42px;
             border-radius: 10px;
             display: inline-flex;
             align-items: center;
@@ -227,11 +313,11 @@
         /* Swipe Hint on First Slide */
         .swipe-hint {
             position: absolute;
-            bottom: 6px;
+            bottom: 4px;
             left: 50%;
             transform: translateX(-50%);
-            font-size: 12px;
-            color: rgba(255,255,255,0.7);
+            font-size: 11.5px;
+            color: rgba(255,255,255,0.72);
             display: flex;
             align-items: center;
             gap: 5px;
@@ -285,7 +371,7 @@
         /* Desktop Up/Down Floating Controls */
         .desktop-nav {
             position: fixed;
-            right: 22px;
+            right: 20px;
             top: 50%;
             transform: translateY(-50%);
             z-index: 90;
@@ -320,9 +406,41 @@
             color: #cbd5e1;
         }
 
+        /* आडव्या स्क्रीनसाठी (Landscape Mobile / Tablet / Desktop) */
+        @media (orientation: landscape) and (min-width: 640px) {
+            .short-slide {
+                padding: 58px 74px 20px 24px;
+            }
+            .short-card:not(.ad-card) {
+                flex-direction: row;
+                max-width: 900px;
+                max-height: 520px;
+            }
+            .short-img-wrap,
+            .short-img-wrap.portrait-themed {
+                width: 44%;
+                height: 100%;
+                min-height: 100%;
+                max-height: none;
+            }
+            .short-img-wrap.portrait-themed {
+                padding: 18px;
+            }
+            .short-img-wrap.portrait-themed img {
+                max-width: 92%;
+                max-height: 94%;
+            }
+            .short-content-col {
+                width: 56%;
+            }
+            .short-title { font-size: 22px; }
+            .short-summary { font-size: 16px; }
+        }
+
         @media (max-width: 768px) {
             .desktop-nav { display: none; }
-            .short-title { font-size: 19px; }
+            .short-slide { padding: 52px 10px 14px; }
+            .short-title { font-size: 18.5px; }
             .short-summary { font-size: 15px; }
         }
     </style>
@@ -358,7 +476,11 @@
     </div>
 
     <script>
-        /* प्रत्येक बातमीसाठी आकर्षक वेगवेगळे बॅकग्राऊंड कलर्स */
+        /* ================= CONFIGURATION ================= */
+        const WORKER_URL = "https://newsportal-web-2b80.vedchitragroups.workers.dev";
+        const AD_EVERY_N_NEWS = 3; // दर ३ बातम्यांनंतर १ जाहिरात
+        /* ================================================= */
+
         const BG_GRADIENTS = [
             "linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%)",
             "linear-gradient(160deg, #1e1b4b 0%, #581c87 100%)",
@@ -370,8 +492,37 @@
             "linear-gradient(160deg, #0f172a 0%, #334155 100%)"
         ];
 
-        const AD_EVERY_N_NEWS = 3; // दर ३ बातम्यांनंतर १ जाहिरात
+        const REACTION_META = {
+            like:       { icon: "👍", label: "लाईक" },
+            dislike:    { icon: "👎", label: "डिसलाईक" },
+            heart:      { icon: "❤️", label: "स्तुती" },
+            angry:      { icon: "😡", label: "निषेध" },
+            alert:      { icon: "⚠️", label: "सावध रहा" },
+            sad:        { icon: "😔", label: "दुःखद" },
+            birthday:   { icon: "🎂", label: "Happy Birthday" },
+            congrats:   { icon: "🎉", label: "हार्दिक अभिनंदन" },
+            condolence: { icon: "🙏", label: "भावपूर्ण श्रद्धांजली" }
+        };
+
+        const FALLBACK_BTN_MAP = {
+            "निधन वार्ता": ["condolence"],
+            "अभिनंदन वार्ता": ["congrats"],
+            "वाढदिवस": ["birthday"],
+            "अपघात": ["sad"],
+            "क्राईम": ["alert", "angry"],
+            "अपघात/क्राईम": ["sad"]
+        };
+
+        const SPECIAL_PORTRAIT_THEMES = {
+            "वाढदिवस": "theme-birthday",
+            "अभिनंदन वार्ता": "theme-congrats",
+            "निधन वार्ता": "theme-condolence"
+        };
+
         let totalSlides = 0;
+        let reactionsDataMap = {};
+        let reactionQueue = [];
+        let flushTimer = null;
 
         async function fetchJson(path) {
             try {
@@ -422,6 +573,7 @@
             });
 
             renderShortsFeed(newsList, activeAds);
+            loadReactionsBatch(newsList.map(n => n.id));
         })();
 
         function formatDateDisplay(dateStr) {
@@ -441,6 +593,20 @@
                 : `<img src="${val}" alt="जाहिरात">`;
         }
 
+        function getButtonsForNews(news) {
+            if (Array.isArray(news.buttons) && news.buttons.length > 0) return news.buttons;
+            return FALLBACK_BTN_MAP[news.category] || ["like"];
+        }
+
+        function checkPortraitTheme(imgEl, category) {
+            const themeClass = SPECIAL_PORTRAIT_THEMES[category];
+            if (!themeClass) return;
+            if (imgEl.naturalHeight > imgEl.naturalWidth) {
+                const wrap = imgEl.closest(".short-img-wrap");
+                if (wrap) wrap.classList.add("portrait-themed", themeClass);
+            }
+        }
+
         function renderShortsFeed(newsList, activeAds) {
             const feed = document.getElementById("shortsFeed");
             let html = "";
@@ -452,13 +618,30 @@
                 const newsUrl = `${location.origin}/news?date=${news.date}&id=${news.id}`;
                 const waText = `*${news.title}*\n\n${news.summary || ""}\n\nसंपूर्ण बातमी वाचा 👇\n${newsUrl}`;
 
+                const safeCat = (news.category || "ताजी बातमी").replace(/'/g, "");
                 const imgHtml = news.featuredImage
-                    ? `<img src="${news.featuredImage}" alt="${news.title}" loading="${idx < 2 ? "eager" : "lazy"}">`
+                    ? `<img src="${news.featuredImage}" alt="News" loading="${idx < 2 ? "eager" : "lazy"}" onload="checkPortraitTheme(this, '${safeCat}')">`
                     : `<div class="short-img-placeholder"><i class="fas fa-newspaper"></i></div>`;
 
                 const summaryText = (news.summary && news.summary.trim() !== "")
                     ? news.summary
                     : "सविस्तर बातमी वाचण्यासाठी खालील 'संपूर्ण बातमी वाचा' बटणावर क्लिक करा.";
+
+                // Reaction Buttons HTML
+                const btnTypes = getButtonsForNews(news);
+                const buttonsHtml = btnTypes
+                    .filter(t => REACTION_META[t])
+                    .map(t => {
+                        const meta = REACTION_META[t];
+                        const isReacted = localStorage.getItem(`reacted_${news.id}_${t}`) === "1";
+                        return `
+                            <button type="button" class="react-btn ${isReacted ? "reacted" : ""}"
+                                id="rbtn_${news.id}_${t}"
+                                onclick="handleReaction('${news.id}', '${t}')">
+                                <span>${meta.icon} ${meta.label}</span>
+                                <span class="react-count" id="rcnt_${news.id}_${t}">0</span>
+                            </button>`;
+                    }).join("");
 
                 slideCount++;
                 html += `
@@ -468,21 +651,24 @@
                                 ${imgHtml}
                                 <span class="short-cat-tag">${news.category || "ताजी बातमी"}</span>
                             </div>
-                            <div class="short-body">
-                                <div class="short-meta">
-                                    <span><i class="far fa-calendar-alt"></i> ${formatDateDisplay(news.date)}</span>
-                                    ${news.time ? `<span>• <i class="far fa-clock"></i> ${news.time}</span>` : ""}
+                            <div class="short-content-col">
+                                <div class="short-body">
+                                    <div class="short-meta">
+                                        <span><i class="far fa-calendar-alt"></i> ${formatDateDisplay(news.date)}</span>
+                                        ${news.time ? `<span>• <i class="far fa-clock"></i> ${news.time}</span>` : ""}
+                                    </div>
+                                    <h2 class="short-title">${news.title}</h2>
+                                    <p class="short-summary">${summaryText}</p>
                                 </div>
-                                <h2 class="short-title">${news.title}</h2>
-                                <p class="short-summary">${summaryText}</p>
-                            </div>
-                            <div class="short-actions">
-                                <a href="news?date=${news.date}&id=${news.id}" class="btn-read-full">
-                                    संपूर्ण बातमी वाचा <i class="fas fa-arrow-right"></i>
-                                </a>
-                                <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}" target="_blank" class="btn-wa-share" title="WhatsApp वर शेअर करा">
-                                    <i class="fab fa-whatsapp"></i>
-                                </a>
+                                ${buttonsHtml ? `<div class="reaction-bar">${buttonsHtml}</div>` : ""}
+                                <div class="short-actions">
+                                    <a href="news?date=${news.date}&id=${news.id}" class="btn-read-full">
+                                        संपूर्ण बातमी वाचा <i class="fas fa-arrow-right"></i>
+                                    </a>
+                                    <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}" target="_blank" class="btn-wa-share" title="WhatsApp वर शेअर करा">
+                                        <i class="fab fa-whatsapp"></i>
+                                    </a>
+                                </div>
                             </div>
                         </article>
                         ${idx === 0 && newsList.length > 1 ? `<div class="swipe-hint"><i class="fas fa-chevron-up"></i> पुढील बातमीसाठी वर स्वाईप करा</div>` : ""}
@@ -509,19 +695,76 @@
             feed.innerHTML = html;
             document.getElementById("slideCounter").innerText = `1 / ${totalSlides}`;
 
-            // स्क्रोल करताना स्लाईड नंबर अपडेट करणे
             feed.addEventListener("scroll", () => {
                 const current = Math.round(feed.scrollTop / feed.clientHeight) + 1;
                 document.getElementById("slideCounter").innerText = `${Math.min(Math.max(1, current), totalSlides)} / ${totalSlides}`;
             });
         }
 
+        /* ================= BATCH REACTIONS (D1) ================= */
+        async function loadReactionsBatch(ids) {
+            if (!ids.length) return;
+            try {
+                const res = await fetch(`${WORKER_URL}/api/reactions?ids=${encodeURIComponent(ids.join(","))}`);
+                const data = await res.json();
+                if (data.ok && data.reactions) {
+                    reactionsDataMap = data.reactions;
+                    Object.keys(reactionsDataMap).forEach(newsId => {
+                        const counts = reactionsDataMap[newsId] || {};
+                        Object.keys(counts).forEach(type => {
+                            const el = document.getElementById(`rcnt_${newsId}_${type}`);
+                            if (el) el.innerText = counts[type];
+                        });
+                    });
+                }
+            } catch {}
+        }
+
+        function handleReaction(newsId, type) {
+            const storageKey = `reacted_${newsId}_${type}`;
+            if (localStorage.getItem(storageKey) === "1") return; // एका बातमीवर एकदाच
+
+            localStorage.setItem(storageKey, "1");
+            const btn = document.getElementById(`rbtn_${newsId}_${type}`);
+            const cntEl = document.getElementById(`rcnt_${newsId}_${type}`);
+            if (btn) btn.classList.add("reacted");
+            if (cntEl) cntEl.innerText = (parseInt(cntEl.innerText, 10) || 0) + 1;
+
+            reactionQueue.push({ newsId, type });
+            if (!flushTimer) {
+                flushTimer = setTimeout(flushReactionsBatch, 6000);
+            }
+        }
+
+        function flushReactionsBatch(useBeacon = false) {
+            if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+            if (!reactionQueue.length) return;
+
+            const payload = JSON.stringify({ items: reactionQueue });
+            reactionQueue = [];
+
+            if (useBeacon && navigator.sendBeacon) {
+                navigator.sendBeacon(`${WORKER_URL}/api/react-batch`, new Blob([payload], { type: "text/plain" }));
+            } else {
+                fetch(`${WORKER_URL}/api/react-batch`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: payload,
+                    keepalive: true
+                }).catch(() => {});
+            }
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") flushReactionsBatch(true);
+        });
+        window.addEventListener("pagehide", () => flushReactionsBatch(true));
+
         function scrollSlide(direction) {
             const feed = document.getElementById("shortsFeed");
             feed.scrollBy({ top: direction * feed.clientHeight, behavior: "smooth" });
         }
 
-        // डेस्कटॉपवर Up/Down Arrow Keys ने स्वाईप
         document.addEventListener("keydown", (e) => {
             if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); scrollSlide(1); }
             if (e.key === "ArrowUp") { e.preventDefault(); scrollSlide(-1); }
