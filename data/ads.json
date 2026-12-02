@@ -1,6 +1,6 @@
 {
   "Popup_Ad": {
-    "isActive": "No",
+    "isActive": "Yes",
     "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796228500420.webp",
     "link": "8805525431"
   },
@@ -24,5 +24,5 @@
     "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796207057750.webp",
     "link": ""
   },
-  "updated_at": 1796228770
+  "updated_at": 1796228782
 }
