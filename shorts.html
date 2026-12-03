@@ -412,26 +412,65 @@
             50% { transform: translate(-50%, -5px); }
         }
 
-        /* Ad Slide Styling */
+        /* Ad Slide Styling (उभ्या बॅनरसाठी मॅक्सिमम स्क्रीन स्पेस) */
         .ad-card {
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 0;
             text-align: center;
-            background: rgba(15, 23, 42, 0.88);
+            background: #090d16;
+            position: relative;
         }
         .ad-badge {
-            background: #ff9933;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 5;
+            background: rgba(255, 153, 51, 0.92);
             color: #fff;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
-            padding: 3px 12px;
+            padding: 3px 10px;
             border-radius: 20px;
-            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
         }
-        .ad-media-wrap { width: 100%; max-height: 62vh; overflow: hidden; border-radius: 12px; }
-        .ad-media-wrap img { max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 10px; display: block; margin: 0 auto; }
-        .ad-cta { margin-top: 14px; color: #fbbf24; font-size: 14px; font-weight: 600; }
+        .ad-media-wrap {
+            width: 100%;
+            height: 100%;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .ad-media-wrap a {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ad-media-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .ad-cta {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            padding: 5px 14px;
+            border-radius: 20px;
+            color: #fbbf24;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            z-index: 5;
+        }
 
         /* Desktop Up/Down Controls */
         .desktop-nav {
@@ -552,7 +591,7 @@
     <script>
         /* ================= CONFIGURATION ================= */
         const WORKER_URL = "https://newsportal-web-2b80.vedchitragroups.workers.dev";
-        const AD_EVERY_N_NEWS = 2; // दर २ शॉर्ट्सनंतर १ जाहिरात
+        let AD_EVERY_N_NEWS = 2; // Admin मधून सेट होईल (डीफॉल्ट 2)
         /* ================================================= */
 
         const BG_GRADIENTS = [
@@ -597,6 +636,9 @@
         let pollConfigData = null;
         let reactionDeltaMap = {}; // { "newsId|type": +1 or -1 }
         let flushTimer = null;
+        let latestNewsTopId = "";
+        let cachedActiveAds = [];
+        let scrollListenerAdded = false;
 
         async function fetchJson(path) {
             try {
@@ -643,12 +685,15 @@
                 return;
             }
 
-            const activeAds = [];
-            Object.keys(adsData).forEach(k => {
-                if ((k.startsWith("Paragraph_") || k === "Popup_Ad" || k === "Footer_Ad") && adsData[k]?.isActive === "Yes" && adsData[k]?.imageOrCode) {
-                    activeAds.push(adsData[k]);
-                }
-            });
+            // फक्त In-Article Ads (Paragraph_) क्रमाने घेणे + Admin Interval
+            AD_EVERY_N_NEWS = Math.max(1, parseInt(adsData.Shorts_Ad_Interval, 10) || 2);
+            const activeAds = Object.keys(adsData)
+                .filter(k => k.startsWith("Paragraph_") && adsData[k]?.isActive === "Yes" && adsData[k]?.imageOrCode)
+                .sort((a, b) => (adsData[a].order ?? 999) - (adsData[b].order ?? 999))
+                .map(k => adsData[k]);
+
+            cachedActiveAds = activeAds;
+            latestNewsTopId = newsList[0]?.id || "";
 
             renderShortsFeed(newsList, activeAds);
             loadReactionsBatch(newsList.map(n => n.id));
@@ -772,7 +817,7 @@
                         </section>`;
                 }
 
-                // दर २ शॉर्ट्सनंतर १ जाहिरात
+                // दर N शॉर्ट्सनंतर १ जाहिरात (क्रमाने)
                 if (activeAds.length > 0 && (idx + 1) % AD_EVERY_N_NEWS === 0 && idx < newsList.length - 1) {
                     const ad = activeAds[adIdx % activeAds.length];
                     adIdx++;
@@ -793,10 +838,26 @@
             feed.innerHTML = html;
             document.getElementById("slideCounter").innerText = `1 / ${totalSlides}`;
 
-            feed.addEventListener("scroll", () => {
-                const current = Math.round(feed.scrollTop / feed.clientHeight) + 1;
-                document.getElementById("slideCounter").innerText = `${Math.min(Math.max(1, current), totalSlides)} / ${totalSlides}`;
-            });
+            if (!scrollListenerAdded) {
+                scrollListenerAdded = true;
+                feed.addEventListener("scroll", () => {
+                    const current = Math.round(feed.scrollTop / feed.clientHeight) + 1;
+                    document.getElementById("slideCounter").innerText = `${Math.min(Math.max(1, current), totalSlides)} / ${totalSlides}`;
+                });
+            }
+        }
+
+        /* ================= AUTO-CHECK NEW SHORTS ON RETURN ================= */
+        async function checkForNewShorts() {
+            const freshList = await fetchJson("data/latest.json");
+            if (!Array.isArray(freshList) || !freshList.length) return;
+            if (freshList[0].id && freshList[0].id !== latestNewsTopId) {
+                latestNewsTopId = freshList[0].id;
+                renderShortsFeed(freshList, cachedActiveAds);
+                loadReactionsBatch(freshList.map(n => n.id));
+                if (pollConfigData) initShortsPoll();
+                document.getElementById("shortsFeed").scrollTo({ top: 0, behavior: "smooth" });
+            }
         }
 
         /* ================= SHORTS POLL (D1) ================= */
@@ -934,7 +995,11 @@
         }
 
         document.addEventListener("visibilitychange", () => {
-            if (document.visibilityState === "hidden") flushReactionsBatch(true);
+            if (document.visibilityState === "hidden") {
+                flushReactionsBatch(true);
+            } else if (document.visibilityState === "visible") {
+                checkForNewShorts();
+            }
         });
         window.addEventListener("pagehide", () => flushReactionsBatch(true));
 

@@ -94,6 +94,24 @@
     }
     .reaction-chip input { width: 15px; height: 15px; margin: 0; cursor: pointer; }
     .reaction-chip:has(input:checked) { background: #e0e7ff; border-color: #000080; color: #000080; }
+	.dynamic-ad-box {
+      border: 1px solid #cbd5e1; border-left: 4px solid #000080;
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 10px;
+      background: #fff; cursor: grab; transition: 0.15s;
+    }
+    .dynamic-ad-box.dragging { opacity: 0.45; border: 2px dashed #000080; }
+    .ad-compact-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .drag-handle { color: #64748b; font-size: 18px; cursor: grab; padding: 4px; }
+    .ad-mini-thumb {
+      width: 54px; height: 54px; border-radius: 6px; border: 1px dashed #94a3b8;
+      background: #f8fafc; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; cursor: pointer; flex-shrink: 0; position: relative;
+    }
+    .ad-mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .ad-compact-inputs { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px; }
+    .ad-compact-inputs input[type="text"], .ad-compact-inputs textarea { padding: 6px 10px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -166,8 +184,16 @@
 
     <!-- 2. ADS SECTION -->
     <div id="sectionAds" style="display:none;">
-      <button class="accordion"><span><i class="fas fa-window-restore"></i> 1. Popup Ad (वेबसाईट उघडल्यावर)</span> <i class="fas fa-chevron-down"></i></button>
+      <button class="accordion"><span><i class="fas fa-bolt"></i> 2. Shorts / In-Article Ads (Drag करून क्रम बदला)</span> <i class="fas fa-chevron-down"></i></button>
       <div class="panel">
+        <div class="form-group" style="display:flex; align-items:center; gap:12px; background:#f0f4ff; padding:10px 14px; border-radius:8px; border:1px solid #c7d2fe; flex-wrap:wrap;">
+          <label style="margin:0; color:#000080;"><i class="fas fa-sliders-h"></i> किती Short News नंतर जाहिरात दिसावी?</label>
+          <input type="number" id="shortsAdInterval" value="2" min="1" max="10" style="width:75px; padding:6px; text-align:center; font-weight:bold;">
+          <span style="font-size:13px; color:#555;">(उदा. 2 टाकल्यास दर 2 शॉर्ट्सनंतर क्रमाने जाहिरात येईल)</span>
+        </div>
+        <div id="inArticleAdsContainer"></div>
+        <button class="btn btn-outline" style="margin-top:8px;" onclick="addInArticleAdBlock()"><i class="fas fa-plus"></i> आणखी एक जाहिरात जोडा</button>
+      </div>
         <div class="form-group" style="display:flex; align-items:center; gap:15px;">
           <label style="margin:0;">जाहिरात चालू/बंद:</label>
           <label class="switch"><input type="checkbox" id="adPopupStatus"><span class="slider"></span></label>
@@ -837,40 +863,81 @@
     const isCode = data && data.imageOrCode && String(data.imageOrCode).includes("<");
     const valData = data ? (data.imageOrCode || "") : "";
     const linkData = data ? (data.link || "") : "";
-    const paraNum = data ? (data.paraNum || "3") : "3";
 
     const div = document.createElement("div");
     div.className = "dynamic-ad-box";
     div.id = "box_" + idStr;
+    div.draggable = true;
     div.innerHTML = `
-      <button class="btn-danger" style="position:absolute; top:10px; right:10px;" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
-      <div style="display:flex; gap:15px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
-        <label style="margin:0;">पॅराग्राफ क्र.:</label>
-        <input type="number" id="para_${idStr}" value="${paraNum}" min="1" style="width:75px; padding:5px;">
-        <label style="margin:0;">चालू/बंद:</label>
-        <label class="switch"><input type="checkbox" id="status_${idStr}" ${isActive?"checked":""}><span class="slider"></span></label>
-      </div>
-      <div class="ad-type-toggle">
-        <label><input type="radio" name="type_${idStr}" value="image" ${!isCode?"checked":""} onchange="toggleAdInput('InArticle','${idStr}')"> Upload Banner</label>
-        <label><input type="radio" name="type_${idStr}" value="code" ${isCode?"checked":""} onchange="toggleAdInput('InArticle','${idStr}')"> HTML Code</label>
-      </div>
-      <div class="form-group" id="uploadBox_${idStr}" style="display:${!isCode?"block":"none"};">
-        <div class="img-upload-box" onclick="document.getElementById('file_${idStr}').click()">
-          <p style="margin:0; color:#666;">बॅनर फोटो निवडण्यासाठी क्लिक करा</p>
-          <img id="preview_${idStr}" class="img-preview" src="${!isCode?valData:""}" style="display:${!isCode&&valData?"inline-block":"none"}; height:80px;">
+      <div class="ad-compact-row">
+        <span class="drag-handle" title="वर-खाली ओढा"><i class="fas fa-grip-vertical"></i></span>
+        <div class="ad-mini-thumb" onclick="document.getElementById('file_${idStr}').click()" title="बॅनर फोटो बदला">
+          <i class="fas fa-image" style="color:#94a3b8; display:${!isCode && valData ? "none" : "block"};" id="icon_${idStr}"></i>
+          <img id="preview_${idStr}" src="${!isCode ? valData : ""}" style="display:${!isCode && valData ? "block" : "none"};">
         </div>
-        <input type="file" id="file_${idStr}" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'val_${idStr}', 'preview_${idStr}')">
-        <input type="hidden" id="val_${idStr}" value="${!isCode?valData:""}">
-      </div>
-      <div class="form-group" id="codeBox_${idStr}" style="display:${isCode?"block":"none"};">
-        <textarea id="codeval_${idStr}" rows="2" placeholder="HTML कोड">${isCode?valData:""}</textarea>
-      </div>
-      <input type="text" id="link_${idStr}" value="${linkData}" placeholder="लिंक किंवा मोबाईल नंबर">`;
+        <input type="file" id="file_${idStr}" accept="image/*" style="display:none;" onchange="uploadAdThumb(this, 'val_${idStr}', 'preview_${idStr}', 'icon_${idStr}')">
+        <input type="hidden" id="val_${idStr}" value="${!isCode ? valData : ""}">
+
+        <div class="ad-compact-inputs">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:13px;">
+            <label style="margin:0; font-weight:normal; cursor:pointer;"><input type="radio" name="type_${idStr}" value="image" ${!isCode ? "checked" : ""} onchange="toggleAdInput('InArticle','${idStr}')"> Image</label>
+            <label style="margin:0; font-weight:normal; cursor:pointer;"><input type="radio" name="type_${idStr}" value="code" ${isCode ? "checked" : ""} onchange="toggleAdInput('InArticle','${idStr}')"> HTML</label>
+            <label class="switch" style="transform:scale(0.85);"><input type="checkbox" id="status_${idStr}" ${isActive ? "checked" : ""}><span class="slider"></span></label>
+          </div>
+          <div id="codeBox_${idStr}" style="display:${isCode ? "block" : "none"};">
+            <textarea id="codeval_${idStr}" rows="2" placeholder="HTML कोड पेस्ट करा">${isCode ? valData : ""}</textarea>
+          </div>
+          <div id="uploadBox_${idStr}" style="display:${!isCode ? "block" : "none"};">
+            <input type="text" id="link_${idStr}" value="${linkData}" placeholder="जाहिरात लिंक किंवा मोबाईल नंबर">
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <button type="button" class="btn btn-outline square-btn" style="width:30px; height:26px; font-size:12px;" onclick="moveAdBox(this, -1)" title="वर न्या"><i class="fas fa-arrow-up"></i></button>
+          <button type="button" class="btn btn-outline square-btn" style="width:30px; height:26px; font-size:12px;" onclick="moveAdBox(this, 1)" title="खाली न्या"><i class="fas fa-arrow-down"></i></button>
+        </div>
+        <button type="button" class="btn btn-danger square-btn" style="width:32px; height:32px;" onclick="this.closest('.dynamic-ad-box').remove()" title="काढा"><i class="fas fa-trash"></i></button>
+      </div>`;
+
+    // Drag & Drop Events
+    div.addEventListener("dragstart", () => div.classList.add("dragging"));
+    div.addEventListener("dragend", () => div.classList.remove("dragging"));
     document.getElementById("inArticleAdsContainer").appendChild(div);
+    initAdsDragContainer();
+  }
+
+  function uploadAdThumb(input, urlFieldId, previewImgId, iconId) {
+    uploadImageToWorker(input, urlFieldId, previewImgId);
+    const ic = document.getElementById(iconId);
+    if (ic) ic.style.display = "none";
+  }
+
+  function moveAdBox(btn, dir) {
+    const box = btn.closest(".dynamic-ad-box");
+    const parent = box.parentElement;
+    if (dir === -1 && box.previousElementSibling) parent.insertBefore(box, box.previousElementSibling);
+    if (dir === 1 && box.nextElementSibling) parent.insertBefore(box.nextElementSibling, box);
+  }
+
+  function initAdsDragContainer() {
+    const container = document.getElementById("inArticleAdsContainer");
+    if (container.dataset.dragInit) return;
+    container.dataset.dragInit = "1";
+    container.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      const dragging = container.querySelector(".dragging");
+      if (!dragging) return;
+      const siblings = [...container.querySelectorAll(".dynamic-ad-box:not(.dragging)")];
+      const nextEl = siblings.find(el => e.clientY <= el.getBoundingClientRect().top + el.offsetHeight / 2);
+      container.insertBefore(dragging, nextEl || null);
+    });
   }
 
   async function loadAdsData() {
     const ads = (await fetchJsonSafe("data/ads.json")) || {};
+    if (ads.Shorts_Ad_Interval) {
+      document.getElementById("shortsAdInterval").value = ads.Shorts_Ad_Interval;
+    }
     if (ads.Popup_Ad) {
       document.getElementById("adPopupStatus").checked = ads.Popup_Ad.isActive === "Yes";
       document.getElementById("adPopupLink").value = ads.Popup_Ad.link || "";
@@ -886,14 +953,12 @@
     }
     const container = document.getElementById("inArticleAdsContainer");
     container.innerHTML = "";
-    let hasIn = false;
-    Object.keys(ads).forEach(k => {
-      if (k.startsWith("Paragraph_")) {
-        hasIn = true;
-        addInArticleAdBlock({ ...ads[k], paraNum: k.split("_")[1] });
-      }
-    });
-    if (!hasIn) addInArticleAdBlock();
+    const paraKeys = Object.keys(ads)
+      .filter(k => k.startsWith("Paragraph_"))
+      .sort((a, b) => (ads[a].order ?? 999) - (ads[b].order ?? 999));
+
+    if (paraKeys.length) paraKeys.forEach(k => addInArticleAdBlock(ads[k]));
+    else addInArticleAdBlock();
 
     if (ads.Footer_Ad) {
       document.getElementById("adFooterStatus").checked = ads.Footer_Ad.isActive === "Yes";
@@ -912,6 +977,8 @@
 
   async function saveAdsConfig() {
     const adsObj = {};
+    adsObj.Shorts_Ad_Interval = Math.max(1, parseInt(document.getElementById("shortsAdInterval").value, 10) || 2);
+
     const popIsCode = document.querySelector('input[name="popupType"]:checked')?.value === "code";
     adsObj.Popup_Ad = {
       isActive: document.getElementById("adPopupStatus").checked ? "Yes" : "No",
@@ -924,16 +991,18 @@
       imageOrCode: footIsCode ? document.getElementById("footerAdCode").value : document.getElementById("footerImgUrl").value,
       link: document.getElementById("adFooterLink").value.trim()
     };
-    document.querySelectorAll(".dynamic-ad-box").forEach(box => {
+
+    document.querySelectorAll("#inArticleAdsContainer .dynamic-ad-box").forEach((box, idx) => {
       const idStr = box.id.replace("box_", "");
-      const pNum = document.getElementById("para_" + idStr).value || "3";
       const isCode = document.querySelector(`input[name="type_${idStr}"]:checked`)?.value === "code";
       const val = (isCode ? document.getElementById("codeval_" + idStr).value : document.getElementById("val_" + idStr).value).trim();
+      const linkEl = document.getElementById("link_" + idStr);
       if (val) {
-        adsObj[`Paragraph_${pNum}_${idStr}`] = {
+        adsObj[`Paragraph_${idx + 1}_${idStr}`] = {
+          order: idx + 1,
           isActive: document.getElementById("status_" + idStr).checked ? "Yes" : "No",
           imageOrCode: val,
-          link: document.getElementById("link_" + idStr).value.trim()
+          link: linkEl ? linkEl.value.trim() : ""
         };
       }
     });
