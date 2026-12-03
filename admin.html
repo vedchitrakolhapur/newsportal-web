@@ -184,16 +184,8 @@
 
     <!-- 2. ADS SECTION -->
     <div id="sectionAds" style="display:none;">
-      <button class="accordion"><span><i class="fas fa-bolt"></i> 2. Shorts / In-Article Ads (Drag करून क्रम बदला)</span> <i class="fas fa-chevron-down"></i></button>
+      <button class="accordion"><span><i class="fas fa-window-restore"></i> 1. Popup Ad (वेबसाईट उघडल्यावर)</span> <i class="fas fa-chevron-down"></i></button>
       <div class="panel">
-        <div class="form-group" style="display:flex; align-items:center; gap:12px; background:#f0f4ff; padding:10px 14px; border-radius:8px; border:1px solid #c7d2fe; flex-wrap:wrap;">
-          <label style="margin:0; color:#000080;"><i class="fas fa-sliders-h"></i> किती Short News नंतर जाहिरात दिसावी?</label>
-          <input type="number" id="shortsAdInterval" value="2" min="1" max="10" style="width:75px; padding:6px; text-align:center; font-weight:bold;">
-          <span style="font-size:13px; color:#555;">(उदा. 2 टाकल्यास दर 2 शॉर्ट्सनंतर क्रमाने जाहिरात येईल)</span>
-        </div>
-        <div id="inArticleAdsContainer"></div>
-        <button class="btn btn-outline" style="margin-top:8px;" onclick="addInArticleAdBlock()"><i class="fas fa-plus"></i> आणखी एक जाहिरात जोडा</button>
-      </div>
         <div class="form-group" style="display:flex; align-items:center; gap:15px;">
           <label style="margin:0;">जाहिरात चालू/बंद:</label>
           <label class="switch"><input type="checkbox" id="adPopupStatus"><span class="slider"></span></label>
@@ -220,10 +212,15 @@
         </div>
       </div>
 
-      <button class="accordion"><span><i class="fas fa-align-left"></i> 2. In-Article Ads (बातमीच्या मध्ये)</span> <i class="fas fa-chevron-down"></i></button>
+      <button class="accordion"><span><i class="fas fa-bolt"></i> 2. Shorts / In-Article Ads (Drag करून क्रम बदला)</span> <i class="fas fa-chevron-down"></i></button>
       <div class="panel">
+        <div class="form-group" style="display:flex; align-items:center; gap:12px; background:#f0f4ff; padding:10px 14px; border-radius:8px; border:1px solid #c7d2fe; flex-wrap:wrap;">
+          <label style="margin:0; color:#000080;"><i class="fas fa-sliders-h"></i> किती Short News नंतर जाहिरात दिसावी?</label>
+          <input type="number" id="shortsAdInterval" value="2" min="1" max="10" style="width:75px; padding:6px; text-align:center; font-weight:bold;">
+          <span style="font-size:13px; color:#555;">(उदा. 2 टाकल्यास दर 2 शॉर्ट्सनंतर क्रमाने जाहिरात येईल)</span>
+        </div>
         <div id="inArticleAdsContainer"></div>
-        <button class="btn btn-outline" style="margin-top:10px;" onclick="addInArticleAdBlock()"><i class="fas fa-plus"></i> आणखी एक जाहिरात जोडा</button>
+        <button class="btn btn-outline" style="margin-top:8px;" onclick="addInArticleAdBlock()"><i class="fas fa-plus"></i> आणखी एक जाहिरात जोडा</button>
       </div>
 
       <button class="accordion"><span><i class="fas fa-shoe-prints"></i> 3. Footer Ad (बातमी संपल्यानंतर)</span> <i class="fas fa-chevron-down"></i></button>
