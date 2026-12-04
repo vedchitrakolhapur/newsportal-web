@@ -7,6 +7,11 @@
     <title id="dyn-page-title">लोकल बुलेटिन | महाराष्ट्र LIVE</title>
     <meta id="dyn-seo-desc" name="description" content="तुमच्या भागातील संपूर्ण लोकल घडामोडी, निधन वार्ता आणि अभिनंदन वार्ता बुलेटिन.">
     <meta id="dyn-seo-keys" name="keywords" content="News, Latest News, Local News, Marathi News">
+	<meta property="og:title" content="लोकल बुलेटिन">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="">
+    <meta property="og:description" content="आपल्या भागातील संपूर्ण बातम्या एकाच क्लिकवर वाचा.">
+    <meta property="og:url" content="">
 
     <link id="dyn-favicon1" rel="icon" type="image/x-icon" href="">
     <link id="dyn-favicon2" rel="apple-touch-icon" href="">
@@ -244,8 +249,16 @@
 
         async function loadBulletinForDate(dateStr) {
             const mrDate = formatMrDate(dateStr);
-            document.getElementById("bulletinDateTitle").innerHTML = `<i class="far fa-calendar-alt"></i> लोकल बुलेटिन: ${mrDate}`;
-            document.title = `${mrDate} च्या लोकल बातम्या | ${currentSiteName}`;
+            const todayStr = getTodayStr();
+            const yD = new Date(); yD.setDate(yD.getDate() - 1);
+            const yestStr = `${yD.getFullYear()}-${String(yD.getMonth()+1).padStart(2,"0")}-${String(yD.getDate()).padStart(2,"0")}`;
+            const [yP, mP, dP] = dateStr.split("-");
+            let dynamicHeading = `${parseInt(dP, 10)} ${mrMonths[parseInt(mP, 10) - 1]} च्या सर्व बातम्या`;
+            if (dateStr === todayStr) dynamicHeading = `आजच्या सर्व बातम्या (${mrDate})`;
+            else if (dateStr === yestStr) dynamicHeading = `कालच्या सर्व बातम्या (${mrDate})`;
+
+            document.getElementById("bulletinDateTitle").innerHTML = `<i class="far fa-calendar-alt"></i> ${dynamicHeading}`;
+            document.title = `${dynamicHeading} | ${currentSiteName}`;
 
             const container = document.getElementById("bulletinContainer");
             container.innerHTML = `<div class="state-box"><i class="fas fa-spinner fa-spin fa-2x" style="color:#000080;"></i><p style="margin-top:10px;">लोड होत आहे...</p></div>`;

@@ -461,6 +461,7 @@
   <div class="modal-body" style="padding-bottom:60px;">
     <div class="form-group"><label>वेबसाईटचे नाव:</label><input type="text" id="cfg_siteName"></div>
     <div class="form-group"><label>स्लोगन / टॅगलाईन:</label><input type="text" id="cfg_slogan"></div>
+	<div class="form-group"><label>न्यूज एरिया नाव (Area Name):</label><input type="text" id="cfg_areaName" placeholder="उदा. आजरा / गडहिंग्लज / कोल्हापूर"></div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
       <div class="form-group"><label>साईट लोगो (Logo URL):</label><input type="text" id="cfg_logoUrl" placeholder="https://..."></div>
       <div class="form-group"><label>फॅव्हिकॉन (Favicon URL):</label><input type="text" id="cfg_faviconUrl" placeholder="https://..."></div>
@@ -799,7 +800,11 @@
     showLoader("बातमी Publish होत आहे...");
     try {
       await apiPost("/api/save-news", { id, date, title, mainCategory, category, buttons, featuredImage, content, summary });
-      alert("बातमी यशस्वीरित्या पब्लिश झाली!");
+      if (mainCategory === "लोकल न्यूज") {
+        showLoader("दैनिक OG कोलाज तयार होत आहे...");
+        await generateAndUploadDailyOg(date);
+      }
+	  alert("बातमी यशस्वीरित्या पब्लिश झाली!");
       closeNewsModal();
       await loadNewsData();
     } catch (e) { alert("Error: " + e.message); }
@@ -1199,7 +1204,7 @@
   }
 
   async function saveSiteConfigData() {
-    const fields = ["siteName","slogan","logoUrl","faviconUrl","seoKeywords","seoDescription","analyticsMeta","fbLink","twLink","instaLink","ytLink","contactAddress","contactNumber","whatsappNumber"];
+    const fields = ["siteName","slogan","areaName","logoUrl","faviconUrl","seoKeywords","seoDescription","analyticsMeta","fbLink","twLink","instaLink","ytLink","contactAddress","contactNumber","whatsappNumber"];
     const cfgObj = {};
     fields.forEach(f => { const el = document.getElementById("cfg_" + f); if (el) cfgObj[f] = el.value.trim(); });
     showLoader("सेटिंग्ज सेव्ह होत आहेत...");
@@ -1230,6 +1235,150 @@
       alert("पेज यशस्वीरित्या पब्लिश झाले!");
     } catch (e) { alert("Error: " + e.message); }
     hideLoader();
+  }
+  
+  /* ================= DAILY OG COLLAGE GENERATOR (HTML5 CANVAS) ================= */
+  async function generateAndUploadDailyOg(dateStr) {
+    try {
+      const [yyyy, mm, dd] = dateStr.split("-");
+      const dailyList = (await fetchJsonSafe(`data/archive/${yyyy}/${mm}/${dd}.json`)) || [];
+      const localCats = ["लोकल न्यूज", "स्थानिक", "अपघात", "क्राईम", "वाढदिवस", "अभिनंदन वार्ता", "निधन वार्ता"];
+      const localNews = dailyList.filter(n => n.mainCategory === "लोकल न्यूज" || (!n.mainCategory && localCats.includes(n.category)));
+      const imgUrls = localNews.map(n => n.featuredImage).filter(Boolean);
+
+      // सर्व इमेजेस लोड करणे (कोणतीही लिमिट नाही)
+      const loadImg = (src) => new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src + (src.includes("?") ? "&" : "?") + "t=" + Date.now();
+      });
+      const loadedImgs = (await Promise.all(imgUrls.map(loadImg))).filter(Boolean);
+
+      // Canvas तयार करा (OG Standard Size: 1200 x 630)
+      const W = 1200, H = 630;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // १. आकर्षक बॅकग्राऊंड ग्रेडियंट
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#0b132b");
+      bgGrad.addColorStop(0.55, "#1e3a8a");
+      bgGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // २. डाव्या बाजूला FA Icon वॉटरमार्क
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.font = '900 180px "Font Awesome 6 Free"';
+      ctx.fillText("\uf1ea", 260, 560); // Newspaper icon
+      ctx.restore();
+
+      // ३. डाव्या बाजूचा मजकूर एरिया (Width: 460px)
+      const leftW = loadedImgs.length > 0 ? 460 : W;
+      const mrMonths = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
+      const mrDays = ["रविवार","सोमवार","मंगळवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+      const dObj = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+      const dateText = `${parseInt(dd, 10)} ${mrMonths[dObj.getMonth()]} ${yyyy}`;
+      const dayText = mrDays[dObj.getDay()];
+
+      const areaName = (document.getElementById("cfg_areaName")?.value || "").trim();
+      const siteName = (document.getElementById("cfg_siteName")?.value || "महाराष्ट्र LIVE").replace(/<\/?[^>]+(>|$)/g, "").trim();
+      const areaLine = areaName ? `${areaName} भागातील संपूर्ण बातम्या जाणून घ्या` : "आपल्या भागातील संपूर्ण बातम्या जाणून घ्या";
+
+      // Top Badge: NEWS UPDATE
+      ctx.fillStyle = "#ff3b30";
+      ctx.beginPath(); ctx.roundRect(36, 48, 220, 44, 22); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '700 22px "Mukta", sans-serif';
+      ctx.fillText("●  NEWS UPDATE", 58, 78);
+
+      // मुख्य शीर्षक
+      ctx.fillStyle = "#fde047";
+      ctx.font = '700 44px "Mukta", sans-serif';
+      ctx.fillText("संपूर्ण लोकल बातम्या", 36, 160);
+
+      // दिनांक आणि वार बॉक्स
+      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.beginPath(); ctx.roundRect(36, 188, 385, 62, 12); ctx.fill();
+      ctx.strokeStyle = "rgba(255, 190, 61, 0.7)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '700 30px "Mukta", sans-serif';
+      ctx.fillText(`📅  ${dateText} • ${dayText}`, 52, 230);
+
+      // एरिया टेक्स्ट (२ ओळींत बसवण्यासाठी Word Wrap)
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = '600 28px "Mukta", sans-serif';
+      const words = areaLine.split(" ");
+      let line = "", yPos = 315;
+      for (const w of words) {
+        const test = line + w + " ";
+        if (ctx.measureText(test).width > 395 && line) {
+          ctx.fillText(line.trim(), 36, yPos);
+          line = w + " "; yPos += 40;
+        } else line = test;
+      }
+      if (line) ctx.fillText(line.trim(), 36, yPos);
+
+      // एकूण बातम्या काउंट व साईट नाव
+      ctx.fillStyle = "#ff9933";
+      ctx.font = '700 24px "Mukta", sans-serif';
+      ctx.fillText(`एकूण ${localNews.length} महत्त्वाच्या बातम्या  ➔`, 36, 480);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '700 32px "Mukta", sans-serif';
+      ctx.fillText(siteName, 36, 575);
+
+      // ४. उजव्या बाजूला सर्व फोटोंचा डायनॅमिक कोलाज (X: 465 ते 1180)
+      if (loadedImgs.length > 0) {
+        const gx = 465, gy = 20, gw = W - gx - 20, gh = H - 40, gap = 8;
+        const n = loadedImgs.length;
+        const cols = Math.ceil(Math.sqrt(n * (gw / gh)));
+        const rows = Math.ceil(n / cols);
+        const cellW = (gw - gap * (cols - 1)) / cols;
+        const cellH = (gh - gap * (rows - 1)) / rows;
+
+        loadedImgs.forEach((img, idx) => {
+          const r = Math.floor(idx / cols);
+          const c = idx % cols;
+          const x = gx + c * (cellW + gap);
+          const y = gy + r * (cellH + gap);
+
+          // Center-crop (object-fit: cover)
+          const imgRatio = img.width / img.height;
+          const cellRatio = cellW / cellH;
+          let sx = 0, sy = 0, sw = img.width, sh = img.height;
+          if (imgRatio > cellRatio) {
+            sw = img.height * cellRatio;
+            sx = (img.width - sw) / 2;
+          } else {
+            sh = img.width / cellRatio;
+            sy = (img.height - sh) / 2;
+          }
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(x, y, cellW, cellH, 8);
+          ctx.clip();
+          ctx.drawImage(img, sx, sy, sw, sh, x, y, cellW, cellH);
+          ctx.strokeStyle = "rgba(255,255,255,0.4)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      const jpgBase64 = canvas.toDataURL("image/jpeg", 0.85);
+      await apiPost("/api/upload-og", { imageBase64: jpgBase64, date: dateStr });
+    } catch (err) {
+      console.error("OG Collage Error:", err);
+    }
   }
 </script>
 </body>
