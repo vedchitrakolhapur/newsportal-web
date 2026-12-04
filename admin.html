@@ -568,8 +568,12 @@
 
   async function fetchJsonSafe(relPath) {
     try {
-      const res = await fetch(`${DATA_BASE_URL}/${relPath}?t=${Date.now()}`);
-      return res.ok ? await res.json() : null;
+      const res = await fetch(`${WORKER_URL}/api/get-json?path=${encodeURIComponent(relPath)}&t=${Date.now()}`, {
+        headers: { Authorization: `Bearer ${ADMIN_TOKEN}` }
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      return json.ok ? json.data : null;
     } catch { return null; }
   }
 
