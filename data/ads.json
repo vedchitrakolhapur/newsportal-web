@@ -10,11 +10,11 @@
     "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/11/29/img_1795933106489.webp",
     "link": "8805525431"
   },
-  "Paragraph_1_InArticleAd_1": {
+  "Paragraph_1_InArticleAd_3": {
     "order": 1,
     "isActive": "Yes",
-    "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796228762942.webp",
-    "link": "8805525431"
+    "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796207057750.webp",
+    "link": ""
   },
   "Paragraph_2_InArticleAd_2": {
     "order": 2,
@@ -22,11 +22,11 @@
     "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/11/29/img_1795933085409.webp",
     "link": ""
   },
-  "Paragraph_3_InArticleAd_3": {
+  "Paragraph_3_InArticleAd_1": {
     "order": 3,
     "isActive": "Yes",
-    "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796207057750.webp",
-    "link": ""
+    "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796228762942.webp",
+    "link": "8805525431"
   },
-  "updated_at": 1796296690
+  "updated_at": 1796379942
 }
