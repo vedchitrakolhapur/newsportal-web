@@ -178,8 +178,9 @@
         }
         .short-card.portrait-themed .short-img-wrap img {
             width: auto;
-            height: 100%;
+            height: auto;
             max-width: 100%;
+            max-height: 100%;
             object-fit: contain;
             padding: 0;
             border-radius: 12px;
@@ -826,7 +827,7 @@
         function checkPortraitTheme(imgEl, category) {
             const theme = SPECIAL_PORTRAIT_THEMES[category];
             if (!theme) return;
-            if (imgEl.naturalHeight > imgEl.naturalWidth) {
+            if (imgEl.naturalHeight >= imgEl.naturalWidth * 0.95) {
                 const card = imgEl.closest(".short-card");
                 const slide = imgEl.closest(".short-slide");
                 if (card) {
@@ -1146,6 +1147,9 @@
             document.getElementById("nmCategory").innerText = "लोड होत आहे...";
             body.innerHTML = `<div style="text-align:center; padding:40px 10px; color:#000080;"><i class="fas fa-spinner fa-spin fa-2x"></i><p style="margin-top:10px;">संपूर्ण बातमी लोड होत आहे...</p></div>`;
             modal.classList.add("open");
+            if (!history.state || !history.state.newsPopup) {
+                history.pushState({ newsPopup: true }, "");
+            }
 
             if (!archiveCache[dateStr]) {
                 const [yyyy, mm, dd] = dateStr.split("-");
@@ -1178,9 +1182,21 @@
             body.scrollTop = 0;
         }
 
-        function closeNewsPopup() {
-            document.getElementById("fullNewsModal").classList.remove("open");
+        function closeNewsPopup(fromPopState = false) {
+            const modal = document.getElementById("fullNewsModal");
+            if (!modal.classList.contains("open")) return;
+            modal.classList.remove("open");
+            if (!fromPopState && history.state && history.state.newsPopup) {
+                history.back();
+            }
         }
+
+        window.addEventListener("popstate", () => {
+            const modal = document.getElementById("fullNewsModal");
+            if (modal && modal.classList.contains("open")) {
+                closeNewsPopup(true);
+            }
+        });
 
         document.addEventListener("keydown", (e) => {
             const isModalOpen = document.getElementById("fullNewsModal").classList.contains("open");
