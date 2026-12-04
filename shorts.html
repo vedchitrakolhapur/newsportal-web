@@ -239,6 +239,7 @@
             align-items: center;
             gap: 8px;
         }
+        .meta-cat-tag { display: none; }
         .short-title {
             font-size: 20px;
             font-weight: 700;
@@ -480,6 +481,9 @@
             transition: 0.2s;
         }
         .nav-circle-btn:hover { background: #ff9933; border-color: #ff9933; }
+        .nav-circle-btn.read-btn { background: #ffffff; color: #0f172a; border-color: #ffffff; }
+        .nav-circle-btn.read-btn:hover { background: #ff9933; color: #fff; border-color: #ff9933; }
+        .nav-circle-btn.wa-btn { background: #25D366; color: #ffffff; border-color: #25D366; text-decoration: none; }
 
         .empty-state {
             height: 100dvh;
@@ -492,47 +496,59 @@
             color: #cbd5e1;
         }
 
-        /* आडव्या स्क्रीनसाठी (Landscape: डावीकडे लहान इमेज + बटणे, उजवीकडे बातमी) */
+        /* आडव्या स्क्रीनसाठी (Landscape: डावीकडे 30% फोटो, उजवीकडे बातमी + Reactions, कडेला आयकॉन बटणे) */
         @media (orientation: landscape) and (min-width: 640px) {
-            .short-slide { padding: 56px 74px 18px 22px; }
+            .desktop-nav {
+                display: flex !important;
+                right: 14px;
+                gap: 10px;
+            }
+            .short-slide { padding: 52px 70px 14px 16px; }
             .short-card.news-short-card {
                 display: grid;
-                grid-template-columns: 36% 64%;
-                grid-template-rows: 1fr auto auto;
+                grid-template-columns: 30% 70%;
+                grid-template-rows: 1fr auto;
                 max-width: 920px;
-                max-height: 490px;
+                max-height: 82dvh;
             }
             .short-card.news-short-card .short-img-wrap {
                 grid-column: 1;
-                grid-row: 1;
+                grid-row: 1 / span 2;
                 width: 100%;
                 height: 100%;
-                min-height: 150px;
+                min-height: 100%;
                 max-height: none;
             }
             .short-card.news-short-card.portrait-themed .short-img-wrap {
                 padding: 12px;
             }
-            .short-card.news-short-card .reaction-bar {
-                grid-column: 1;
-                grid-row: 2;
-                padding: 8px 10px;
-                border-right: 1px solid rgba(255,255,255,0.12);
-            }
-            .short-card.news-short-card .short-actions {
-                grid-column: 1;
-                grid-row: 3;
-                padding: 8px 10px 10px;
-                border-right: 1px solid rgba(255,255,255,0.12);
+            .short-cat-tag { display: none; }
+            .meta-cat-tag {
+                display: inline-block;
+                background: rgba(0, 0, 0, 0.55);
+                color: #ffbe3d;
+                padding: 1px 8px;
+                border-radius: 5px;
+                font-size: 12px;
+                font-weight: 700;
             }
             .short-card.news-short-card .short-body {
                 grid-column: 2;
-                grid-row: 1 / span 3;
-                padding: 18px 22px;
-                justify-content: center;
+                grid-row: 1;
+                padding: 12px 18px 8px;
+                justify-content: flex-start;
             }
-            .short-title { font-size: 22px; }
-            .short-summary { font-size: 16px; }
+            .short-card.news-short-card .reaction-bar {
+                grid-column: 2;
+                grid-row: 2;
+                padding: 7px 16px 10px;
+                border-right: none;
+            }
+            .short-card.news-short-card .short-actions {
+                display: none;
+            }
+            .short-title { font-size: 20px; margin-bottom: 6px; }
+            .short-summary { font-size: 15px; line-height: 1.55; }
         }
 
         @media (max-width: 768px) {
@@ -646,6 +662,8 @@
     <div class="desktop-nav">
         <button class="nav-circle-btn" onclick="scrollSlide(-1)" title="मागील बातमी"><i class="fas fa-chevron-up"></i></button>
         <button class="nav-circle-btn" onclick="scrollSlide(1)" title="पुढील बातमी"><i class="fas fa-chevron-down"></i></button>
+        <button class="nav-circle-btn read-btn" id="navReadBtn" style="display:none;" title="संपूर्ण बातमी वाचा"><i class="fas fa-book-open"></i></button>
+        <a class="nav-circle-btn wa-btn" id="navWaBtn" href="#" target="_blank" style="display:none;" title="WhatsApp वर शेअर करा"><i class="fab fa-whatsapp"></i></a>
     </div>
 
     <div class="shorts-feed" id="shortsFeed">
@@ -721,6 +739,7 @@
         let latestNewsTopId = "";
         let cachedActiveAds = [];
         let scrollListenerAdded = false;
+        let slidesMeta = [];
 
         async function fetchJson(path) {
             try {
@@ -825,6 +844,7 @@
             let adIdx = 0;
             let slideCount = 0;
             let pollInserted = false;
+            slidesMeta = [];
 
             newsList.forEach((news, idx) => {
                 const bg = BG_GRADIENTS[idx % BG_GRADIENTS.length];
@@ -856,6 +876,7 @@
                     }).join("");
 
                 slideCount++;
+                slidesMeta.push({ type: "news", date: news.date, id: news.id, waText });
                 html += `
                     <section class="short-slide" style="background:${bg};" data-index="${slideCount}">
                         <article class="short-card news-short-card">
@@ -866,6 +887,7 @@
                             </div>
                             <div class="short-body">
                                 <div class="short-meta">
+                                    <span class="meta-cat-tag">${news.category || "ताजी बातमी"}</span>
                                     <span><i class="far fa-calendar-alt"></i> ${formatDateDisplay(news.date)}</span>
                                     ${news.time ? `<span>• <i class="far fa-clock"></i> ${news.time}</span>` : ""}
                                 </div>
@@ -889,6 +911,7 @@
                 if (pollConfigData && !pollInserted && (idx === 2 || idx === newsList.length - 1)) {
                     pollInserted = true;
                     slideCount++;
+                    slidesMeta.push({ type: "other" });
                     html += `
                         <section class="short-slide" style="background: linear-gradient(160deg, #0b132b 0%, #1e3a8a 100%);" data-index="${slideCount}">
                             <div class="short-card poll-card" id="shortsPollContainer">
@@ -904,6 +927,7 @@
                     const ad = activeAds[adIdx % activeAds.length];
                     adIdx++;
                     slideCount++;
+                    slidesMeta.push({ type: "other" });
                     html += `
                         <section class="short-slide" style="background: linear-gradient(160deg, #090d16 0%, #1e293b 100%);" data-index="${slideCount}">
                             <div class="short-card ad-card">
@@ -919,12 +943,15 @@
             totalSlides = slideCount;
             feed.innerHTML = html;
             document.getElementById("slideCounter").innerText = `1 / ${totalSlides}`;
+            updateSideNavActions(0);
 
             if (!scrollListenerAdded) {
                 scrollListenerAdded = true;
                 feed.addEventListener("scroll", () => {
                     const current = Math.round(feed.scrollTop / feed.clientHeight) + 1;
-                    document.getElementById("slideCounter").innerText = `${Math.min(Math.max(1, current), totalSlides)} / ${totalSlides}`;
+                    const safeIdx = Math.min(Math.max(1, current), totalSlides);
+                    document.getElementById("slideCounter").innerText = `${safeIdx} / ${totalSlides}`;
+                    updateSideNavActions(safeIdx - 1);
                 });
             }
         }
@@ -1084,6 +1111,23 @@
             }
         });
         window.addEventListener("pagehide", () => flushReactionsBatch(true));
+
+        function updateSideNavActions(idx) {
+            const meta = slidesMeta[idx];
+            const readBtn = document.getElementById("navReadBtn");
+            const waBtn = document.getElementById("navWaBtn");
+            if (!readBtn || !waBtn) return;
+
+            if (meta && meta.type === "news") {
+                readBtn.style.display = "flex";
+                waBtn.style.display = "flex";
+                readBtn.onclick = () => openNewsPopup(meta.date, meta.id);
+                waBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(meta.waText)}`;
+            } else {
+                readBtn.style.display = "none";
+                waBtn.style.display = "none";
+            }
+        }
 
         function scrollSlide(direction) {
             const feed = document.getElementById("shortsFeed");
