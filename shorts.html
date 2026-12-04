@@ -541,6 +541,91 @@
             .short-title { font-size: 18.5px; }
             .short-summary { font-size: 15px; }
         }
+
+        /* Full News Popup Modal */
+        .news-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(5px);
+            z-index: 500;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .news-modal-overlay.open { display: flex; }
+
+        .news-modal-sheet {
+            background: #ffffff;
+            color: #1e293b;
+            width: 100%;
+            max-width: 720px;
+            max-height: 90dvh;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
+            animation: slideUpSheet 0.25s ease-out;
+        }
+        @keyframes slideUpSheet {
+            from { transform: translateY(40px); opacity: 0.4; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .news-modal-header {
+            background: #000080;
+            color: #fff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .nm-cat-badge {
+            background: #ff9933;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 6px;
+        }
+        .nm-header-actions { display: flex; align-items: center; gap: 8px; }
+        .nm-icon-btn {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+        .nm-icon-btn.wa { background: #25D366; }
+        .nm-icon-btn.close { background: #dc3545; font-size: 19px; font-weight: bold; }
+
+        .news-modal-body {
+            padding: 18px 18px 32px;
+            overflow-y: auto;
+            flex: 1;
+            line-height: 1.75;
+        }
+        .nm-title { font-size: 22px; font-weight: 700; color: #0f172a; line-height: 1.35; margin-bottom: 8px; }
+        .nm-meta { font-size: 13px; color: #64748b; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; display: flex; gap: 12px; flex-wrap: wrap; }
+        .nm-img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 10px; margin-bottom: 16px; display: none; }
+        .nm-content { font-size: 16.5px; color: #334155; word-wrap: break-word; }
+        .nm-content p { margin-bottom: 14px; text-align: justify; }
+        .nm-content img { max-width: 100%; height: auto; border-radius: 8px; margin: 12px 0; display: block; }
+
+        @media (min-width: 640px) {
+            .news-modal-overlay { align-items: center; padding: 20px; }
+            .news-modal-sheet { border-radius: 16px; max-height: 86dvh; }
+        }
     </style>
 </head>
 <body>
@@ -567,6 +652,21 @@
         <div class="empty-state">
             <i class="fas fa-spinner fa-spin fa-2x" style="color:#ff9933; margin-bottom:12px;"></i>
             <p>न्यूज शॉर्ट्स लोड होत आहेत...</p>
+        </div>
+    </div>
+
+    <!-- Full News Popup Modal -->
+    <div class="news-modal-overlay" id="fullNewsModal" onclick="if(event.target===this) closeNewsPopup()">
+        <div class="news-modal-sheet">
+            <div class="news-modal-header">
+                <span class="nm-cat-badge" id="nmCategory">बातमी</span>
+                <div class="nm-header-actions">
+                    <a id="nmWaShare" href="#" target="_blank" class="nm-icon-btn wa" title="WhatsApp वर शेअर करा"><i class="fab fa-whatsapp"></i></a>
+                    <a id="nmOpenPage" href="#" class="nm-icon-btn" title="स्वतंत्र पेजवर उघडा"><i class="fas fa-external-link-alt"></i></a>
+                    <button type="button" class="nm-icon-btn close" onclick="closeNewsPopup()" title="बंद करा">&times;</button>
+                </div>
+            </div>
+            <div class="news-modal-body" id="nmBody"></div>
         </div>
     </div>
 
@@ -774,7 +874,7 @@
                             </div>
                             ${buttonsHtml ? `<div class="reaction-bar">${buttonsHtml}</div>` : ""}
                             <div class="short-actions">
-                                <a href="news?date=${news.date}&id=${news.id}" class="btn-read-full">
+                                <a href="news?date=${news.date}&id=${news.id}" class="btn-read-full" onclick="event.preventDefault(); openNewsPopup('${news.date}', '${news.id}')">
                                     संपूर्ण बातमी वाचा <i class="fas fa-arrow-right"></i>
                                 </a>
                                 <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}" target="_blank" class="btn-wa-share" title="WhatsApp वर शेअर करा">
@@ -990,7 +1090,60 @@
             feed.scrollBy({ top: direction * feed.clientHeight, behavior: "smooth" });
         }
 
+        /* ================= FULL NEWS POPUP ================= */
+        const archiveCache = {};
+
+        async function openNewsPopup(dateStr, newsId) {
+            const modal = document.getElementById("fullNewsModal");
+            const body = document.getElementById("nmBody");
+            const pageUrl = `${location.origin}/news?date=${dateStr}&id=${newsId}`;
+
+            document.getElementById("nmOpenPage").href = `news?date=${dateStr}&id=${newsId}`;
+            document.getElementById("nmCategory").innerText = "लोड होत आहे...";
+            body.innerHTML = `<div style="text-align:center; padding:40px 10px; color:#000080;"><i class="fas fa-spinner fa-spin fa-2x"></i><p style="margin-top:10px;">संपूर्ण बातमी लोड होत आहे...</p></div>`;
+            modal.classList.add("open");
+
+            if (!archiveCache[dateStr]) {
+                const [yyyy, mm, dd] = dateStr.split("-");
+                archiveCache[dateStr] = (await fetchJson(`data/archive/${yyyy}/${mm}/${dd}.json`)) || [];
+            }
+
+            const article = archiveCache[dateStr].find(item => item.id === newsId);
+            if (!article) {
+                body.innerHTML = `<div style="text-align:center; padding:30px; color:#64748b;">संपूर्ण बातमी उपलब्ध नाही.</div>`;
+                return;
+            }
+
+            document.getElementById("nmCategory").innerText = article.category || "ताजी बातमी";
+            const waText = `*${article.title}*\n\nवाचा संपूर्ण बातमी येथे 👇\n${pageUrl}`;
+            document.getElementById("nmWaShare").href = `https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`;
+
+            const imgHtml = article.featuredImage
+                ? `<img src="${article.featuredImage}" class="nm-img" style="display:block;" alt="News">`
+                : "";
+            const cleanContent = (article.content || "").replace(/\[AD\]/gi, "");
+
+            body.innerHTML = `
+                <h2 class="nm-title">${article.title}</h2>
+                <div class="nm-meta">
+                    <span><i class="far fa-calendar-alt"></i> ${formatDateDisplay(article.date)} ${article.time ? "• " + article.time : ""}</span>
+                    <span><i class="far fa-user"></i> प्रतिनिधी</span>
+                </div>
+                ${imgHtml}
+                <div class="nm-content">${cleanContent}</div>`;
+            body.scrollTop = 0;
+        }
+
+        function closeNewsPopup() {
+            document.getElementById("fullNewsModal").classList.remove("open");
+        }
+
         document.addEventListener("keydown", (e) => {
+            const isModalOpen = document.getElementById("fullNewsModal").classList.contains("open");
+            if (isModalOpen) {
+                if (e.key === "Escape") closeNewsPopup();
+                return;
+            }
             if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); scrollSlide(1); }
             if (e.key === "ArrowUp") { e.preventDefault(); scrollSlide(-1); }
         });
