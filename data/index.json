@@ -1,5 +1,15 @@
 [
   {
+    "id": "news-1796210180142",
+    "date": "2026-12-02",
+    "time": "05:53 pm",
+    "title": "जय देसाईंची MPSC परीक्षेतून तहसीलदार पदी निवड, तालुक्याच्या शिरपेचात मानाचा तुरा",
+    "mainCategory": "लोकल न्यूज",
+    "category": "अभिनंदन वार्ता",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796210128834.webp",
+    "updated_at": 1796386983
+  },
+  {
     "id": "news-1796125239180",
     "date": "2026-12-01",
     "time": "05:52 pm",
@@ -18,16 +28,6 @@
     "category": "स्थानिक",
     "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/03/img_1796298101474.webp",
     "updated_at": 1796298134
-  },
-  {
-    "id": "news-1796210180142",
-    "date": "2026-12-02",
-    "time": "09:53 pm",
-    "title": "जय देसाईंची MPSC परीक्षेतून तहसीलदार पदी निवड, तालुक्याच्या शिरपेचात मानाचा तुरा",
-    "mainCategory": "लोकल न्यूज",
-    "category": "अभिनंदन वार्ता",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796210128834.webp",
-    "updated_at": 1796228601
   },
   {
     "id": "news-1796209187855",
