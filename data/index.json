@@ -1,5 +1,15 @@
 [
   {
+    "id": "news-1796298134370",
+    "date": "2026-12-03",
+    "time": "05:53 pm",
+    "title": "आजरा नगरपंचायतीच्या प्रभाग क्रमांक 13 मधील रस्त्याची दुरवस्था; तातडीने नूतनीकरणाची मागणी",
+    "mainCategory": "लोकल न्यूज",
+    "category": "स्थानिक",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/03/img_1796298101474.webp",
+    "updated_at": 1796386999
+  },
+  {
     "id": "news-1796210180142",
     "date": "2026-12-02",
     "time": "05:53 pm",
@@ -18,16 +28,6 @@
     "category": "वाढदिवस",
     "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/04/img_1796382282490.webp",
     "updated_at": 1796386954
-  },
-  {
-    "id": "news-1796298134370",
-    "date": "2026-12-03",
-    "time": "05:12 pm",
-    "title": "आजरा नगरपंचायतीच्या प्रभाग क्रमांक 13 मधील रस्त्याची दुरवस्था; तातडीने नूतनीकरणाची मागणी",
-    "mainCategory": "लोकल न्यूज",
-    "category": "स्थानिक",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/03/img_1796298101474.webp",
-    "updated_at": 1796298134
   },
   {
     "id": "news-1796209187855",
