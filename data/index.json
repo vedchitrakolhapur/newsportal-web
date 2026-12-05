@@ -1,5 +1,15 @@
 [
   {
+    "id": "news-1796038372024",
+    "date": "2026-11-30",
+    "time": "09:14 am",
+    "title": "रात्री उशीजवळ मोबाइल ठेवून झोपता? तुमची ‘ही’ चूक पडू शकते महागात, तज्ज्ञांनी दिला महत्त्वाचा इशारा",
+    "mainCategory": "विशेष न्यूज",
+    "category": "आरोग्य",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/11/30/img_1796038345088.webp",
+    "updated_at": 1796442266
+  },
+  {
     "id": "news-1795930939443",
     "date": "2026-11-29",
     "time": "09:13 am",
@@ -68,16 +78,6 @@
     "category": "स्थानिक",
     "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796104310761.webp",
     "updated_at": 1796124722
-  },
-  {
-    "id": "news-1796038372024",
-    "date": "2026-11-30",
-    "time": "04:59 pm",
-    "title": "रात्री उशीजवळ मोबाइल ठेवून झोपता? तुमची ‘ही’ चूक पडू शकते महागात, तज्ज्ञांनी दिला महत्त्वाचा इशारा",
-    "mainCategory": "लोकल न्यूज",
-    "category": "लोकल न्यूज",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/11/30/img_1796038345088.webp",
-    "updated_at": 1796124541
   },
   {
     "id": "news-1796108924238",
