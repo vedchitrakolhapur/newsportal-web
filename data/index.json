@@ -1,5 +1,15 @@
 [
   {
+    "id": "news-1795930939443",
+    "date": "2026-11-29",
+    "time": "09:13 am",
+    "title": "आधी 13 चेंडूंत फक्त 3 धावा, अन् मग जे घडलं ते पाहून सगळे चक्रावले!",
+    "mainCategory": "विशेष न्यूज",
+    "category": "क्रीडा",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/11/29/img_1795930927292.webp",
+    "updated_at": 1796442230
+  },
+  {
     "id": "news-1796298134370",
     "date": "2026-12-03",
     "time": "05:53 pm",
@@ -78,15 +88,6 @@
     "category": "लोकल न्यूज",
     "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796108911209.webp",
     "updated_at": 1796124512
-  },
-  {
-    "id": "news-1795930939443",
-    "date": "2026-11-29",
-    "time": "11:45 am",
-    "title": "आधी 13 चेंडूंत फक्त 3 धावा, अन् मग जे घडलं ते पाहून सगळे चक्रावले!",
-    "category": "लोकल न्यूज",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/11/29/img_1795930927292.webp",
-    "updated_at": 1796105722
   },
   {
     "id": "news-1796038170979",
