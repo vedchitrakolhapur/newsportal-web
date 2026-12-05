@@ -498,7 +498,11 @@
         }
 
         /* आडव्या स्क्रीनसाठी (Landscape: डावीकडे 30% फोटो, उजवीकडे बातमी + Reactions, कडेला आयकॉन बटणे) */
-        @media (orientation: landscape) and (min-width: 640px) {
+        @media (min-height: 541px) {
+            .nav-circle-btn.read-btn, .nav-circle-btn.wa-btn { display: none !important; }
+        }
+		
+		@media (orientation: landscape) and (min-width: 640px) and (max-height: 540px) {
             .desktop-nav {
                 display: flex !important;
                 right: 14px;
@@ -642,6 +646,7 @@
         @media (min-width: 640px) {
             .news-modal-overlay { align-items: center; padding: 20px; }
             .news-modal-sheet { border-radius: 16px; max-height: 86dvh; }
+			
         }
     </style>
 </head>
