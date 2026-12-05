@@ -393,6 +393,18 @@
         function closeAdModal() { document.getElementById("dynamicAdModal").style.display = "none"; }
 
         /* ================= SITE CONFIG & DRAWER ================= */
+        function injectCustomMetaTags(metaArr) {
+            if (!Array.isArray(metaArr)) return;
+            metaArr.forEach(tagStr => {
+                const temp = document.createElement("div");
+                temp.innerHTML = String(tagStr || "").trim();
+                const el = temp.firstElementChild;
+                if (el && (el.tagName === "META" || el.tagName === "LINK")) {
+                    document.head.appendChild(el);
+                }
+            });
+        }
+
         function applySiteConfig(config) {
             if (config.siteName) {
                 document.getElementById("dyn-site-name").innerHTML = config.siteName;
@@ -405,12 +417,16 @@
                 document.getElementById("dyn-favicon2").href = config.faviconUrl;
             }
             if (config.seoKeywords) document.getElementById("dyn-seo-keys").setAttribute("content", config.seoKeywords);
+            if (config.metaTags) injectCustomMetaTags(config.metaTags);
 
+            const normalizeUrl = (u) => /^https?:\/\//i.test(u) ? u : "https://" + u;
             let showSocial = false;
             [["fbLink","dyn-fb-link"],["twLink","dyn-tw-link"],["instaLink","dyn-insta-link"],["ytLink","dyn-yt-link"]].forEach(([k, id]) => {
-                if (config[k]) {
+                if (config[k] && config[k].trim()) {
                     const el = document.getElementById(id);
-                    el.href = config[k]; el.style.display = "flex"; showSocial = true;
+                    el.href = normalizeUrl(config[k].trim());
+                    el.style.display = "flex";
+                    showSocial = true;
                 }
             });
             if (showSocial) document.getElementById("dyn-social-box").style.display = "block";

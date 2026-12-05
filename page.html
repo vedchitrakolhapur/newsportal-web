@@ -194,16 +194,21 @@
             document.getElementById("loadingState").style.display = "none";
             document.getElementById("pageWrapper").style.display = "block";
 
-            const titlesMap = {
+            const defaultTitles = {
                 about: "आमच्याबद्दल (About Us)",
                 privacy: "Privacy Policy",
                 toc: "Terms & Conditions",
                 contact: "संपर्क साधा (Contact Us)"
             };
 
-            const title = titlesMap[key] || "माहिती";
-            document.getElementById("pageTitle").innerText = title;
-            document.title = `${title} | ${currentSiteName}`;
+            const rawPage = pagesData[key];
+            const isObj = rawPage && typeof rawPage === "object";
+            const customTitle = isObj && rawPage.title ? rawPage.title : (defaultTitles[key] || "माहिती");
+            const customContent = isObj ? (rawPage.content || "") : (typeof rawPage === "string" ? rawPage : "");
+            const hasCustomContent = customContent && customContent.replace(/<[^>]+>/g, "").trim() !== "";
+
+            document.getElementById("pageTitle").innerText = customTitle;
+            document.title = `${customTitle} | ${currentSiteName}`;
 
             const bodyEl = document.getElementById("pageBody");
 
@@ -215,6 +220,7 @@
                     : "उपलब्ध नाही";
 
                 bodyEl.innerHTML = `
+                    ${hasCustomContent ? `<div style="margin-bottom:20px;">${customContent}</div>` : ""}
                     <div class="contact-info-box">
                         <p><i class="fas fa-map-marker-alt" style="color:#000080;"></i> <strong>पत्ता:</strong> ${addr}</p>
                         <p><i class="fas fa-phone-alt" style="color:#000080;"></i> <strong>संपर्क क्रमांक:</strong> ${phoneHtml}</p>
@@ -238,9 +244,8 @@
                         </button>
                     </div>`;
             } else {
-                const content = pagesData[key];
-                bodyEl.innerHTML = content && content.trim() !== ""
-                    ? content
+                bodyEl.innerHTML = hasCustomContent
+                    ? customContent
                     : `<p style="color:#666;">या पेजची माहिती अद्याप अपडेट केलेली नाही.</p>`;
             }
         }
@@ -272,6 +277,18 @@
             document.getElementById("footerAdContainer").innerHTML = `<div class="inserted-ad"><span>जाहिरात</span>${inner}</div>`;
         }
 
+        function injectCustomMetaTags(metaArr) {
+            if (!Array.isArray(metaArr)) return;
+            metaArr.forEach(tagStr => {
+                const temp = document.createElement("div");
+                temp.innerHTML = String(tagStr || "").trim();
+                const el = temp.firstElementChild;
+                if (el && (el.tagName === "META" || el.tagName === "LINK")) {
+                    document.head.appendChild(el);
+                }
+            });
+        }
+
         function applySiteConfig(config) {
             if (config.siteName) {
                 document.getElementById("dyn-site-name").innerHTML = config.siteName;
@@ -284,12 +301,16 @@
                 document.getElementById("dyn-favicon2").href = config.faviconUrl;
             }
             if (config.seoKeywords) document.getElementById("dyn-seo-keys").setAttribute("content", config.seoKeywords);
+            if (config.metaTags) injectCustomMetaTags(config.metaTags);
 
+            const normalizeUrl = (u) => /^https?:\/\//i.test(u) ? u : "https://" + u;
             let showSocial = false;
             [["fbLink","dyn-fb-link"],["twLink","dyn-tw-link"],["instaLink","dyn-insta-link"],["ytLink","dyn-yt-link"]].forEach(([k, id]) => {
-                if (config[k]) {
+                if (config[k] && config[k].trim()) {
                     const el = document.getElementById(id);
-                    el.href = config[k]; el.style.display = "flex"; showSocial = true;
+                    el.href = normalizeUrl(config[k].trim());
+                    el.style.display = "flex";
+                    showSocial = true;
                 }
             });
             if (showSocial) document.getElementById("dyn-social-box").style.display = "block";

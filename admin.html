@@ -44,7 +44,7 @@
     td img { width: 60px; height: 40px; object-fit: cover; border-radius: 4px; }
     .news-title-cell { max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; display: none; flex-direction: column; overflow-y: auto; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; display: none; flex-direction: column; overflow: hidden; }
     .modal-header { background: #000080; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 2001; }
     .modal-close { background: none; border: none; color: white; font-size: 26px; cursor: pointer; }
     .modal-body { padding: 20px; overflow-y: auto; flex: 1; max-width: 900px; margin: 0 auto; width: 100%; }
@@ -112,6 +112,18 @@
     .ad-mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .ad-compact-inputs { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px; }
     .ad-compact-inputs input[type="text"], .ad-compact-inputs textarea { padding: 6px 10px; font-size: 14px; }
+	
+	.ads-scroll-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+    .dynamic-ad-box, .static-ad-box {
+      border: 1px solid #cbd5e1; border-left: 4px solid #000080;
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 10px;
+      background: #fff; min-width: 560px;
+    }
+    .ad-compact-row { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+    #pageQuillEditor { height: 340px; background: white; font-family: 'Mukta', sans-serif; font-size: 16px; }
+    .meta-tag-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .upload-inline { display: flex; gap: 8px; align-items: center; }
+    .mini-cfg-preview { width: 42px; height: 42px; object-fit: contain; border: 1px solid #ddd; border-radius: 6px; background: #f8fafc; display: none; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -184,70 +196,66 @@
 
     <!-- 2. ADS SECTION -->
     <div id="sectionAds" style="display:none;">
-      <button class="accordion"><span><i class="fas fa-window-restore"></i> 1. Popup Ad (वेबसाईट उघडल्यावर)</span> <i class="fas fa-chevron-down"></i></button>
+      <button class="accordion"><span><i class="fas fa-window-restore"></i> 1. Popup Ad </span> <i class="fas fa-chevron-down"></i></button>
+      <!-- 1. Popup Ad Panel -->
       <div class="panel">
-        <div class="form-group" style="display:flex; align-items:center; gap:15px;">
-          <label style="margin:0;">जाहिरात चालू/बंद:</label>
-          <label class="switch"><input type="checkbox" id="adPopupStatus"><span class="slider"></span></label>
-        </div>
-        <div class="ad-type-toggle">
-          <label><input type="radio" name="popupType" value="image" checked onchange="toggleAdInput('Popup')"> Upload Banner Image</label>
-          <label><input type="radio" name="popupType" value="code" onchange="toggleAdInput('Popup')"> HTML / Script Code</label>
-        </div>
-        <div class="form-group" id="popupImageUploadBox">
-          <div class="img-upload-box" onclick="document.getElementById('popupImgInput').click()">
-            <i class="fas fa-cloud-upload-alt" style="font-size:24px; color:#888;"></i>
-            <p style="margin:5px 0; color:#666;">बॅनर फोटो निवडण्यासाठी क्लिक करा</p>
-            <img id="popupImgPreview" class="img-preview" src="">
+        <div class="ads-scroll-wrap">
+          <div class="static-ad-box">
+            <div class="ad-compact-row">
+              <div class="ad-mini-thumb" onclick="document.getElementById('popupImgInput').click()" title="Popup बॅनर निवडा">
+                <i class="fas fa-image" style="color:#94a3b8;" id="popupIcon"></i>
+                <img id="popupImgPreview" src="">
+              </div>
+              <input type="file" id="popupImgInput" accept="image/*" style="display:none;" onchange="uploadAdThumb(this, 'popupImgUrl', 'popupImgPreview', 'popupIcon')">
+              <input type="hidden" id="popupImgUrl">
+              <div class="ad-compact-inputs">
+                <div style="display:flex; align-items:center; gap:12px; font-size:13px;">
+                  <label style="margin:0; font-weight:normal;"><input type="radio" name="popupType" value="image" checked onchange="toggleAdInput('Popup')"> Image</label>
+                  <label style="margin:0; font-weight:normal;"><input type="radio" name="popupType" value="code" onchange="toggleAdInput('Popup')"> HTML</label>
+                  <label class="switch" style="transform:scale(0.85);"><input type="checkbox" id="adPopupStatus"><span class="slider"></span></label>
+                </div>
+                <div id="popupCodeBox" style="display:none;"><textarea id="popupAdCode" rows="2" placeholder="HTML / Script कोड पेस्ट करा..."></textarea></div>
+                <div id="popupImageUploadBox"><input type="text" id="adPopupLink" placeholder="जाहिरातीची लिंक किंवा मोबाईल नंबर"></div>
+              </div>
+            </div>
           </div>
-          <input type="file" id="popupImgInput" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'popupImgUrl', 'popupImgPreview')">
-          <input type="hidden" id="popupImgUrl">
-        </div>
-        <div class="form-group" id="popupCodeBox" style="display:none;">
-          <textarea id="popupAdCode" rows="4" placeholder="येथे AdSense किंवा HTML कोड पेस्ट करा..."></textarea>
-        </div>
-        <div class="form-group">
-          <label>जाहिरातीची लिंक (पर्यायी):</label>
-          <input type="text" id="adPopupLink" placeholder="उदा. 8007262504 किंवा https://...">
         </div>
       </div>
 
-      <button class="accordion"><span><i class="fas fa-bolt"></i> 2. Shorts / In-Article Ads (Drag करून क्रम बदला)</span> <i class="fas fa-chevron-down"></i></button>
+      <button class="accordion"><span><i class="fas fa-bolt"></i> 2. Shorts / In-Article Ads</span> <i class="fas fa-chevron-down"></i></button>
       <div class="panel">
         <div class="form-group" style="display:flex; align-items:center; gap:12px; background:#f0f4ff; padding:10px 14px; border-radius:8px; border:1px solid #c7d2fe; flex-wrap:wrap;">
           <label style="margin:0; color:#000080;"><i class="fas fa-sliders-h"></i> किती Short News नंतर जाहिरात दिसावी?</label>
           <input type="number" id="shortsAdInterval" value="2" min="1" max="10" style="width:75px; padding:6px; text-align:center; font-weight:bold;">
           <span style="font-size:13px; color:#555;">(उदा. 2 टाकल्यास दर 2 शॉर्ट्सनंतर क्रमाने जाहिरात येईल)</span>
         </div>
-        <div id="inArticleAdsContainer"></div>
+        <div class="ads-scroll-wrap"><div id="inArticleAdsContainer"></div></div>
         <button class="btn btn-outline" style="margin-top:8px;" onclick="addInArticleAdBlock()"><i class="fas fa-plus"></i> आणखी एक जाहिरात जोडा</button>
       </div>
 
       <button class="accordion"><span><i class="fas fa-shoe-prints"></i> 3. Footer Ad (बातमी संपल्यानंतर)</span> <i class="fas fa-chevron-down"></i></button>
+      <!-- 1. Footer Ad Panel -->
       <div class="panel">
-        <div class="form-group" style="display:flex; align-items:center; gap:15px;">
-          <label style="margin:0;">जाहिरात चालू/बंद:</label>
-          <label class="switch"><input type="checkbox" id="adFooterStatus"><span class="slider"></span></label>
-        </div>
-        <div class="ad-type-toggle">
-          <label><input type="radio" name="footerType" value="image" checked onchange="toggleAdInput('Footer')"> Upload Banner Image</label>
-          <label><input type="radio" name="footerType" value="code" onchange="toggleAdInput('Footer')"> HTML / Script Code</label>
-        </div>
-        <div class="form-group" id="footerImageUploadBox">
-          <div class="img-upload-box" onclick="document.getElementById('footerImgInput').click()">
-            <i class="fas fa-cloud-upload-alt" style="font-size:24px; color:#888;"></i>
-            <p style="margin:5px 0; color:#666;">बॅनर फोटो निवडण्यासाठी क्लिक करा</p>
-            <img id="footerImgPreview" class="img-preview" src="">
+        <div class="ads-scroll-wrap">
+          <div class="static-ad-box">
+            <div class="ad-compact-row">
+              <div class="ad-mini-thumb" onclick="document.getElementById('footerImgInput').click()" title="Footer बॅनर निवडा">
+                <i class="fas fa-image" style="color:#94a3b8;" id="footerIcon"></i>
+                <img id="footerImgPreview" src="">
+              </div>
+              <input type="file" id="footerImgInput" accept="image/*" style="display:none;" onchange="uploadAdThumb(this, 'footerImgUrl', 'footerImgPreview', 'footerIcon')">
+              <input type="hidden" id="footerImgUrl">
+              <div class="ad-compact-inputs">
+                <div style="display:flex; align-items:center; gap:12px; font-size:13px;">
+                  <label style="margin:0; font-weight:normal;"><input type="radio" name="footerType" value="image" checked onchange="toggleAdInput('Footer')"> Image</label>
+                  <label style="margin:0; font-weight:normal;"><input type="radio" name="footerType" value="code" onchange="toggleAdInput('Footer')"> HTML</label>
+                  <label class="switch" style="transform:scale(0.85);"><input type="checkbox" id="adFooterStatus"><span class="slider"></span></label>
+                </div>
+                <div id="footerCodeBox" style="display:none;"><textarea id="footerAdCode" rows="2" placeholder="HTML / Script कोड पेस्ट करा..."></textarea></div>
+                <div id="footerImageUploadBox"><input type="text" id="adFooterLink" placeholder="जाहिरातीची लिंक किंवा मोबाईल नंबर"></div>
+              </div>
+            </div>
           </div>
-          <input type="file" id="footerImgInput" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'footerImgUrl', 'footerImgPreview')">
-          <input type="hidden" id="footerImgUrl">
-        </div>
-        <div class="form-group" id="footerCodeBox" style="display:none;">
-          <textarea id="footerAdCode" rows="4" placeholder="येथे AdSense किंवा HTML कोड पेस्ट करा..."></textarea>
-        </div>
-        <div class="form-group">
-          <label>जाहिरातीची लिंक (पर्यायी):</label>
-          <input type="text" id="adFooterLink" placeholder="उदा. 8007262504 किंवा https://...">
         </div>
       </div>
 
@@ -347,23 +355,22 @@
 
     <!-- 5. STATIC PAGES SECTION -->
     <div id="sectionPages" style="display:none;">
-      <div style="background:white; padding:25px; border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
-        <h3 style="margin-top:0; color:#000080;"><i class="fas fa-file-alt"></i> वेबसाईट पेजेस (About, Privacy, ToC)</h3>
-        <div class="form-group">
-          <label>पेज निवडा:</label>
-          <select id="selectPageKey" onchange="loadActivePageContent()">
-            <option value="about">आमच्याबद्दल (About Us)</option>
-            <option value="privacy">Privacy Policy</option>
-            <option value="toc">Terms & Conditions (ToC)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>पेजचा मजकूर (HTML किंवा साधा मजकूर):</label>
-          <textarea id="pageTextContent" rows="14" placeholder="येथे मजकूर लिहा..."></textarea>
-        </div>
-        <button class="btn btn-success" style="width:100%; justify-content:center; padding:14px; font-size:17px;" onclick="saveStaticPagesData()">
-          <i class="fas fa-save"></i> हे पेज पब्लिश करा
-        </button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h3 style="margin:0; color:#000080;"><i class="fas fa-file-alt"></i> पब्लिश्ड पेजेस (Pages)</h3>
+        <button class="btn btn-success" onclick="openPageModal()"><i class="fas fa-plus"></i> नवीन पेज जोडा</button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>क्र.</th>
+              <th>पेजचे नाव (Title)</th>
+              <th>Slug (URL)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="pagesTableBody"></tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -377,6 +384,7 @@
   </div>
   <div class="modal-body">
     <input type="hidden" id="editNewsId" value="">
+	<input type="hidden" id="editNewsTime" value="">
 	<div class="form-group" style="background:#f0f4ff; border:1px dashed #000080; padding:14px; border-radius:8px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px;">
         <label style="margin:0; color:#000080;"><i class="fas fa-robot"></i> Raw मजकूर (AI ऑटो-बातमी):</label>
@@ -463,12 +471,44 @@
     <div class="form-group"><label>स्लोगन / टॅगलाईन:</label><input type="text" id="cfg_slogan"></div>
 	<div class="form-group"><label>न्यूज एरिया नाव (Area Name):</label><input type="text" id="cfg_areaName" placeholder="उदा. आजरा / गडहिंग्लज / कोल्हापूर"></div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-      <div class="form-group"><label>साईट लोगो (Logo URL):</label><input type="text" id="cfg_logoUrl" placeholder="https://..."></div>
-      <div class="form-group"><label>फॅव्हिकॉन (Favicon URL):</label><input type="text" id="cfg_faviconUrl" placeholder="https://..."></div>
+      <div class="form-group">
+        <label>साईट लोगो (Logo):</label>
+        <div class="upload-inline">
+          <img id="prev_cfg_logoUrl" class="mini-cfg-preview" src="">
+          <input type="text" id="cfg_logoUrl" placeholder="https://...">
+          <button type="button" class="btn btn-outline square-btn" onclick="document.getElementById('file_cfg_logo').click()" title="Upload Logo"><i class="fas fa-upload"></i></button>
+          <input type="file" id="file_cfg_logo" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'cfg_logoUrl', 'prev_cfg_logoUrl')">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>फॅव्हिकॉन (Favicon):</label>
+        <div class="upload-inline">
+          <img id="prev_cfg_faviconUrl" class="mini-cfg-preview" src="">
+          <input type="text" id="cfg_faviconUrl" placeholder="https://...">
+          <button type="button" class="btn btn-outline square-btn" onclick="document.getElementById('file_cfg_fav').click()" title="Upload Favicon"><i class="fas fa-upload"></i></button>
+          <input type="file" id="file_cfg_fav" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'cfg_faviconUrl', 'prev_cfg_faviconUrl')">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Default Featured Image:</label>
+      <div class="upload-inline">
+        <img id="prev_cfg_defaultFeaturedImage" class="mini-cfg-preview" src="">
+        <input type="text" id="cfg_defaultFeaturedImage" placeholder="https://...">
+        <button type="button" class="btn btn-outline square-btn" onclick="document.getElementById('file_cfg_defImg').click()" title="Upload Default Image"><i class="fas fa-upload"></i></button>
+        <input type="file" id="file_cfg_defImg" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'cfg_defaultFeaturedImage', 'prev_cfg_defaultFeaturedImage')">
+      </div>
     </div>
     <div class="form-group"><label>SEO कीवर्ड्स:</label><input type="text" id="cfg_seoKeywords"></div>
     <div class="form-group"><label>SEO डिस्क्रिप्शन:</label><textarea id="cfg_seoDescription" rows="2"></textarea></div>
-    <div class="form-group"><label>Google Analytics / Search Console Meta Tag:</label><input type="text" id="cfg_analyticsMeta"></div>
+    <div class="form-group">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label style="margin:0;">Google Analytics / Search Console Meta Tags:</label>
+        <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:13px;" onclick="addMetaTagRow()"><i class="fas fa-plus"></i> Meta Tag जोडा</button>
+      </div>
+      <div id="metaTagsContainer"></div>
+    </div>
     <h4 style="color:#000080; border-bottom:1px solid #ddd; padding-bottom:5px;">सोशल मीडिया लिंक्स</h4>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
       <div class="form-group"><label>Facebook:</label><input type="text" id="cfg_fbLink"></div>
@@ -489,6 +529,34 @@
   </div>
 </div>
 
+<!-- ==================== PAGE MODAL ==================== -->
+<div id="pageModal" class="modal-overlay">
+  <div class="modal-header">
+    <h3 id="pageModalTitle" style="margin:0;"><i class="fas fa-file-alt"></i> पेज जोडा / एडिट करा</h3>
+    <button class="modal-close" onclick="closePageModal()">&times;</button>
+  </div>
+  <div class="modal-body">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+      <div class="form-group">
+        <label>पेजचे शीर्षक (Title):</label>
+        <input type="text" id="pageTitleInput" placeholder="उदा. जाहिरातीसाठी संपर्क / आमच्याबद्दल">
+      </div>
+      <div class="form-group">
+        <label>Slug (इंग्रजी नाव, उदा. advertise, about):</label>
+        <input type="text" id="pageSlugInput" placeholder="उदा. advertise">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>पेजचा मजकूर (Editor):</label>
+      <div id="pageQuillEditor"></div>
+    </div>
+    <div style="text-align:right; margin-top:20px; padding-bottom:40px;">
+      <button class="btn" style="background:#6c757d;" onclick="closePageModal()">रद्द करा</button>
+      <button class="btn btn-success" onclick="saveSinglePage()"><i class="fas fa-save"></i> पेज सेव्ह करा</button>
+    </div>
+  </div>
+</div>
+
 <input type="file" id="quillImageInput" accept="image/*" style="display:none;">
 <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
 
@@ -503,6 +571,8 @@
   let currentPage = 1;
   const itemsPerPage = 20;
   let quill = null;
+  let pageQuill = null; 
+  let activeQuillTarget = "news";
   let inArticleAdCount = 0;
   let elPartyCount = 0;
   let elListCount = 0;
@@ -518,9 +588,11 @@
       showLoader("इमेज अपलोड होत आहे...");
       compressToWebP(file, async (base64) => {
         try {
-          const res = await apiPost("/api/upload-image", { imageBase64: base64, date: document.getElementById("newsDate").value });
-          const range = quill.getSelection();
-          quill.insertEmbed(range ? range.index : 0, "image", res.url);
+          const dateVal = document.getElementById("newsDate").value || getTodayStr();
+          const res = await apiPost("/api/upload-image", { imageBase64: base64, date: dateVal });
+          const targetQ = activeQuillTarget === "page" ? pageQuill : quill;
+          const range = targetQ.getSelection();
+          targetQ.insertEmbed(range ? range.index : 0, "image", res.url);
         } catch (err) { alert("Image Upload Error: " + err.message); }
         hideLoader();
         e.target.value = "";
@@ -653,7 +725,26 @@
         ]
       }
     });
-    quill.getModule("toolbar").addHandler("image", () => document.getElementById("quillImageInput").click());
+    quill.getModule("toolbar").addHandler("image", () => {
+      activeQuillTarget = "news";
+      document.getElementById("quillImageInput").click();
+    });
+
+    pageQuill = new Quill("#pageQuillEditor", {
+      theme: "snow",
+      modules: {
+        toolbar: [
+          ["bold", "italic", "underline", "strike"], ["blockquote"],
+          [{ header: [2, 3, 4, false] }], [{ list: "ordered" }, { list: "bullet" }],
+          [{ color: [] }, { background: [] }], [{ align: [] }],
+          ["link", "image"], ["clean"]
+        ]
+      }
+    });
+    pageQuill.getModule("toolbar").addHandler("image", () => {
+      activeQuillTarget = "page";
+      document.getElementById("quillImageInput").click();
+    });
   }
 
   async function loadNewsData() {
@@ -736,6 +827,8 @@
 
   function openNewsModal() {
     document.getElementById("newsModal").style.display = "flex";
+	document.querySelector("#newsModal .modal-body").scrollTop = 0;
+document.getElementById("editNewsTime").value = "";
     document.getElementById("modalTitle").innerHTML = '<i class="fas fa-edit"></i> नवीन बातमी जोडा';
     document.getElementById("editNewsId").value = "";
 	document.getElementById("rawNewsInput").value = "";
@@ -763,6 +856,7 @@
     openNewsModal();
     document.getElementById("modalTitle").innerHTML = '<i class="fas fa-edit"></i> बातमी एडिट करा';
     document.getElementById("editNewsId").value = news.id;
+	document.getElementById("editNewsTime").value = news.time || "";
     document.getElementById("newsTitle").value = news.title || "";
     const mainCat = news.mainCategory || (CATEGORY_MAP["विशेष न्यूज"].includes(news.category) ? "विशेष न्यूज" : "लोकल न्यूज");
     document.getElementById("newsMainCategory").value = mainCat;
@@ -791,7 +885,9 @@
     const buttons = Array.from(document.querySelectorAll(".news-btn-chk:checked")).map(c => c.value);
     const date = document.getElementById("newsDate").value || getTodayStr();
 	const summary = document.getElementById("newsSummary").value.trim();
-    const featuredImage = document.getElementById("featuredImgUrl").value;
+	const time = document.getElementById("editNewsTime").value || null;
+const defaultImg = (document.getElementById("cfg_defaultFeaturedImage")?.value || "").trim();
+const featuredImage = document.getElementById("featuredImgUrl").value || defaultImg;
     const content = quill.root.innerHTML;
     const id = document.getElementById("editNewsId").value || null;
 
@@ -799,7 +895,7 @@
 
     showLoader("बातमी Publish होत आहे...");
     try {
-      await apiPost("/api/save-news", { id, date, title, mainCategory, category, buttons, featuredImage, content, summary });
+      await apiPost("/api/save-news", { id, date, time, title, mainCategory, category, buttons, featuredImage, content, summary });
       if (mainCategory === "लोकल न्यूज") {
         showLoader("दैनिक OG कोलाज तयार होत आहे...");
         await generateAndUploadDailyOg(date);
@@ -954,6 +1050,7 @@
         document.getElementById("popupImgUrl").value = ads.Popup_Ad.imageOrCode;
         document.getElementById("popupImgPreview").src = ads.Popup_Ad.imageOrCode;
         document.getElementById("popupImgPreview").style.display = "inline-block";
+		document.getElementById("popupIcon").style.display = "none";
       }
       toggleAdInput("Popup");
     }
@@ -976,6 +1073,7 @@
         document.getElementById("footerImgUrl").value = ads.Footer_Ad.imageOrCode;
         document.getElementById("footerImgPreview").src = ads.Footer_Ad.imageOrCode;
         document.getElementById("footerImgPreview").style.display = "inline-block";
+		document.getElementById("footerIcon").style.display = "none";
       }
       toggleAdInput("Footer");
     }
@@ -1195,18 +1293,43 @@
   }
 
   /* ================= 5. SETTINGS & STATIC PAGES ================= */
-  function openSettingsModal() { document.getElementById("settingsModal").style.display = "flex"; }
+  function openSettingsModal() {
+    document.getElementById("settingsModal").style.display = "flex";
+    document.querySelector("#settingsModal .modal-body").scrollTop = 0;
+  }
+  
   function closeSettingsModal() { document.getElementById("settingsModal").style.display = "none"; }
+
+  function addMetaTagRow(val = "") {
+    const row = document.createElement("div");
+    row.className = "meta-tag-row";
+    row.innerHTML = `
+      <input type="text" class="cfg-meta-input" value="${val.replace(/"/g, "&quot;")}" placeholder='<meta name="google-site-verification" content="..." />'>
+      <button type="button" class="btn btn-danger square-btn" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>`;
+    document.getElementById("metaTagsContainer").appendChild(row);
+  }
 
   async function loadSiteConfig() {
     const cfg = (await fetchJsonSafe("data/config.json")) || {};
-    Object.keys(cfg).forEach(k => { const el = document.getElementById("cfg_" + k); if (el) el.value = cfg[k]; });
+    Object.keys(cfg).forEach(k => {
+      const el = document.getElementById("cfg_" + k);
+      if (el) el.value = cfg[k];
+      const prev = document.getElementById("prev_cfg_" + k);
+      if (prev && cfg[k]) { prev.src = cfg[k]; prev.style.display = "block"; }
+    });
+    const metaBox = document.getElementById("metaTagsContainer");
+    metaBox.innerHTML = "";
+    const metaArr = Array.isArray(cfg.metaTags) ? cfg.metaTags : (cfg.analyticsMeta ? [cfg.analyticsMeta] : []);
+    if (metaArr.length) metaArr.forEach(m => addMetaTagRow(m));
+    else addMetaTagRow("");
   }
 
   async function saveSiteConfigData() {
-    const fields = ["siteName","slogan","areaName","logoUrl","faviconUrl","seoKeywords","seoDescription","analyticsMeta","fbLink","twLink","instaLink","ytLink","contactAddress","contactNumber","whatsappNumber"];
+    const fields = ["siteName","slogan","areaName","logoUrl","faviconUrl","defaultFeaturedImage","seoKeywords","seoDescription","fbLink","twLink","instaLink","ytLink","contactAddress","contactNumber","whatsappNumber"];
     const cfgObj = {};
     fields.forEach(f => { const el = document.getElementById("cfg_" + f); if (el) cfgObj[f] = el.value.trim(); });
+    cfgObj.metaTags = Array.from(document.querySelectorAll(".cfg-meta-input")).map(i => i.value.trim()).filter(Boolean);
+
     showLoader("सेटिंग्ज सेव्ह होत आहेत...");
     try {
       await apiPost("/api/save-config", cfgObj);
@@ -1216,23 +1339,83 @@
     hideLoader();
   }
 
+  const SYSTEM_PAGES = {
+    about: "आमच्याबद्दल (About Us)",
+    contact: "संपर्क साधा (Contact Us)",
+    privacy: "Privacy Policy",
+    toc: "Terms & Conditions"
+  };
+
   async function loadStaticPagesData() {
     globalCachedPages = (await fetchJsonSafe("data/pages.json")) || {};
-    loadActivePageContent();
+    renderPagesTable();
   }
 
-  function loadActivePageContent() {
-    const key = document.getElementById("selectPageKey").value;
-    document.getElementById("pageTextContent").value = globalCachedPages[key] || "";
+  function renderPagesTable() {
+    const tbody = document.getElementById("pagesTableBody");
+    const allSlugs = Array.from(new Set([...Object.keys(SYSTEM_PAGES), ...Object.keys(globalCachedPages)]));
+    tbody.innerHTML = allSlugs.map((slug, idx) => {
+      const val = globalCachedPages[slug];
+      const title = (val && typeof val === "object" && val.title) ? val.title : (SYSTEM_PAGES[slug] || slug);
+      const isSystem = Boolean(SYSTEM_PAGES[slug]);
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td><strong>${title}</strong></td>
+        <td><code>page.html?p=${slug}</code></td>
+        <td>
+          <button class="btn btn-edit" onclick="openPageModal('${slug}')"><i class="fas fa-edit"></i></button>
+          ${!isSystem ? `<button class="btn btn-danger" onclick="deleteCustomPage('${slug}')"><i class="fas fa-trash"></i></button>` : ""}
+        </td>
+      </tr>`;
+    }).join("");
   }
 
-  async function saveStaticPagesData() {
-    const key = document.getElementById("selectPageKey").value;
-    globalCachedPages[key] = document.getElementById("pageTextContent").value;
+  function openPageModal(slug = "") {
+    document.getElementById("pageModal").style.display = "flex";
+    document.querySelector("#pageModal .modal-body").scrollTop = 0;
+    const slugEl = document.getElementById("pageSlugInput");
+    const titleEl = document.getElementById("pageTitleInput");
+
+    if (slug) {
+      const val = globalCachedPages[slug];
+      slugEl.value = slug;
+      slugEl.disabled = true;
+      titleEl.value = (val && typeof val === "object" && val.title) ? val.title : (SYSTEM_PAGES[slug] || slug);
+      pageQuill.root.innerHTML = (val && typeof val === "object") ? (val.content || "") : (val || "");
+    } else {
+      slugEl.value = "";
+      slugEl.disabled = false;
+      titleEl.value = "";
+      pageQuill.root.innerHTML = "";
+    }
+  }
+
+  function closePageModal() { document.getElementById("pageModal").style.display = "none"; }
+
+  async function saveSinglePage() {
+    const slug = document.getElementById("pageSlugInput").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    const title = document.getElementById("pageTitleInput").value.trim();
+    const content = pageQuill.root.innerHTML;
+    if (!slug || !title) return alert("कृपया पेजचे Title आणि Slug (इंग्रजीत) टाका.");
+
+    globalCachedPages[slug] = { title, content };
     showLoader("पेज पब्लिश होत आहे...");
     try {
       await apiPost("/api/save-pages", globalCachedPages);
-      alert("पेज यशस्वीरित्या पब्लिश झाले!");
+      alert("पेज यशस्वीरित्या सेव्ह झाले!");
+      closePageModal();
+      renderPagesTable();
+    } catch (e) { alert("Error: " + e.message); }
+    hideLoader();
+  }
+
+  async function deleteCustomPage(slug) {
+    if (!confirm(`'${slug}' हे पेज डिलीट करायचे आहे का?`)) return;
+    delete globalCachedPages[slug];
+    showLoader("पेज डिलीट होत आहे...");
+    try {
+      await apiPost("/api/save-pages", globalCachedPages);
+      renderPagesTable();
     } catch (e) { alert("Error: " + e.message); }
     hideLoader();
   }

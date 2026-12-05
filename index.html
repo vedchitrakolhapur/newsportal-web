@@ -59,10 +59,10 @@
         .slider-item-date { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .slider-item-click { font-size: 12px; opacity: 0.9; text-align: right; font-weight: bold; }
 
-        /* Election Live Banner */
-        .election-live-banner { background: linear-gradient(135deg, #ff9933, #e67e22); color: white; border-radius: 10px; padding: 15px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(230,126,34,0.25); display: flex; justify-content: space-between; align-items: center; text-decoration: none; }
+        /* Election Live Banner (लालसर थीम) */
+        .election-live-banner { background: linear-gradient(135deg, #991b1b, #dc2626); color: white; border-radius: 10px; padding: 15px; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3); display: flex; justify-content: space-between; align-items: center; text-decoration: none; border: 1px solid rgba(255,255,255,0.2); }
         .election-live-banner h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .election-live-banner .btn-live { background: white; color: #e67e22; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .election-live-banner .btn-live { background: #ffffff; color: #b91c1c; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 5px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
 
         /* Category & News Cards */
         .category-section { margin-bottom: 30px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
@@ -70,8 +70,21 @@
         .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
         .news-card { background: #fff; border: 1px solid #eef1f6; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.03); display: flex; flex-direction: column; transition: 0.2s; text-decoration: none; color: inherit; }
         .news-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-        .news-img { width: 100%; height: 160px; object-fit: cover; background: #eef1f6; }
-        .news-content { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+		.news-img-wrap { width: 100%; height: 170px; background: #eef1f6; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+        .news-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        /* Square किंवा उभ्या फोटोसाठी थीम व राऊंडेड बॉर्डर */
+        .news-img-wrap.portrait-card { padding: 8px; }
+        .news-img-wrap.portrait-card img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+        .news-img-wrap.theme-birthday { background: linear-gradient(135deg, #4c1d95, #db2777, #f59e0b); }
+        .news-img-wrap.theme-birthday img { border: 2.5px solid #fde047; }
+        .news-img-wrap.theme-congrats { background: linear-gradient(135deg, #1e3a8a, #0f766e, #d97706); }
+        .news-img-wrap.theme-congrats img { border: 2.5px solid #fef08a; }
+        .news-img-wrap.theme-condolence { background: linear-gradient(135deg, #0f172a, #334155); }
+        .news-img-wrap.theme-condolence img { border: 2.5px solid rgba(255,255,255,0.75); }
+        .news-img-wrap.theme-default { background: linear-gradient(135deg, #0f172a, #1e3a8a); }
+        .news-img-wrap.theme-default img { border: 2.5px solid rgba(255,255,255,0.6); }        
+		.news-content { padding: 12px; flex: 1; display: flex; flex-direction: column; }
         .news-title { font-size: 16px; font-weight: 700; color: #111; margin-bottom: 8px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .news-date { font-size: 12px; color: #888; margin-top: auto; display: flex; align-items: center; gap: 4px; }
 
@@ -85,8 +98,8 @@
         .ad-banner-top { text-align: center; margin: 15px 0; padding: 8px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
         .ad-banner-top img { max-width: 100%; height: auto; border-radius: 4px; display: block; margin: 0 auto; }
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 6000; display: none; align-items: center; justify-content: center; padding: 15px; }
-        .modal-content { background: white; padding: 8px; border-radius: 8px; position: relative; max-width: 400px; width: 100%; box-shadow: 0 5px 25px rgba(0,0,0,0.2); }
-        .modal-content img { max-width: 100%; height: auto; border-radius: 4px; display: block; margin: 0 auto; }
+        .modal-content { background: white; padding: 8px; border-radius: 10px; position: relative; max-width: 440px; width: auto; max-height: 88vh; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+        .modal-content img { max-width: 100%; max-height: 82vh; width: auto; height: auto; object-fit: contain; border-radius: 6px; display: block; margin: 0 auto; }
         .modal-close { position: absolute; top: -10px; right: -10px; background: #ff9933; color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 6001; }
 
         /* Poll Box */
@@ -257,6 +270,18 @@
         })();
 
         /* ================= SITE CONFIG ================= */
+        function injectCustomMetaTags(metaArr) {
+            if (!Array.isArray(metaArr)) return;
+            metaArr.forEach(tagStr => {
+                const temp = document.createElement("div");
+                temp.innerHTML = String(tagStr || "").trim();
+                const el = temp.firstElementChild;
+                if (el && (el.tagName === "META" || el.tagName === "LINK")) {
+                    document.head.appendChild(el);
+                }
+            });
+        }
+
         function applySiteConfig(config) {
             if (config.logoUrl && config.logoUrl.trim() !== "") {
                 document.getElementById("dyn-logo-wrapper").style.display = "block";
@@ -276,12 +301,16 @@
             }
             if (config.seoDescription) document.getElementById("dyn-seo-desc").setAttribute("content", config.seoDescription);
             if (config.seoKeywords) document.getElementById("dyn-seo-keys").setAttribute("content", config.seoKeywords);
+            if (config.metaTags) injectCustomMetaTags(config.metaTags);
 
+            const normalizeUrl = (u) => /^https?:\/\//i.test(u) ? u : "https://" + u;
             let showSocial = false;
             [["fbLink","dyn-fb-link"],["twLink","dyn-tw-link"],["instaLink","dyn-insta-link"],["ytLink","dyn-yt-link"]].forEach(([k, id]) => {
-                if (config[k]) {
+                if (config[k] && config[k].trim()) {
                     const el = document.getElementById(id);
-                    el.href = config[k]; el.style.display = "flex"; showSocial = true;
+                    el.href = normalizeUrl(config[k].trim());
+                    el.style.display = "flex";
+                    showSocial = true;
                 }
             });
             if (showSocial) document.getElementById("dyn-social-box").style.display = "block";
@@ -363,10 +392,23 @@
             return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : dateStr;
         }
 
+        function checkCardPortrait(imgEl, category) {
+            if (imgEl.naturalHeight >= imgEl.naturalWidth * 0.95) {
+                const wrap = imgEl.closest(".news-img-wrap");
+                if (!wrap) return;
+                let theme = "theme-default";
+                if (category === "वाढदिवस") theme = "theme-birthday";
+                else if (category === "अभिनंदन वार्ता") theme = "theme-congrats";
+                else if (category === "निधन वार्ता") theme = "theme-condolence";
+                wrap.classList.add("portrait-card", theme);
+            }
+        }
+
         function buildNewsCard(news) {
+            const safeCat = (news.category || "").replace(/'/g, "");
             const imgCode = news.featuredImage
-                ? `<img src="${news.featuredImage}" class="news-img" alt="News" loading="lazy">`
-                : `<div class="news-img" style="display:flex;align-items:center;justify-content:center;color:#bbb;"><i class="fas fa-newspaper fa-2x"></i></div>`;
+                ? `<div class="news-img-wrap"><img src="${news.featuredImage}" class="news-img" alt="News" loading="lazy" onload="checkCardPortrait(this, '${safeCat}')"></div>`
+                : `<div class="news-img-wrap" style="color:#bbb;"><i class="fas fa-newspaper fa-2x"></i></div>`;
             return `
                 <a href="news?date=${news.date}&id=${news.id}" class="news-card">
                     ${imgCode}
