@@ -4,9 +4,9 @@
   "areaName": "आजरा",
   "logoUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTh3mNl98hJ9yJJ8IOL9DcD5RbuRG4T4vtjz5z8zlKW0A&s=10",
   "faviconUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTh3mNl98hJ9yJJ8IOL9DcD5RbuRG4T4vtjz5z8zlKW0A&s=10",
+  "defaultFeaturedImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/05/img_1796452351570.webp",
   "seoKeywords": "",
   "seoDescription": "",
-  "analyticsMeta": "",
   "fbLink": "fb.com",
   "twLink": "#",
   "instaLink": "#",
@@ -14,5 +14,6 @@
   "contactAddress": "Ravalnath colony, Ajara",
   "contactNumber": "7498663848",
   "whatsappNumber": "7498663848",
-  "updated_at": 1796386817
+  "metaTags": [],
+  "updated_at": 1796452361
 }
