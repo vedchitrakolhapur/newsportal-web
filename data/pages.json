@@ -1,5 +1,9 @@
 {
   "about": "About",
   "privacy": "Pp",
-  "toc": "Toc"
+  "toc": "Toc",
+  "toi": {
+    "title": "Toi",
+    "content": "<p>toi</p>"
+  }
 }
