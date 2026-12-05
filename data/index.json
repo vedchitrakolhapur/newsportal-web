@@ -1,13 +1,63 @@
 [
   {
-    "id": "news-1796037690389",
-    "date": "2026-11-30",
-    "time": "10:43 am",
-    "title": "राज्याच्या जलसाठ्याला उतरती कळा; विदर्भ, मराठवाड्यात चिंताजनक परिस्थिती, २८.७९ टक्क्यांची तूट..",
+    "id": "news-1796298134370",
+    "date": "2026-12-03",
+    "time": "05:53 pm",
+    "title": "आजरा नगरपंचायतीच्या प्रभाग क्रमांक 13 मधील रस्त्याची दुरवस्था; तातडीने नूतनीकरणाची मागणी",
+    "mainCategory": "लोकल न्यूज",
+    "category": "स्थानिक",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/03/img_1796298101474.webp",
+    "updated_at": 1796386999
+  },
+  {
+    "id": "news-1796210180142",
+    "date": "2026-12-02",
+    "time": "05:53 pm",
+    "title": "जय देसाईंची MPSC परीक्षेतून तहसीलदार पदी निवड, तालुक्याच्या शिरपेचात मानाचा तुरा",
+    "mainCategory": "लोकल न्यूज",
+    "category": "अभिनंदन वार्ता",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796210128834.webp",
+    "updated_at": 1796386983
+  },
+  {
+    "id": "news-1796209187855",
+    "date": "2026-12-02",
+    "time": "04:34 pm",
+    "title": "जगप्रसिद्ध गुंतवणूकदार वॉरेन बफेट यांचे वयाच्या 96 व्या वर्षी निधन",
+    "mainCategory": "लोकल न्यूज",
+    "category": "निधन वार्ता",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796209442534.webp",
+    "updated_at": 1796209449
+  },
+  {
+    "id": "news-1796125239180",
+    "date": "2026-12-01",
+    "time": "05:52 pm",
+    "title": "डॉ. गीता पाटील यांच्या वाढदिवसानिमित्त सेवा हॉस्पिटलमध्ये आज मोफत आरोग्य शिबिर",
+    "mainCategory": "लोकल न्यूज",
+    "category": "वाढदिवस",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/04/img_1796382282490.webp",
+    "updated_at": 1796386954
+  },
+  {
+    "id": "news-1796104503647",
+    "date": "2026-12-01",
+    "time": "05:02 pm",
+    "title": "अशोकअण्णा चराटी यांचा वाढदिवस उत्साहात साजरा...",
+    "mainCategory": "लोकल न्यूज",
+    "category": "स्थानिक",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796104310761.webp",
+    "updated_at": 1796124722
+  },
+  {
+    "id": "news-1796108924238",
+    "date": "2026-12-01",
+    "time": "04:58 pm",
+    "title": "आजरा तालुक्यातील गवसे येथे साखर कारखान्याच्या प्रदूषणविरोधात ग्रामस्थांचे ठिय्या आंदोलन",
     "mainCategory": "लोकल न्यूज",
     "category": "लोकल न्यूज",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/11/30/img_1796037616024.webp",
-    "updated_at": 1796447595
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796108911209.webp",
+    "updated_at": 1796452098
   },
   {
     "id": "news-1796110006064",
@@ -18,6 +68,16 @@
     "category": "स्थानिक",
     "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796205391688.webp",
     "updated_at": 1796445695
+  },
+  {
+    "id": "news-1796037690389",
+    "date": "2026-11-30",
+    "time": "10:43 am",
+    "title": "राज्याच्या जलसाठ्याला उतरती कळा; विदर्भ, मराठवाड्यात चिंताजनक परिस्थिती, २८.७९ टक्क्यांची तूट..",
+    "mainCategory": "लोकल न्यूज",
+    "category": "लोकल न्यूज",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/11/30/img_1796037616024.webp",
+    "updated_at": 1796447595
   },
   {
     "id": "news-1796038170979",
@@ -48,65 +108,5 @@
     "category": "क्रीडा",
     "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/11/29/img_1795930927292.webp",
     "updated_at": 1796442230
-  },
-  {
-    "id": "news-1796298134370",
-    "date": "2026-12-03",
-    "time": "05:53 pm",
-    "title": "आजरा नगरपंचायतीच्या प्रभाग क्रमांक 13 मधील रस्त्याची दुरवस्था; तातडीने नूतनीकरणाची मागणी",
-    "mainCategory": "लोकल न्यूज",
-    "category": "स्थानिक",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/03/img_1796298101474.webp",
-    "updated_at": 1796386999
-  },
-  {
-    "id": "news-1796210180142",
-    "date": "2026-12-02",
-    "time": "05:53 pm",
-    "title": "जय देसाईंची MPSC परीक्षेतून तहसीलदार पदी निवड, तालुक्याच्या शिरपेचात मानाचा तुरा",
-    "mainCategory": "लोकल न्यूज",
-    "category": "अभिनंदन वार्ता",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796210128834.webp",
-    "updated_at": 1796386983
-  },
-  {
-    "id": "news-1796125239180",
-    "date": "2026-12-01",
-    "time": "05:52 pm",
-    "title": "डॉ. गीता पाटील यांच्या वाढदिवसानिमित्त सेवा हॉस्पिटलमध्ये आज मोफत आरोग्य शिबिर",
-    "mainCategory": "लोकल न्यूज",
-    "category": "वाढदिवस",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/04/img_1796382282490.webp",
-    "updated_at": 1796386954
-  },
-  {
-    "id": "news-1796209187855",
-    "date": "2026-12-02",
-    "time": "04:34 pm",
-    "title": "जगप्रसिद्ध गुंतवणूकदार वॉरेन बफेट यांचे वयाच्या 96 व्या वर्षी निधन",
-    "mainCategory": "लोकल न्यूज",
-    "category": "निधन वार्ता",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796209442534.webp",
-    "updated_at": 1796209449
-  },
-  {
-    "id": "news-1796104503647",
-    "date": "2026-12-01",
-    "time": "05:02 pm",
-    "title": "अशोकअण्णा चराटी यांचा वाढदिवस उत्साहात साजरा...",
-    "mainCategory": "लोकल न्यूज",
-    "category": "स्थानिक",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796104310761.webp",
-    "updated_at": 1796124722
-  },
-  {
-    "id": "news-1796108924238",
-    "date": "2026-12-01",
-    "time": "04:58 pm",
-    "title": "आजरा तालुक्यातील गवसे येथे साखर कारखान्याच्या प्रदूषणविरोधात ग्रामस्थांचे ठिय्या आंदोलन",
-    "mainCategory": "लोकल न्यूज",
-    "category": "लोकल न्यूज",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/01/img_1796108911209.webp",
-    "updated_at": 1796124512
   }
 ]
