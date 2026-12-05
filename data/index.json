@@ -1,5 +1,15 @@
 [
   {
+    "id": "news-1796110006064",
+    "date": "2026-12-01",
+    "time": "10:11 am",
+    "title": "आजरा-आंबोली मार्गावरील सिद्धिविनायक कॉलनीसमोर अधिकृत एसटी बस थांब्याला मंजुरी",
+    "mainCategory": "लोकल न्यूज",
+    "category": "स्थानिक",
+    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796205391688.webp",
+    "updated_at": 1796445695
+  },
+  {
     "id": "news-1796038170979",
     "date": "2026-11-30",
     "time": "09:15 am",
@@ -68,16 +78,6 @@
     "category": "निधन वार्ता",
     "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796209442534.webp",
     "updated_at": 1796209449
-  },
-  {
-    "id": "news-1796110006064",
-    "date": "2026-12-01",
-    "time": "03:26 pm",
-    "title": "आजरा-आंबोली मार्गावरील सिद्धिविनायक कॉलनीसमोर अधिकृत एसटी बस थांब्याला मंजुरी",
-    "mainCategory": "लोकल न्यूज",
-    "category": "स्थानिक",
-    "featuredImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/02/img_1796205391688.webp",
-    "updated_at": 1796205400
   },
   {
     "id": "news-1796104503647",
