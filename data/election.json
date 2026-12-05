@@ -7,7 +7,7 @@
   "parties": [
     {
       "name": "श्री देव सत्ताधारी आघाडी",
-      "logo": ""
+      "logo": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/05/img_1796442991290.webp"
     },
     {
       "name": "श्री चाळोबा विकास आघाडी",
@@ -26,7 +26,7 @@
           "name": "राहुल माने",
           "party": "श्री देव सत्ताधारी आघाडी",
           "votes": "5 वी फेरी अखेर 300 मतानी आघाडीवर",
-          "icon": "",
+          "icon": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/05/img_1796443005385.webp",
           "isLeading": true,
           "isWinner": false
         },
@@ -78,5 +78,5 @@
       ]
     }
   ],
-  "updated_at": 1796442925
+  "updated_at": 1796443011
 }
