@@ -233,7 +233,7 @@
         <div class="live-date-bar" id="currentDate"></div>
 
         <div class="local-slider-section" id="localSliderSection" style="display:none;">
-            <div class="slider-title"><i class="fas fa-map-marked-alt"></i> तुमच्या भागातील संपूर्ण बातम्या एकाच क्लिकवर</div>
+            <div class="slider-title" id="dyn-local-slider-title"><i class="fas fa-map-marked-alt"></i> आपल्या भागातील संपूर्ण बातम्या एकाच क्लिकवर</div>
             <div class="local-slider-wrapper" id="localNewsSlider"></div>
         </div>
 
@@ -365,6 +365,12 @@
                 document.getElementById("dyn-footer-name").innerText = plainName;
             }
             if (config.slogan) document.getElementById("dyn-site-slogan").innerHTML = config.slogan;
+			if (config.areaName && config.areaName.trim() !== "") {
+                const sliderTitleEl = document.getElementById("dyn-local-slider-title");
+                if (sliderTitleEl) {
+                    sliderTitleEl.innerHTML = `<i class="fas fa-map-marked-alt"></i> आपल्या ${config.areaName.trim()} भागातील संपूर्ण बातम्या एकाच क्लिकवर..`;
+                }
+            }
             if (config.faviconUrl) {
                 document.getElementById("dyn-favicon1").href = config.faviconUrl;
                 document.getElementById("dyn-favicon2").href = config.faviconUrl;
@@ -532,7 +538,7 @@
 
             let compiledHtml = `
                 <div class="category-section cat-theme-local" id="bulletinCategorySection">
-                    <div class="category-header">📋 लोकल बुलेटिन (स्थानिक घडामोडी)</div>
+                    <div class="category-header">🡺 स्थानिक घडामोडी</div>
                     <div class="news-grid" id="bulletinNewsGrid"></div>
                     <div class="pagination-area">
                         <button class="pag-btn" id="btnPrevBulletin" onclick="changeBulletinPage(-1)"><i class="fas fa-chevron-left"></i> मागचे</button>
@@ -556,7 +562,7 @@
 
                 compiledHtml += `
                     <div class="category-section ${themeCls}">
-                        <div class="category-header">🔥 ${catName}</div>
+                        <div class="category-header">🡺 ${catName}</div>
                         <div class="news-grid">${list.slice(0, 6).map(buildNewsCard).join("")}</div>
                     </div>`;
 
