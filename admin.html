@@ -72,6 +72,9 @@
     .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background: white; transition: .3s; border-radius: 50%; }
     input:checked + .slider { background: #28a745; }
     input:checked + .slider:before { transform: translateX(24px); }
+	
+	.img-preview-wrap { position: relative; display: none; margin-top: 10px; }
+    .img-preview-wrap .img-preview { margin-top: 0; display: block; }
 
     .ad-type-toggle { display: flex; gap: 15px; margin-bottom: 10px; }
     .ad-type-toggle label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: normal; }
@@ -79,7 +82,7 @@
     .poll-option-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 
     .election-card { background: #fafafa; border: 1px dashed #ccc; padding: 15px; border-radius: 8px; margin-bottom: 15px; position: relative; }
-    .party-row-grid { display: grid; grid-template-columns: 1fr 110px 45px; gap: 10px; align-items: center; background: white; padding: 10px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 10px; }
+    .party-row-grid { display: grid; grid-template-columns: 1fr 95px 110px 45px; gap: 10px; align-items: center; background: white; padding: 10px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 10px; }
     .cand-row-grid { display: grid; grid-template-columns: 170px 135px 95px minmax(160px, 1fr) 65px 65px 38px; gap: 8px; align-items: center; background: white; padding: 8px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 8px; overflow-x: auto; }
     .square-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 6px; }
     .thumb-container { position: relative; width: 40px; height: 40px; background: #f0f0f0; border-radius: 6px; border: 1px solid #ccc; display: inline-block; }
@@ -138,7 +141,7 @@
   <div class="login-box">
     <h2><i class="fas fa-newspaper"></i> News Portal Admin</h2>
     <div class="form-group">
-      <label>Admin Password (ADMIN_KEY)</label>
+      <label>Admin Login</label>
       <input type="password" id="adminPassInput" placeholder="पासवर्ड टाका..." onkeydown="if(event.key==='Enter') login()">
     </div>
     <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="login()">लॉगिन करा</button>
@@ -233,7 +236,7 @@
         <button class="btn btn-outline" style="margin-top:8px;" onclick="addInArticleAdBlock()"><i class="fas fa-plus"></i> आणखी एक जाहिरात जोडा</button>
       </div>
 
-      <button class="accordion"><span><i class="fas fa-shoe-prints"></i> 3. Footer Ad (बातमी संपल्यानंतर)</span> <i class="fas fa-chevron-down"></i></button>
+      <button class="accordion"><span><i class="fas fa-shoe-prints"></i> 3. Footer Ad</span> <i class="fas fa-chevron-down"></i></button>
       <!-- 1. Footer Ad Panel -->
       <div class="panel">
         <div class="ads-scroll-wrap">
@@ -268,7 +271,7 @@
     <div id="sectionPolls" style="display:none;">
       <div style="background:white; padding:25px; border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:2px solid #f0f2f5; padding-bottom:15px;">
-          <h3 style="margin:0; color:#000080;"><i class="fas fa-poll"></i> जनमत कौल (Cloudflare D1 Poll)</h3>
+          <h3 style="margin:0; color:#000080;"><i class="fas fa-poll"></i> जनमत कौल</h3>
           <div style="display:flex; align-items:center; gap:10px;">
             <label style="margin:0;">पोल चालू/बंद:</label>
             <label class="switch"><input type="checkbox" id="pollStatus"><span class="slider"></span></label>
@@ -313,7 +316,7 @@
     <div id="sectionElection" style="display:none;">
       <div style="background:white; padding:25px; border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:2px solid #f0f2f5; padding-bottom:15px;">
-          <h3 style="margin:0; color:#000080;"><i class="fas fa-vote-yea"></i> निवडणूक निकाल लाइव्ह अपडेट्स</h3>
+          <h3 style="margin:0; color:#000080;"><i class="fas fa-vote-yea"></i> निकाल अपडेट्स</h3>
           <div style="display:flex; align-items:center; gap:10px;">
             <label style="margin:0;">बॅनर Active:</label>
             <label class="switch"><input type="checkbox" id="elIsActive"><span class="slider"></span></label>
@@ -332,7 +335,10 @@
           <div class="img-upload-box" onclick="document.getElementById('elImgInput').click()">
             <i class="fas fa-cloud-upload-alt" style="font-size:24px; color:#888;"></i>
             <p style="margin:5px 0; color:#666;">बॅनर फोटो निवडण्यासाठी क्लिक करा</p>
-            <img id="elImgPreview" class="img-preview" src="">
+            <div class="img-preview-wrap" id="wrap_elImgPreview">
+              <img id="elImgPreview" class="img-preview" src="">
+              <button type="button" class="thumb-remove" id="rem_elImgPreview" style="width:22px; height:22px; font-size:14px;" onclick="clearImagePreview('elFeaturedImage', 'elImgPreview', event)">×</button>
+            </div>
             <input type="hidden" id="elFeaturedImage">
           </div>
           <input type="file" id="elImgInput" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'elFeaturedImage', 'elImgPreview')">
@@ -434,8 +440,11 @@
       <label>मुख्य फोटो (Featured Image):</label>
       <div class="img-upload-box" onclick="document.getElementById('featuredImgInput').click()">
         <i class="fas fa-cloud-upload-alt" style="font-size:24px; color:#888;"></i>
-        <p style="margin:5px 0; color:#666;">क्लिक करा आणि फोटो निवडा (आपोआप WebP मध्ये कॉम्प्रेस होईल)</p>
-        <img id="featuredImgPreview" class="img-preview" src="">
+        <p style="margin:5px 0; color:#666;">क्लिक करा आणि फोटो निवडा </p>
+        <div class="img-preview-wrap" id="wrap_featuredImgPreview">
+          <img id="featuredImgPreview" class="img-preview" src="">
+          <button type="button" class="thumb-remove" id="rem_featuredImgPreview" style="width:22px; height:22px; font-size:14px;" onclick="clearImagePreview('featuredImgUrl', 'featuredImgPreview', event)">×</button>
+        </div>
         <input type="hidden" id="featuredImgUrl">
       </div>
       <input type="file" id="featuredImgInput" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'featuredImgUrl', 'featuredImgPreview')">
@@ -474,7 +483,10 @@
       <div class="form-group">
         <label>साईट लोगो (Logo):</label>
         <div class="upload-inline">
-          <img id="prev_cfg_logoUrl" class="mini-cfg-preview" src="">
+          <div class="thumb-container" id="wrap_prev_cfg_logoUrl" style="display:none; flex-shrink:0;">
+            <img id="prev_cfg_logoUrl" src="">
+            <button type="button" class="thumb-remove" id="rem_prev_cfg_logoUrl" onclick="clearImagePreview('cfg_logoUrl', 'prev_cfg_logoUrl', event)">×</button>
+          </div>
           <input type="text" id="cfg_logoUrl" placeholder="https://...">
           <button type="button" class="btn btn-outline square-btn" onclick="document.getElementById('file_cfg_logo').click()" title="Upload Logo"><i class="fas fa-upload"></i></button>
           <input type="file" id="file_cfg_logo" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'cfg_logoUrl', 'prev_cfg_logoUrl')">
@@ -483,7 +495,10 @@
       <div class="form-group">
         <label>फॅव्हिकॉन (Favicon):</label>
         <div class="upload-inline">
-          <img id="prev_cfg_faviconUrl" class="mini-cfg-preview" src="">
+          <div class="thumb-container" id="wrap_prev_cfg_faviconUrl" style="display:none; flex-shrink:0;">
+            <img id="prev_cfg_faviconUrl" src="">
+            <button type="button" class="thumb-remove" id="rem_prev_cfg_faviconUrl" onclick="clearImagePreview('cfg_faviconUrl', 'prev_cfg_faviconUrl', event)">×</button>
+          </div>
           <input type="text" id="cfg_faviconUrl" placeholder="https://...">
           <button type="button" class="btn btn-outline square-btn" onclick="document.getElementById('file_cfg_fav').click()" title="Upload Favicon"><i class="fas fa-upload"></i></button>
           <input type="file" id="file_cfg_fav" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'cfg_faviconUrl', 'prev_cfg_faviconUrl')">
@@ -494,7 +509,10 @@
     <div class="form-group">
       <label>Default Featured Image:</label>
       <div class="upload-inline">
-        <img id="prev_cfg_defaultFeaturedImage" class="mini-cfg-preview" src="">
+        <div class="thumb-container" id="wrap_prev_cfg_defaultFeaturedImage" style="display:none; flex-shrink:0;">
+          <img id="prev_cfg_defaultFeaturedImage" src="">
+          <button type="button" class="thumb-remove" id="rem_prev_cfg_defaultFeaturedImage" onclick="clearImagePreview('cfg_defaultFeaturedImage', 'prev_cfg_defaultFeaturedImage', event)">×</button>
+        </div>
         <input type="text" id="cfg_defaultFeaturedImage" placeholder="https://...">
         <button type="button" class="btn btn-outline square-btn" onclick="document.getElementById('file_cfg_defImg').click()" title="Upload Default Image"><i class="fas fa-upload"></i></button>
         <input type="file" id="file_cfg_defImg" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'cfg_defaultFeaturedImage', 'prev_cfg_defaultFeaturedImage')">
@@ -694,6 +712,26 @@
     };
     reader.readAsDataURL(file);
   }
+  
+  function setImagePreview(previewImgId, url) {
+    if (!previewImgId) return;
+    const prev = document.getElementById(previewImgId);
+    const wrap = document.getElementById("wrap_" + previewImgId);
+    const rem = document.getElementById("rem_" + previewImgId);
+    if (prev) {
+      prev.src = url || "";
+      prev.style.display = url ? "inline-block" : "none";
+    }
+    if (wrap) wrap.style.display = url ? "inline-block" : "none";
+    if (rem) rem.style.display = url ? "flex" : "none";
+  }
+
+  function clearImagePreview(urlFieldId, previewImgId, ev) {
+    if (ev) ev.stopPropagation();
+    const field = document.getElementById(urlFieldId);
+    if (field) field.value = "";
+    setImagePreview(previewImgId, "");
+  }
 
   function uploadImageToWorker(input, urlFieldId, previewImgId) {
     if (!input.files || !input.files[0]) return;
@@ -704,7 +742,7 @@
         document.getElementById(urlFieldId).value = res.url;
         if (previewImgId) {
           const prev = document.getElementById(previewImgId);
-          prev.src = res.url; prev.style.display = "inline-block";
+          if (previewImgId) setImagePreview(previewImgId, res.url);
         }
       } catch (e) { alert("Upload Error: " + e.message); }
       hideLoader();
@@ -839,7 +877,7 @@ document.getElementById("editNewsTime").value = "";
     document.getElementById("newsDate").disabled = false;
 	document.getElementById("newsSummary").value = "";
     document.getElementById("featuredImgUrl").value = "";
-    document.getElementById("featuredImgPreview").style.display = "none";
+    setImagePreview("featuredImgPreview", "");
     quill.root.innerHTML = "";
   }
 
@@ -872,8 +910,7 @@ document.getElementById("editNewsTime").value = "";
 	document.getElementById("newsSummary").value = news.summary || "";
     if (news.featuredImage) {
       document.getElementById("featuredImgUrl").value = news.featuredImage;
-      document.getElementById("featuredImgPreview").src = news.featuredImage;
-      document.getElementById("featuredImgPreview").style.display = "inline-block";
+      setImagePreview("featuredImgPreview", news.featuredImage);
     }
     quill.root.innerHTML = news.content || "";
   }
@@ -1172,16 +1209,17 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
   function addElectionPartyBlock(data) {
     elPartyCount++;
     const idStr = "party_" + elPartyCount;
-    const pName = data?.name || "", pLogo = data?.logo || "";
+    const pName = data?.name || "", pLogo = data?.logo || "", pUnopposed = data?.unopposed || "";
     const div = document.createElement("div");
     div.className = "party-row-grid";
     div.id = "box_" + idStr;
     div.innerHTML = `
       <input type="text" class="el-party-name" value="${pName}" placeholder="पक्षाचे नाव" onchange="syncPartyDropdowns()">
+      <input type="number" min="0" class="el-party-unopposed" value="${pUnopposed}" placeholder="बिनविरोध">
       <div style="display:flex; align-items:center; gap:6px;">
         <div class="thumb-container">
           <img id="prev_${idStr}" src="${pLogo}" style="display:${pLogo?"block":"none"};">
-          <button type="button" class="thumb-remove" style="display:${pLogo?"flex":"none"};" onclick="document.getElementById('url_${idStr}').value=''; document.getElementById('prev_${idStr}').style.display='none'; this.style.display='none';">×</button>
+          <button type="button" class="thumb-remove" id="rem_prev_${idStr}" style="display:${pLogo?"flex":"none"};" onclick="clearImagePreview('url_${idStr}', 'prev_${idStr}', event)">×</button>
         </div>
         <button type="button" class="btn btn-outline square-btn" onclick="document.getElementById('file_${idStr}').click()"><i class="fas fa-upload"></i></button>
         <input type="file" id="file_${idStr}" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'url_${idStr}', 'prev_${idStr}')">
@@ -1229,7 +1267,10 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
       <input type="text" class="el-c-name" value="${c?.name || ""}" placeholder="उमेदवार नाव">
       <select class="el-cand-party-select">${opts}</select>
       <div style="display:flex; align-items:center; gap:5px;">
-        <div class="thumb-container"><img id="cprev_${cid}" src="${c?.icon || ""}" style="display:${c?.icon?"block":"none"};"></div>
+        <div class="thumb-container">
+          <img id="cprev_${cid}" src="${c?.icon || ""}" style="display:${c?.icon?"block":"none"};">
+          <button type="button" class="thumb-remove" id="rem_cprev_${cid}" style="display:${c?.icon?"flex":"none"};" onclick="clearImagePreview('curl_${cid}', 'cprev_${cid}', event)">×</button>
+        </div>
         <button type="button" class="btn btn-outline square-btn" onclick="document.getElementById('cfile_${cid}').click()"><i class="fas fa-image"></i></button>
         <input type="file" id="cfile_${cid}" accept="image/*" style="display:none;" onchange="uploadImageToWorker(this, 'curl_${cid}', 'cprev_${cid}')">
         <input type="hidden" id="curl_${cid}" class="el-c-icon" value="${c?.icon || ""}">
@@ -1248,11 +1289,8 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
     document.getElementById("elElectionName").value = data.electionName || "";
     document.getElementById("elTotalSeats").value = data.totalSeats || "";
     document.getElementById("elUnopposedSeats").value = data.unopposedSeats || "";
-    if (data.featuredImage) {
-      document.getElementById("elFeaturedImage").value = data.featuredImage;
-      document.getElementById("elImgPreview").src = data.featuredImage;
-      document.getElementById("elImgPreview").style.display = "inline-block";
-    }
+    document.getElementById("elFeaturedImage").value = data.featuredImage || "";
+    setImagePreview("elImgPreview", data.featuredImage || "");
     document.getElementById("elPartiesContainer").innerHTML = "";
     (data.parties || []).forEach(p => addElectionPartyBlock(p));
     document.getElementById("elListsContainer").innerHTML = "";
@@ -1262,7 +1300,8 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
   async function saveElectionLiveConfig() {
     const parties = Array.from(document.querySelectorAll("#elPartiesContainer .party-row-grid")).map(r => ({
       name: r.querySelector(".el-party-name").value.trim(),
-      logo: r.querySelector(".el-party-logo").value.trim()
+      logo: r.querySelector(".el-party-logo").value.trim(),
+      unopposed: parseInt(r.querySelector(".el-party-unopposed").value, 10) || 0
     })).filter(p => p.name);
 
     const lists = Array.from(document.querySelectorAll("#elListsContainer .election-card")).map(card => ({
@@ -1314,8 +1353,7 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
     Object.keys(cfg).forEach(k => {
       const el = document.getElementById("cfg_" + k);
       if (el) el.value = cfg[k];
-      const prev = document.getElementById("prev_cfg_" + k);
-      if (prev && cfg[k]) { prev.src = cfg[k]; prev.style.display = "block"; }
+      if (document.getElementById("prev_cfg_" + k)) setImagePreview("prev_cfg_" + k, cfg[k] || "");
     });
     const metaBox = document.getElementById("metaTagsContainer");
     metaBox.innerHTML = "";

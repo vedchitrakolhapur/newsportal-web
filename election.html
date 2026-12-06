@@ -231,7 +231,7 @@
             }
 
             const updatedTime = liveData.updated_at
-                ? new Date(liveData.updated_at * 1000).toLocaleTimeString("mr-IN", { hour: "2-digit", minute: "2-digit" })
+                ? new Date(liveData.updated_at * 1000).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
                 : "आत्ताच";
 
             let html = `
@@ -254,7 +254,7 @@
             if (parties.length > 0) {
                 const partySummary = {};
                 parties.forEach(p => {
-                    if (p.name) partySummary[p.name] = { lead: 0, win: 0, logo: p.logo || "" };
+                    if (p.name) partySummary[p.name] = { lead: 0, win: parseInt(p.unopposed, 10) || 0, logo: p.logo || "" };
                 });
 
                 lists.forEach(listObj => {
