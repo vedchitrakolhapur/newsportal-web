@@ -934,7 +934,7 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
     try {
       await apiPost("/api/save-news", { id, date, time, title, mainCategory, category, buttons, featuredImage, content, summary });
       if (mainCategory === "लोकल न्यूज") {
-        showLoader("दैनिक OG कोलाज तयार होत आहे...");
+        showLoader("Local Daily News मध्ये  अपडेट होत आहे...");
         await generateAndUploadDailyOg(date);
       }
 	  alert("बातमी यशस्वीरित्या पब्लिश झाली!");
@@ -1459,6 +1459,7 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
   }
   
   /* ================= DAILY OG COLLAGE GENERATOR (HTML5 CANVAS) ================= */
+  /* ================= DAILY OG COLLAGE GENERATOR (BENTO + PREMIUM COVER) ================= */
   async function generateAndUploadDailyOg(dateStr) {
     try {
       const [yyyy, mm, dd] = dateStr.split("-");
@@ -1467,7 +1468,6 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
       const localNews = dailyList.filter(n => n.mainCategory === "लोकल न्यूज" || (!n.mainCategory && localCats.includes(n.category)));
       const imgUrls = localNews.map(n => n.featuredImage).filter(Boolean);
 
-      // सर्व इमेजेस लोड करणे (कोणतीही लिमिट नाही)
       const loadImg = (src) => new Promise((resolve) => {
         const img = new Image();
         img.crossOrigin = "anonymous";
@@ -1475,31 +1475,36 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
         img.onerror = () => resolve(null);
         img.src = src + (src.includes("?") ? "&" : "?") + "t=" + Date.now();
       });
-      const loadedImgs = (await Promise.all(imgUrls.map(loadImg))).filter(Boolean);
+      const loadedImgs = (await Promise.all(imgUrls.slice(0, 10).map(loadImg))).filter(Boolean);
 
-      // Canvas तयार करा (OG Standard Size: 1200 x 630)
       const W = 1200, H = 630;
       const canvas = document.createElement("canvas");
       canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext("2d");
 
-      // १. आकर्षक बॅकग्राऊंड ग्रेडियंट
+      // १. प्रीमियम डार्क बॅकग्राऊंड + सौम्य ग्लो
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      bgGrad.addColorStop(0, "#0b132b");
-      bgGrad.addColorStop(0.55, "#1e3a8a");
-      bgGrad.addColorStop(1, "#0f172a");
+      bgGrad.addColorStop(0, "#070b18");
+      bgGrad.addColorStop(0.55, "#0f1e46");
+      bgGrad.addColorStop(1, "#090d16");
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // २. डाव्या बाजूला FA Icon वॉटरमार्क
-      ctx.save();
-      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
-      ctx.font = '900 180px "Font Awesome 6 Free"';
-      ctx.fillText("\uf1ea", 260, 560); // Newspaper icon
-      ctx.restore();
+      // सौम्य केशरी/निळा ग्लो इफेक्ट
+      const glow = ctx.createRadialGradient(260, 560, 20, 260, 560, 420);
+      glow.addColorStop(0, "rgba(255, 120, 30, 0.22)");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
 
-      // ३. डाव्या बाजूचा मजकूर एरिया (Width: 460px)
-      const leftW = loadedImgs.length > 0 ? 460 : W;
+      // वरची लाल Accent पट्टी आणि पातळ इनर बॉर्डर
+      ctx.fillStyle = "#e11d48";
+      ctx.fillRect(0, 0, W, 8);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(18, 22, W - 36, H - 40);
+
+      // दिनांक, वार व साईट माहिती
       const mrMonths = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
       const mrDays = ["रविवार","सोमवार","मंगळवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
       const dObj = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
@@ -1508,94 +1513,191 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
 
       const areaName = (document.getElementById("cfg_areaName")?.value || "").trim();
       const siteName = (document.getElementById("cfg_siteName")?.value || "महाराष्ट्र LIVE").replace(/<\/?[^>]+(>|$)/g, "").trim();
-      const areaLine = areaName ? `${areaName} भागातील संपूर्ण बातम्या जाणून घ्या` : "आपल्या भागातील संपूर्ण बातम्या जाणून घ्या";
 
-      // Top Badge: NEWS UPDATE
-      ctx.fillStyle = "#ff3b30";
-      ctx.beginPath(); ctx.roundRect(36, 48, 220, 44, 22); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = '700 22px "Mukta", sans-serif';
-      ctx.fillText("●  NEWS UPDATE", 58, 78);
+      // Center-crop करून इमेज काढण्याचे Helper फंक्शन
+      function drawCoverTile(img, x, y, w, h, radius = 12) {
+        const imgRatio = img.width / img.height;
+        const boxRatio = w / h;
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (imgRatio > boxRatio) {
+          sw = img.height * boxRatio;
+          sx = (img.width - sw) / 2;
+        } else {
+          sh = img.width / boxRatio;
+          sy = (img.height - sh) / 2;
+        }
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.45)";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.clip();
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        ctx.restore();
 
-      // मुख्य शीर्षक
-      ctx.fillStyle = "#fde047";
-      ctx.font = '700 44px "Mukta", sans-serif';
-      ctx.fillText("संपूर्ण लोकल बातम्या", 36, 160);
-
-      // दिनांक आणि वार बॉक्स
-      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
-      ctx.beginPath(); ctx.roundRect(36, 188, 385, 62, 12); ctx.fill();
-      ctx.strokeStyle = "rgba(255, 190, 61, 0.7)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = '700 30px "Mukta", sans-serif';
-      ctx.fillText(`📅  ${dateText} • ${dayText}`, 52, 230);
-
-      // एरिया टेक्स्ट (२ ओळींत बसवण्यासाठी Word Wrap)
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = '600 28px "Mukta", sans-serif';
-      const words = areaLine.split(" ");
-      let line = "", yPos = 315;
-      for (const w of words) {
-        const test = line + w + " ";
-        if (ctx.measureText(test).width > 395 && line) {
-          ctx.fillText(line.trim(), 36, yPos);
-          line = w + " "; yPos += 40;
-        } else line = test;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
       }
-      if (line) ctx.fillText(line.trim(), 36, yPos);
 
-      // एकूण बातम्या काउंट व साईट नाव
-      ctx.fillStyle = "#ff9933";
-      ctx.font = '700 24px "Mukta", sans-serif';
-      ctx.fillText(`एकूण ${localNews.length} महत्त्वाच्या बातम्या  ➔`, 36, 480);
+      // २. जर एकही फोटो नसेल तर Full-Width Center Cover (रेफरन्स इमेजसारखे)
+      if (loadedImgs.length === 0) {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '700 32px "Mukta", sans-serif';
+        ctx.fillText(siteName, W / 2, 78);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = '700 32px "Mukta", sans-serif';
-      ctx.fillText(siteName, 36, 575);
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath(); ctx.roundRect(W / 2 - 110, 175, 220, 44, 8); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '700 22px "Mukta", sans-serif';
+        ctx.fillText("NEWS UPDATE", W / 2, 205);
 
-      // ४. उजव्या बाजूला सर्व फोटोंचा डायनॅमिक कोलाज (X: 465 ते 1180)
-      if (loadedImgs.length > 0) {
-        const gx = 465, gy = 20, gw = W - gx - 20, gh = H - 40, gap = 8;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '700 58px "Mukta", sans-serif';
+        const mainLine = areaName ? `${areaName} भागातील आजच्या सर्व बातम्या` : "आपल्या भागातील आजच्या सर्व बातम्या";
+        ctx.fillText(mainLine, W / 2, 305);
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = '700 36px "Mukta", sans-serif';
+        ctx.fillText(`${dateText} • ${dayText}`, W / 2, 395);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.beginPath(); ctx.moveTo(300, 435); ctx.lineTo(900, 435); ctx.stroke();
+
+        ctx.fillStyle = "#ff9933";
+        ctx.font = '700 30px "Mukta", sans-serif';
+        ctx.fillText(`लोकल न्यूज  •  एकूण ${localNews.length} बातम्या`, W / 2, 495);
+      } else {
+        // ३. डाव्या बाजूचा मोठा व ठळक मजकूर (X: 44 ते 495)
+        ctx.textAlign = "left";
+
+        // लाल NEWS UPDATE बॅज
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath(); ctx.roundRect(44, 48, 215, 44, 8); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '700 22px "Mukta", sans-serif';
+        ctx.fillText("●  NEWS UPDATE", 64, 78);
+
+        // मोठे व आकर्षक शीर्षक
+        ctx.fillStyle = "#fde047";
+        ctx.font = '700 54px "Mukta", sans-serif';
+        ctx.fillText(areaName ? `${areaName} भागातील` : "आपल्या भागातील", 44, 170);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '700 56px "Mukta", sans-serif';
+        ctx.fillText("संपूर्ण बातम्या", 44, 240);
+
+        // दिनांक व वार हायलाईट बॉक्स
+        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.beginPath(); ctx.roundRect(44, 275, 425, 68, 12); ctx.fill();
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '700 32px "Mukta", sans-serif';
+        ctx.fillText(`${dateText} • ${dayText}`, 64, 320);
+
+        // एकूण बातम्या काउंट बॅज
+        ctx.fillStyle = "#ff9933";
+        ctx.font = '700 30px "Mukta", sans-serif';
+        ctx.fillText(`एकूण ${localNews.length} महत्त्वाच्या बातम्या  ➔`, 44, 420);
+
+        // पातळ रेषा व पोर्टलचे नाव
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(44, 485); ctx.lineTo(465, 485); ctx.stroke();
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = '700 38px "Mukta", sans-serif';
+        ctx.fillText(siteName, 44, 548);
+
+        // ४. उजव्या बाजूला लहान-मोठे आयत व Square (Bento Collage: X=505 ते 1165, Y=36 ते 594)
+        const gx = 505, gy = 36, gw = 660, gh = 558, g = 12;
         const n = loadedImgs.length;
-        const cols = Math.ceil(Math.sqrt(n * (gw / gh)));
-        const rows = Math.ceil(n / cols);
-        const cellW = (gw - gap * (cols - 1)) / cols;
-        const cellH = (gh - gap * (rows - 1)) / rows;
+        let rects = [];
 
-        loadedImgs.forEach((img, idx) => {
-          const r = Math.floor(idx / cols);
-          const c = idx % cols;
-          const x = gx + c * (cellW + gap);
-          const y = gy + r * (cellH + gap);
+        if (n === 1) {
+          rects = [[gx, gy, gw, gh]];
+        } else if (n === 2) {
+          // १ मोठा आयत + १ उभा/चौरस भाग
+          const w1 = gw * 0.58;
+          rects = [
+            [gx, gy, w1 - g / 2, gh],
+            [gx + w1 + g / 2, gy, gw - w1 - g / 2, gh]
+          ];
+        } else if (n === 3) {
+          // डावीकडे १ मोठा हिरो आयत + उजवीकडे २ Square
+          const w1 = gw * 0.56, w2 = gw - w1 - g, h2 = (gh - g) / 2;
+          rects = [
+            [gx, gy, w1, gh],
+            [gx + w1 + g, gy, w2, h2],
+            [gx + w1 + g, gy + h2 + g, w2, h2]
+          ];
+        } else if (n === 4) {
+          // वर मोठा आयत + लहान Square, खाली लहान Square + मोठा आयत
+          const h1 = gh * 0.54, h2 = gh - h1 - g;
+          const topW1 = gw * 0.62, topW2 = gw - topW1 - g;
+          const botW1 = gw * 0.38, botW2 = gw - botW1 - g;
+          rects = [
+            [gx, gy, topW1, h1],
+            [gx + topW1 + g, gy, topW2, h1],
+            [gx, gy + h1 + g, botW1, h2],
+            [gx + botW1 + g, gy + h1 + g, botW2, h2]
+          ];
+        } else if (n === 5) {
+          // वर मोठा हिरो + २ लहान, खाली २ मध्यम आयत
+          const topH = gh * 0.58, botH = gh - topH - g;
+          const heroW = gw * 0.58, sideW = gw - heroW - g, sideH = (topH - g) / 2;
+          const botW = (gw - g) / 2;
+          rects = [
+            [gx, gy, heroW, topH],
+            [gx + heroW + g, gy, sideW, sideH],
+            [gx + heroW + g, gy + sideH + g, sideW, sideH],
+            [gx, gy + topH + g, botW, botH],
+            [gx + botW + g, gy + topH + g, botW, botH]
+          ];
+        } else {
+          // ६ किंवा अधिक फोटोंसाठी: १ मोठा हिरो (डावीकडे वर) + आजूबाजूला लहान-मोठे Squares व Rectangles
+          const topH = gh * 0.56, botH = gh - topH - g;
+          const heroW = gw * 0.55, sideW = gw - heroW - g, sideH = (topH - g) / 2;
+          rects.push([gx, gy, heroW, topH]);
+          rects.push([gx + heroW + g, gy, sideW, sideH]);
+          rects.push([gx + heroW + g, gy + sideH + g, sideW, sideH]);
 
-          // Center-crop (object-fit: cover)
-          const imgRatio = img.width / img.height;
-          const cellRatio = cellW / cellH;
-          let sx = 0, sy = 0, sw = img.width, sh = img.height;
-          if (imgRatio > cellRatio) {
-            sw = img.height * cellRatio;
-            sx = (img.width - sw) / 2;
-          } else {
-            sh = img.width / cellRatio;
-            sy = (img.height - sh) / 2;
+          const rem = n - 3;
+          const botCols = Math.min(rem, 4);
+          const cellW = (gw - g * (botCols - 1)) / botCols;
+          for (let i = 0; i < botCols; i++) {
+            rects.push([gx + i * (cellW + g), gy + topH + g, cellW, botH]);
           }
+        }
 
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(x, y, cellW, cellH, 8);
-          ctx.clip();
-          ctx.drawImage(img, sx, sy, sw, sh, x, y, cellW, cellH);
-          ctx.strokeStyle = "rgba(255,255,255,0.4)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.restore();
+        rects.forEach((r, idx) => {
+          if (loadedImgs[idx]) drawCoverTile(loadedImgs[idx], r[0], r[1], r[2], r[3], 12);
         });
+
+        // जर ७ पेक्षा जास्त फोटो असतील तर शेवटच्या बॉक्सवर "+N" ओव्हरले दाखवा
+        if (imgUrls.length > rects.length) {
+          const last = rects[rects.length - 1];
+          const extra = imgUrls.length - rects.length;
+          ctx.save();
+          ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+          ctx.beginPath(); ctx.roundRect(last[0], last[1], last[2], last[3], 12); ctx.fill();
+          ctx.fillStyle = "#fde047";
+          ctx.textAlign = "center";
+          ctx.font = '700 40px "Mukta", sans-serif';
+          ctx.fillText(`+${extra}`, last[0] + last[2] / 2, last[1] + last[3] / 2 + 14);
+          ctx.restore();
+        }
       }
 
-      const jpgBase64 = canvas.toDataURL("image/jpeg", 0.85);
+      const jpgBase64 = canvas.toDataURL("image/jpeg", 0.88);
       await apiPost("/api/upload-og", { imageBase64: jpgBase64, date: dateStr });
     } catch (err) {
       console.error("OG Collage Error:", err);
