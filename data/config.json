@@ -5,8 +5,8 @@
   "logoUrl": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/05/img_1796453301453.webp",
   "faviconUrl": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/05/img_1796453310021.webp",
   "defaultFeaturedImage": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/05/img_1796452351570.webp",
-  "seoKeywords": "",
-  "seoDescription": "",
+  "seoKeywords": "Ajara, News",
+  "seoDescription": "आपल्या आजरा भागातील संपूर्ण बातम्या एकाचठिकाणी जाणून घ्या.",
   "fbLink": "fb.com",
   "twLink": "#",
   "instaLink": "#",
@@ -14,6 +14,8 @@
   "contactAddress": "Ravalnath colony, Ajara",
   "contactNumber": "7498663848",
   "whatsappNumber": "7498663848",
-  "metaTags": [],
-  "updated_at": 1796453324
+  "metaTags": [
+    "ga-9877775A"
+  ],
+  "updated_at": 1796550747
 }
