@@ -50,12 +50,15 @@ export async function onRequest(context) {
         }
       },
     })
-    // २. Title (फक्त होमपेजवर; news.html चे बातमीनुसारचे title तसेच राहील)
+    // २. Title (सर्व पेजेसवर तुमचे साईटचे नाव येईल; news.html चे बातमीनुसारचे title तसेच राहील)
     .on("title#dyn-page-title", {
       element(el) {
-        if (isHome && plainName) {
-          el.setInnerContent(`ताज्या बातम्या | ${plainName}`);
-        }
+        if (!plainName || isNewsArticle) return;
+        if (isHome) el.setInnerContent(`ताज्या बातम्या | ${plainName}`);
+        else if (path.startsWith("/local")) el.setInnerContent(`लोकल बुलेटिन | ${plainName}`);
+        else if (path.startsWith("/shorts")) el.setInnerContent(`न्यूज शॉर्ट्स | ${plainName}`);
+        else if (path.startsWith("/election")) el.setInnerContent(`निवडणूक निकाल थेट अपडेट | ${plainName}`);
+        else if (path.startsWith("/page")) el.setInnerContent(`माहिती | ${plainName}`);
       },
     })
     // ३. SEO Description (बातमीच्या पेजवर स्वतःचे description राहील)
