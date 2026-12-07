@@ -55,42 +55,15 @@
         .date-picker-wrap { display: flex; align-items: center; gap: 6px; background: white; padding: 4px 10px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
         .date-picker-wrap input[type="date"] { border: none; outline: none; font-family: 'Mukta', sans-serif; font-size: 14px; font-weight: 600; color: #333; background: transparent; }
 
-        /* Daily Banner Share Button & Modal */
-        .btn-banner-share {
+        /* Daily Bulletin Share Button */
+        .btn-bulletin-share {
             background: linear-gradient(135deg, #25D366, #128C7E);
             color: #fff; border: none; padding: 6px 14px; border-radius: 6px;
             font-size: 14px; font-weight: 700; cursor: pointer;
             display: inline-flex; align-items: center; gap: 6px;
             box-shadow: 0 2px 6px rgba(37,211,102,0.3);
         }
-        .btn-banner-share:hover { opacity: 0.92; }
-
-        .banner-modal-box {
-            background: #fff; border-radius: 14px; padding: 16px;
-            max-width: 440px; width: 100%; max-height: 92vh;
-            display: flex; flex-direction: column; gap: 12px; position: relative;
-        }
-        .banner-ratio-tabs { display: flex; gap: 8px; justify-content: center; }
-        .ratio-btn {
-            flex: 1; padding: 7px 10px; border: 1.5px solid #cbd5e1;
-            background: #f8fafc; border-radius: 8px; font-size: 14px;
-            font-weight: 700; cursor: pointer; color: #334155;
-        }
-        .ratio-btn.active { background: #000080; color: #fff; border-color: #000080; }
-        .banner-preview-wrap {
-            background: #0f172a; border-radius: 10px; overflow: hidden;
-            display: flex; align-items: center; justify-content: center;
-            min-height: 240px; max-height: 55vh;
-        }
-        .banner-preview-wrap img { max-width: 100%; max-height: 55vh; object-fit: contain; display: block; }
-        .banner-action-row { display: flex; gap: 8px; flex-wrap: wrap; }
-        .banner-action-row button {
-            flex: 1; padding: 10px 12px; border: none; border-radius: 8px;
-            font-size: 15px; font-weight: 700; cursor: pointer;
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-        }
-        .btn-native-share { background: #25D366; color: #fff; }
-        .btn-download-img { background: #000080; color: #fff; }
+        .btn-bulletin-share:hover { opacity: 0.92; }
 
         /* News Cards */
         .news-card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-left: 5px solid #000080; }
@@ -193,8 +166,8 @@
                 <i class="far fa-calendar-alt"></i> लोकल बुलेटिन
             </div>
             <div class="top-actions">
-                <button type="button" class="btn-banner-share" id="openBannerShareBtn" style="display:none;" onclick="openBannerModal()">
-                    <i class="fas fa-share-alt"></i> बॅनर शेअर करा
+                <button type="button" class="btn-bulletin-share" id="shareBulletinBtn" style="display:none;" onclick="shareDailyBulletin()">
+                    <i class="fab fa-whatsapp"></i> बुलेटिन शेअर करा
                 </button>
                 <div class="date-picker-wrap">
                     <i class="far fa-calendar" style="color:#000080;"></i>
@@ -215,35 +188,6 @@
         <div class="modal-content">
             <button class="modal-close" onclick="closeHubAd()">&times;</button>
             <div id="hubPopupBody"></div>
-        </div>
-    </div>
-
-    <!-- Daily Bulletin Banner Share Modal -->
-    <div id="bannerShareModal" class="modal-overlay" onclick="if(event.target===this) closeBannerModal()">
-        <div class="banner-modal-box">
-            <button class="modal-close" onclick="closeBannerModal()">&times;</button>
-            <h3 style="color:#000080; font-size:17px; margin:0; text-align:center;">
-                <i class="fas fa-image"></i> दैनिक बुलेटिन बॅनर शेअर करा
-            </h3>
-            <div class="banner-ratio-tabs">
-                <button type="button" class="ratio-btn active" id="btnRatio11" onclick="generateDailyBanner('1:1')">
-                    <i class="far fa-square"></i> पोस्ट (1:1)
-                </button>
-                <button type="button" class="ratio-btn" id="btnRatio916" onclick="generateDailyBanner('9:16')">
-                    <i class="fas fa-mobile-alt"></i> स्टेटस (9:16)
-                </button>
-            </div>
-            <div class="banner-preview-wrap" id="bannerPreviewWrap">
-                <span style="color:#fff;"><i class="fas fa-spinner fa-spin"></i> बॅनर तयार होत आहे...</span>
-            </div>
-            <div class="banner-action-row">
-                <button type="button" class="btn-native-share" onclick="shareGeneratedBanner()">
-                    <i class="fab fa-whatsapp"></i> फोटो + लिंक शेअर करा
-                </button>
-                <button type="button" class="btn-download-img" onclick="downloadGeneratedBanner()">
-                    <i class="fas fa-download"></i> डाऊनलोड
-                </button>
-            </div>
         </div>
     </div>
 
@@ -275,8 +219,6 @@
         let cachedConfig = {};
         let currentDayNews = [];
         let currentDateStr = "";
-        let lastBannerBlob = null;
-        let lastBannerRatio = "1:1";
 
         function getTodayStr() {
             const now = new Date();
@@ -286,6 +228,11 @@
         function formatMrDate(dateStr) {
             const [y, m, d] = dateStr.split("-");
             return `${parseInt(d, 10)} ${mrMonths[parseInt(m, 10) - 1]} ${y}`;
+        }
+
+        function toEmojiNumber(n) {
+            const map = ["0️⃣","1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣"];
+            return String(n).split("").map(d => map[d] || d).join("");
         }
 
         async function fetchJson(path) {
@@ -348,7 +295,7 @@
 
             const filtered = dailyList.filter(isLocalNews);
             if (!filtered.length) {
-                document.getElementById("openBannerShareBtn").style.display = "none";
+                document.getElementById("shareBulletinBtn").style.display = "none";
                 container.innerHTML = `<div class="state-box"><i class="far fa-newspaper fa-2x" style="color:#999;"></i><p style="margin-top:10px;">${mrDate} रोजी कोणतीही लोकल बातमी उपलब्ध नाही.</p></div>`;
                 return;
             }
@@ -362,7 +309,7 @@
 
             currentDayNews = filtered;
             currentDateStr = dateStr;
-            document.getElementById("openBannerShareBtn").style.display = "inline-flex";
+            document.getElementById("shareBulletinBtn").style.display = "inline-flex";
 
             container.innerHTML = filtered.map(news => {
                 let cardClass = "news-card";
@@ -413,6 +360,26 @@
             }).join("");
 
             processAdsInArticles(cachedAdsData);
+        }
+
+        /* ================= DAILY BULLETIN WHATSAPP SHARE (1️⃣, 2️⃣, 3️⃣) ================= */
+        function shareDailyBulletin() {
+            if (!currentDayNews.length) return;
+
+            const [yyyy, mm, dd] = currentDateStr.split("-");
+            const dObj = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+            const dateText = `${parseInt(dd, 10)} ${mrMonths[dObj.getMonth()]} ${yyyy}`;
+            const dayText = mrDays[dObj.getDay()];
+            const areaTxt = cachedConfig.areaName ? `${cachedConfig.areaName} भागातील ` : "";
+            const pageLink = `${location.origin}/local?date=${currentDateStr}`;
+
+            const headlines = currentDayNews
+                .map((n, idx) => `${toEmojiNumber(idx + 1)} ${n.title}`)
+                .join("\n");
+
+            const msg = `📰 *${currentSiteName}*\n📅 *${dateText} (${dayText})*\n\n🔥 *${areaTxt}आजच्या ठळक बातम्या:*\n\n${headlines}\n\n👇 *या सर्व बातम्या सविस्तर वाचण्यासाठी खालील लिंकवर क्लिक करा:*\n🔗 ${pageLink}`;
+
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, "_blank");
         }
 
         /* ================= ADS LOGIC ================= */
@@ -524,237 +491,6 @@
                 overlay.style.opacity = "0";
                 setTimeout(() => { overlay.style.display = "none"; }, 300);
             }
-        }
-
-        /* ================= DAILY BULLETIN BANNER GENERATOR & SHARE ================= */
-        function openBannerModal() {
-            if (!currentDayNews.length) return;
-            document.getElementById("bannerShareModal").style.display = "flex";
-            generateDailyBanner("1:1");
-        }
-
-        function closeBannerModal() {
-            document.getElementById("bannerShareModal").style.display = "none";
-        }
-
-        async function generateDailyBanner(ratio = "1:1") {
-            lastBannerRatio = ratio;
-            document.getElementById("btnRatio11").classList.toggle("active", ratio === "1:1");
-            document.getElementById("btnRatio916").classList.toggle("active", ratio === "9:16");
-
-            const previewWrap = document.getElementById("bannerPreviewWrap");
-            previewWrap.innerHTML = `<span style="color:#fff;"><i class="fas fa-spinner fa-spin"></i> आकर्षक बॅनर तयार होत आहे...</span>`;
-
-            const isVertical = ratio === "9:16";
-            const W = 1080;
-            const H = isVertical ? 1920 : 1080;
-            const maxItems = isVertical ? 8 : 5;
-            const items = currentDayNews.slice(0, maxItems);
-
-            const loadImg = (src) => new Promise((resolve) => {
-                if (!src) return resolve(null);
-                const img = new Image();
-                img.crossOrigin = "anonymous";
-                img.onload = () => resolve(img);
-                img.onerror = () => resolve(null);
-                img.src = src + (src.includes("?") ? "&" : "?") + "t=" + Date.now();
-            });
-
-            const [logoImg, ...thumbs] = await Promise.all([
-                loadImg(cachedConfig.logoUrl || ""),
-                ...items.map(n => loadImg(n.featuredImage || ""))
-            ]);
-
-            const canvas = document.createElement("canvas");
-            canvas.width = W;
-            canvas.height = H;
-            const ctx = canvas.getContext("2d");
-
-            // १. प्रीमियम बॅकग्राऊंड
-            const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-            bgGrad.addColorStop(0, "#070b18");
-            bgGrad.addColorStop(0.5, "#0f1e46");
-            bgGrad.addColorStop(1, "#090d16");
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, W, H);
-
-            // वरची लाल पट्टी
-            ctx.fillStyle = "#dc2626";
-            ctx.fillRect(0, 0, W, 12);
-
-            // २. हेडर (Logo + Site Name + Date/Day)
-            const [yyyy, mm, dd] = currentDateStr.split("-");
-            const dObj = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
-            const dateText = `${parseInt(dd, 10)} ${mrMonths[dObj.getMonth()]} ${yyyy}`;
-            const dayText = mrDays[dObj.getDay()];
-
-            let headerX = 48;
-            if (logoImg) {
-                const lh = 76;
-                const lw = Math.min(180, Math.round((logoImg.width / logoImg.height) * lh));
-                ctx.save();
-                ctx.beginPath(); ctx.roundRect(headerX, 38, lw, lh, 10); ctx.clip();
-                ctx.drawImage(logoImg, headerX, 38, lw, lh);
-                ctx.restore();
-                headerX += lw + 20;
-            }
-
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#ffffff";
-            ctx.font = '700 44px "Mukta", sans-serif';
-            ctx.fillText(currentSiteName, headerX, 82);
-
-            ctx.fillStyle = "#fde047";
-            ctx.font = '700 26px "Mukta", sans-serif';
-            const areaTxt = cachedConfig.areaName ? `${cachedConfig.areaName} • आजच्या ठळक बातम्या` : "आजच्या ठळक लोकल बातम्या";
-            ctx.fillText(areaTxt, headerX, 118);
-
-            // दिनांक व वार बॅज (उजवीकडे)
-            ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
-            ctx.beginPath(); ctx.roundRect(W - 365, 42, 320, 68, 12); ctx.fill();
-            ctx.strokeStyle = "rgba(253, 224, 71, 0.7)";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            ctx.textAlign = "center";
-            ctx.fillStyle = "#ffffff";
-            ctx.font = '700 26px "Mukta", sans-serif';
-            ctx.fillText(`📅 ${dateText}`, W - 205, 73);
-            ctx.fillStyle = "#ff9933";
-            ctx.font = '700 22px "Mukta", sans-serif';
-            ctx.fillText(dayText, W - 205, 101);
-
-            // ३. बातम्यांची यादी (Rounded Square Thumbnail + Title)
-            const listTop = 152;
-            const footerH = 105;
-            const availH = H - listTop - footerH - 20;
-            const gap = isVertical ? 22 : 16;
-            const rowH = Math.min(isVertical ? 188 : 148, Math.floor((availH - gap * (items.length - 1)) / items.length));
-            const thumbSize = rowH - 24;
-
-            function drawWrappedTitle(text, x, y, maxW, maxLines, lineH) {
-                const words = String(text || "").split(" ");
-                let line = "", lines = [];
-                for (const w of words) {
-                    const test = line ? line + " " + w : w;
-                    if (ctx.measureText(test).width > maxW && line) {
-                        lines.push(line);
-                        line = w;
-                        if (lines.length === maxLines - 1) break;
-                    } else line = test;
-                }
-                if (line) lines.push(line);
-                if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length) {
-                    lines[maxLines - 1] = lines[maxLines - 1].slice(0, -2) + "..";
-                }
-                const startY = y - ((lines.length - 1) * lineH) / 2;
-                lines.forEach((ln, i) => ctx.fillText(ln, x, startY + i * lineH));
-            }
-
-            items.forEach((news, idx) => {
-                const ry = listTop + idx * (rowH + gap);
-                // कार्ड बॅकग्राऊंड
-                ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-                ctx.beginPath(); ctx.roundRect(42, ry, W - 84, rowH, 16); ctx.fill();
-                ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-
-                // Rounded Square Thumbnail (Center-crop)
-                const tx = 56, ty = ry + 12;
-                const img = thumbs[idx];
-                ctx.save();
-                ctx.beginPath(); ctx.roundRect(tx, ty, thumbSize, thumbSize, 14); ctx.clip();
-                if (img) {
-                    const side = Math.min(img.width, img.height);
-                    const sx = (img.width - side) / 2;
-                    const sy = (img.height - side) / 2;
-                    ctx.drawImage(img, sx, sy, side, side, tx, ty, thumbSize, thumbSize);
-                } else {
-                    ctx.fillStyle = "#1e293b";
-                    ctx.fillRect(tx, ty, thumbSize, thumbSize);
-                    ctx.fillStyle = "#64748b";
-                    ctx.textAlign = "center";
-                    ctx.font = '700 32px "Mukta", sans-serif';
-                    ctx.fillText("📰", tx + thumbSize / 2, ty + thumbSize / 2 + 12);
-                }
-                ctx.restore();
-
-                ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
-                ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.roundRect(tx, ty, thumbSize, thumbSize, 14); ctx.stroke();
-
-                // Title
-                ctx.textAlign = "left";
-                ctx.fillStyle = "#ffffff";
-                const fontSize = isVertical ? 32 : 28;
-                ctx.font = `700 ${fontSize}px "Mukta", sans-serif`;
-                const textX = tx + thumbSize + 24;
-                const maxW = W - textX - 60;
-                drawWrappedTitle(news.title, textX, ry + rowH / 2 + 8, maxW, isVertical ? 3 : 2, fontSize + 10);
-            });
-
-            // ४. फूटर पट्टी
-            const fy = H - footerH;
-            ctx.fillStyle = "#dc2626";
-            ctx.fillRect(0, fy, W, footerH);
-
-            ctx.textAlign = "center";
-            ctx.fillStyle = "#fde047";
-            ctx.font = '700 30px "Mukta", sans-serif';
-            const extraNote = currentDayNews.length > items.length ? ` (+ आणखी ${currentDayNews.length - items.length} बातम्या)` : "";
-            ctx.fillText(`👇 संपूर्ण बातम्या वाचण्यासाठी लिंकवर क्लिक करा${extraNote}`, W / 2, fy + 44);
-
-            ctx.fillStyle = "#ffffff";
-            ctx.font = '700 26px "Mukta", sans-serif';
-            ctx.fillText(location.host, W / 2, fy + 84);
-
-            canvas.toBlob((blob) => {
-                lastBannerBlob = blob;
-                const previewUrl = URL.createObjectURL(blob);
-                previewWrap.innerHTML = `<img src="${previewUrl}" alt="Daily Bulletin Banner">`;
-            }, "image/jpeg", 0.9);
-        }
-
-        function getShareCaption() {
-            const [yyyy, mm, dd] = currentDateStr.split("-");
-            const dObj = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
-            const dateText = `${parseInt(dd, 10)} ${mrMonths[dObj.getMonth()]} ${yyyy}`;
-            const dayText = mrDays[dObj.getDay()];
-            const areaTxt = cachedConfig.areaName ? `${cachedConfig.areaName} भागातील ` : "";
-            const pageLink = `${location.origin}/local?date=${currentDateStr}`;
-
-            return `📰 *${currentSiteName}*\n📅 *${dateText} (${dayText})*\n\n🔥 ${areaTxt}आजच्या एकूण *${currentDayNews.length}* महत्त्वाच्या बातम्या एकाच क्लिकवर वाचा 👇\n🔗 ${pageLink}`;
-        }
-
-        async function shareGeneratedBanner() {
-            const caption = getShareCaption();
-            if (lastBannerBlob && navigator.canShare) {
-                const file = new File([lastBannerBlob], `news_${currentDateStr}.jpg`, { type: "image/jpeg" });
-                if (navigator.canShare({ files: [file] })) {
-                    try {
-                        await navigator.share({
-                            files: [file],
-                            title: currentSiteName,
-                            text: caption
-                        });
-                        return;
-                    } catch (err) {
-                        if (err.name === "AbortError") return;
-                    }
-                }
-            }
-            // Desktop / Fallback: इमेज डाऊनलोड + WhatsApp मजकूर उघडणे
-            downloadGeneratedBanner();
-            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(caption)}`, "_blank");
-        }
-
-        function downloadGeneratedBanner() {
-            if (!lastBannerBlob) return;
-            const a = document.createElement("a");
-            a.href = URL.createObjectURL(lastBannerBlob);
-            a.download = `bulletin_${currentDateStr}_${lastBannerRatio.replace(":", "x")}.jpg`;
-            a.click();
         }
     </script>
 </body>
