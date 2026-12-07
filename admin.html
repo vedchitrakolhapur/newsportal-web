@@ -1848,10 +1848,11 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
 
       const jpgBase64 = canvas.toDataURL("image/jpeg", 0.9);
       await apiPost("/api/upload-og", { imageBase64: jpgBase64, date: `${yyyy}-shorts` });
+      return true;
     } catch (err) {
       console.error("Shorts OG Error:", err);
+      return false;
     }
-  }
 </script>
 </body>
 </html>
