@@ -6,6 +6,12 @@
 
     <title id="dyn-page-title">न्यूज शॉर्ट्स | महाराष्ट्र LIVE</title>
     <meta name="description" content="ताज्या बातम्यांचा झटपट सारांश — स्वाईप करा आणि वाचा.">
+    <meta property="og:title" content="न्यूज शॉर्ट्स">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="">
+    <meta property="og:description" content="ताज्या बातम्यांचा झटपट सारांश — स्वाईप करा आणि वाचा.">
+    <meta property="og:url" content="">
+
     <link id="dyn-favicon1" rel="icon" type="image/x-icon" href="">
     <link id="dyn-favicon2" rel="apple-touch-icon" href="">
 
@@ -65,6 +71,37 @@
         }
         .shorts-brand i { color: #ff3b30; }
 
+        /* Top-Right Call, Share & Counter */
+        .top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .top-call-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #ff9933;
+            color: #fff;
+            text-decoration: none;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .top-share-btn {
+            background: #25D366;
+            color: #fff;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            flex-shrink: 0;
+        }
         .slide-counter {
             background: rgba(0, 0, 0, 0.6);
             backdrop-filter: blur(6px);
@@ -501,8 +538,8 @@
         @media (min-height: 541px) {
             .nav-circle-btn.read-btn, .nav-circle-btn.wa-btn { display: none !important; }
         }
-		
-		@media (orientation: landscape) and (min-width: 640px) and (max-height: 540px) {
+
+        @media (orientation: landscape) and (min-width: 640px) and (max-height: 540px) {
             .desktop-nav {
                 display: flex !important;
                 right: 14px;
@@ -561,6 +598,13 @@
             .short-slide { padding: 52px 10px 14px; }
             .short-title { font-size: 18.5px; }
             .short-summary { font-size: 15px; }
+        }
+
+        @media (max-width: 480px) {
+            .shorts-topbar { padding: 8px 10px; }
+            .shorts-brand span { display: none; }
+            .top-call-btn { font-size: 11.5px; padding: 4px 8px; }
+            .slide-counter { font-size: 12px; padding: 4px 8px; }
         }
 
         /* Full News Popup Modal */
@@ -646,7 +690,6 @@
         @media (min-width: 640px) {
             .news-modal-overlay { align-items: center; padding: 20px; }
             .news-modal-sheet { border-radius: 16px; max-height: 86dvh; }
-			
         }
     </style>
 </head>
@@ -662,7 +705,15 @@
                 <span id="dyn-brand-name">न्यूज शॉर्ट्स</span>
             </div>
         </div>
-        <div class="slide-counter" id="slideCounter">1 / 1</div>
+        <div class="top-right">
+            <a id="adCallBtn" href="#" class="top-call-btn" style="display:none;" title="जाहिरातीसाठी संपर्क">
+                <i class="fas fa-phone-alt"></i> जाहिरातीसाठी संपर्क
+            </a>
+            <button type="button" class="top-share-btn" id="shortsShareBtn" style="display:none;" onclick="shareShortsBulletin()" title="आजच्या ठळक बातम्या शेअर करा">
+                <i class="fas fa-share-alt"></i>
+            </button>
+            <div class="slide-counter" id="slideCounter">1 / 1</div>
+        </div>
     </div>
 
     <div class="desktop-nav">
@@ -697,7 +748,7 @@
     <script>
         /* ================= CONFIGURATION ================= */
         const WORKER_URL = "https://newsportal-api.vedchitra.info";
-        let AD_EVERY_N_NEWS = 2; 
+        let AD_EVERY_N_NEWS = 2;
         /* ================================================= */
 
         const BG_GRADIENTS = [
@@ -738,6 +789,9 @@
             "निधन वार्ता": { cls: "theme-condolence", icons: ["fa-clover", "fa-clover", "fa-clover", "fa-clover", "fa-clover", "fa-clover"] }
         };
 
+        const mrMonths = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
+        const mrDays = ["रविवार","सोमवार","मंगळवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+
         let totalSlides = 0;
         let pollConfigData = null;
         let reactionDeltaMap = {}; // { "newsId|type": +1 or -1 }
@@ -746,6 +800,9 @@
         let cachedActiveAds = [];
         let scrollListenerAdded = false;
         let slidesMeta = [];
+        let cachedConfig = {};
+        let currentSiteName = "महाराष्ट्र LIVE";
+        let latestNewsList = [];
 
         async function fetchJson(path) {
             try {
@@ -764,13 +821,19 @@
 
             if (configRes.status === "fulfilled" && configRes.value) {
                 const cfg = configRes.value;
+                cachedConfig = cfg;
                 if (cfg.siteName) {
-                    const plain = cfg.siteName.replace(/<\/?[^>]+(>|$)/g, "");
-                    document.title = `न्यूज शॉर्ट्स | ${plain}`;
+                    currentSiteName = cfg.siteName.replace(/<\/?[^>]+(>|$)/g, "").trim();
+                    document.title = `न्यूज शॉर्ट्स | ${currentSiteName}`;
                 }
                 if (cfg.faviconUrl) {
                     document.getElementById("dyn-favicon1").href = cfg.faviconUrl;
                     document.getElementById("dyn-favicon2").href = cfg.faviconUrl;
+                }
+                if (cfg.whatsappNumber && cfg.whatsappNumber.trim() !== "") {
+                    const callBtn = document.getElementById("adCallBtn");
+                    callBtn.href = "tel:" + cfg.whatsappNumber.trim().replace(/\s+/g, "");
+                    callBtn.style.display = "inline-flex";
                 }
             }
 
@@ -845,6 +908,9 @@
         }
 
         function renderShortsFeed(newsList, activeAds) {
+            latestNewsList = newsList || [];
+            document.getElementById("shortsShareBtn").style.display = latestNewsList.length ? "inline-flex" : "none";
+
             const feed = document.getElementById("shortsFeed");
             let html = "";
             let adIdx = 0;
@@ -1212,6 +1278,31 @@
             if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); scrollSlide(1); }
             if (e.key === "ArrowUp") { e.preventDefault(); scrollSlide(-1); }
         });
+
+        /* ================= SHORTS BULLETIN SHARE (LATEST 7) ================= */
+        function toEmojiNumber(n) {
+            const map = ["0️⃣","1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣"];
+            return String(n).split("").map(d => map[d] || d).join("");
+        }
+
+        function shareShortsBulletin() {
+            const top7 = latestNewsList.slice(0, 7);
+            if (!top7.length) return;
+
+            const now = new Date();
+            const dateText = `${now.getDate()} ${mrMonths[now.getMonth()]} ${now.getFullYear()}`;
+            const dayText = mrDays[now.getDay()];
+            const areaTxt = cachedConfig.areaName ? `${cachedConfig.areaName} भागातील ` : "";
+            const shortsLink = `${location.origin}/shorts`;
+
+            const headlines = top7
+                .map((n, idx) => `${toEmojiNumber(idx + 1)} ${n.title}`)
+                .join("\n");
+
+            const msg = `📰 *${currentSiteName}*\n📅 *${dateText} (${dayText})*\n\n⚡ *${areaTxt}आजच्या ठळक न्यूज शॉर्ट्स:*\n\n${headlines}\n\n👇 *या सर्व बातम्या झटपट वाचण्यासाठी खालील लिंकवर क्लिक करा:*\n🔗 ${shortsLink}`;
+
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, "_blank");
+        }
     </script>
 </body>
 </html>
