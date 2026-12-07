@@ -21,7 +21,7 @@ export async function onRequest(context) {
 
   const owner = env.GITHUB_OWNER || "vedchitrakolhapur";
   const mediaPrefix = env.MEDIA_REPO_PREFIX || "newsportal-media-";
-  const ogImage = `https://cdn.jsdelivr.net/gh/${owner}/${mediaPrefix}${yyyy}@main/og/${todayStr}.jpg`;
+  const ogImage = `https://cdn.jsdelivr.net/gh/${owner}/${mediaPrefix}${yyyy}@main/og/${yyyy}-shorts.jpg?v=${todayStr}`;
 
   let html = await response.text();
   html = html
