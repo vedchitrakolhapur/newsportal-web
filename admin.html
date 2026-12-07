@@ -934,8 +934,14 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
     try {
       await apiPost("/api/save-news", { id, date, time, title, mainCategory, category, buttons, featuredImage, content, summary });
       if (mainCategory === "लोकल न्यूज") {
-        showLoader("Local Daily News मध्ये  अपडेट होत आहे...");
+        showLoader("Local Daily OG बॅनर अपडेट होत आहे...");
         await generateAndUploadDailyOg(date);
+      }
+	  const todayStr = getTodayStr();
+      if (localStorage.getItem("last_shorts_og_date") !== todayStr) {
+        showLoader("Shorts OG बॅनर अपडेट होत आहे...");
+        await generateAndUploadShortsOg(todayStr);
+        localStorage.setItem("last_shorts_og_date", todayStr);
       }
 	  alert("बातमी यशस्वीरित्या पब्लिश झाली!");
       closeNewsModal();
@@ -1720,6 +1726,130 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
       await apiPost("/api/upload-og", { imageBase64: jpgBase64, date: dateStr });
     } catch (err) {
       console.error("OG Collage Error:", err);
+    }
+  }
+  
+  /* ================= SHORTS UNIQUE OG GENERATOR (7 DAILY THEMES) ================= */
+  async function generateAndUploadShortsOg(dateStr) {
+    try {
+      const [yyyy, mm, dd] = (dateStr || getTodayStr()).split("-");
+      const W = 1200, H = 630;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const mrMonths = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
+      const mrDays = ["रविवार","सोमवार","मंगळवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+      const dObj = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+      const dayIdx = dObj.getDay();
+      const dateText = `${parseInt(dd, 10)} ${mrMonths[dObj.getMonth()]} ${yyyy}`;
+      const dayText = mrDays[dayIdx];
+
+      const SHORTS_THEMES = [
+        { bg: ["#090d16", "#1e3a8a", "#0f172a"], accent: "#ff3b30", gold: "#fde047", glow: "rgba(59, 130, 246, 0.30)" },
+        { bg: ["#051b18", "#0f766e", "#040d0c"], accent: "#f59e0b", gold: "#fef08a", glow: "rgba(20, 184, 166, 0.28)" },
+        { bg: ["#1f0710", "#881337", "#0f0408"], accent: "#fb923c", gold: "#fde047", glow: "rgba(244, 63, 94, 0.28)" },
+        { bg: ["#13092b", "#4c1d95", "#090414"], accent: "#ec4899", gold: "#facc15", glow: "rgba(168, 85, 247, 0.30)" },
+        { bg: ["#1f1206", "#78350f", "#0f0803"], accent: "#ef4444", gold: "#fde047", glow: "rgba(245, 158, 11, 0.28)" },
+        { bg: ["#061829", "#0369a1", "#040c14"], accent: "#f97316", gold: "#fde047", glow: "rgba(14, 165, 233, 0.30)" },
+        { bg: ["#111318", "#334155", "#090a0d"], accent: "#dc2626", gold: "#fbbf24", glow: "rgba(251, 191, 36, 0.22)" }
+      ];
+      const theme = SHORTS_THEMES[dayIdx];
+
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, theme.bg[0]);
+      bgGrad.addColorStop(0.5, theme.bg[1]);
+      bgGrad.addColorStop(1, theme.bg[2]);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const radGlow = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 540);
+      radGlow.addColorStop(0, theme.glow);
+      radGlow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = radGlow;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+      ctx.font = '900 260px "Font Awesome 6 Free"';
+      ctx.fillText("\uf0e7", 70, 520);
+      ctx.fillText("\uf0e7", 930, 290);
+      ctx.restore();
+
+      ctx.fillStyle = theme.accent;
+      ctx.fillRect(0, 0, W, 10);
+      ctx.fillRect(0, H - 10, W, 10);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 28, W - 48, H - 56);
+
+      const areaName = (document.getElementById("cfg_areaName")?.value || "").trim();
+      const siteName = (document.getElementById("cfg_siteName")?.value || "महाराष्ट्र LIVE").replace(/<\/?[^>]+(>|$)/g, "").trim();
+      const logoUrl = (document.getElementById("cfg_logoUrl")?.value || "").trim();
+
+      let logoImg = null;
+      if (logoUrl) {
+        logoImg = await new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = logoUrl + (logoUrl.includes("?") ? "&" : "?") + "t=" + Date.now();
+        });
+      }
+
+      ctx.font = '700 38px "Mukta", sans-serif';
+      const nameW = ctx.measureText(siteName).width;
+      const logoH = 54;
+      const logoW = logoImg ? Math.min(130, Math.round((logoImg.width / logoImg.height) * logoH)) : 0;
+      const totalBrandW = logoW ? (logoW + 16 + nameW) : nameW;
+      let startX = (W - totalBrandW) / 2;
+
+      if (logoImg) {
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(startX, 56, logoW, logoH, 10); ctx.clip();
+        ctx.drawImage(logoImg, startX, 56, logoW, logoH);
+        ctx.restore();
+        startX += logoW + 16;
+      }
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(siteName, startX, 97);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = theme.accent;
+      ctx.beginPath(); ctx.roundRect(W / 2 - 145, 148, 290, 52, 26); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '700 26px "Mukta", sans-serif';
+      ctx.fillText("⚡  NEWS SHORTS", W / 2, 183);
+
+      ctx.fillStyle = theme.gold;
+      ctx.font = '700 62px "Mukta", sans-serif';
+      ctx.fillText(areaName ? `${areaName} भागातील` : "आपल्या भागातील", W / 2, 285);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '700 64px "Mukta", sans-serif';
+      ctx.fillText("आजच्या सर्व बातम्या वाचा", W / 2, 362);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.13)";
+      ctx.beginPath(); ctx.roundRect(W / 2 - 235, 402, 470, 68, 34); ctx.fill();
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '700 34px "Mukta", sans-serif';
+      ctx.fillText(`📅  ${dateText}  •  ${dayText}`, W / 2, 448);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = '600 28px "Mukta", sans-serif';
+      ctx.fillText("झटपट बातम्यांचा सारांश  •  स्वाईप करा आणि वाचा  ➔", W / 2, 540);
+
+      const jpgBase64 = canvas.toDataURL("image/jpeg", 0.9);
+      await apiPost("/api/upload-og", { imageBase64: jpgBase64, date: `${yyyy}-shorts` });
+    } catch (err) {
+      console.error("Shorts OG Error:", err);
     }
   }
 </script>
