@@ -940,8 +940,8 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
 	  const todayStr = getTodayStr();
       if (localStorage.getItem("last_shorts_og_date") !== todayStr) {
         showLoader("Shorts OG बॅनर अपडेट होत आहे...");
-        await generateAndUploadShortsOg(todayStr);
-        localStorage.setItem("last_shorts_og_date", todayStr);
+        const ok = await generateAndUploadShortsOg(todayStr);
+        if (ok) localStorage.setItem("last_shorts_og_date", todayStr);
       }
 	  alert("बातमी यशस्वीरित्या पब्लिश झाली!");
       closeNewsModal();
