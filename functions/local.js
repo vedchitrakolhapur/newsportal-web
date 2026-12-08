@@ -27,7 +27,7 @@ export async function onRequest(context) {
 
   const owner = env.GITHUB_OWNER || "vedchitrakolhapur";
   const mediaPrefix = env.MEDIA_REPO_PREFIX || "newsportal-media-";
-  const ogImage = `https://cdn.jsdelivr.net/gh/${owner}/${mediaPrefix}${yyyy}@main/og/${dateStr}.jpg`;
+  const ogImage = `https://cdn.jsdelivr.net/gh/${owner}/${mediaPrefix}${yyyy}@main/og/${dateStr}.jpg?v=${Math.floor(Date.now() / 60000)}`;
   const ogDesc = `${dateLabel} (${dayLabel}) रोजीच्या आपल्या भागातील संपूर्ण बातम्या एकाच क्लिकवर वाचा.`;
 
   let html = await response.text();
