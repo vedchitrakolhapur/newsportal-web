@@ -1642,78 +1642,64 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
         ctx.font = '700 30px "Mukta", sans-serif';
         ctx.fillText(`लोकल न्यूज  •  एकूण ${localNews.length} बातम्या ➔`, 54, 518);
 
-        // ४. उजव्या बाजूला दिवसाप्रमाणे बदलणारा Bento / Staggered कोलाज
+        // ४. उजव्या बाजूला स्टॅगर्ड कोलाज (१–२ बातम्या असल्या तरी लहान आकार + आजूबाजूला White Squares)
         const n = loadedImgs.length;
-        let rects = [];
 
-        if (theme.style === 0 && n >= 3) {
-          // स्टाइल A: रेफरन्स इमेजसारखा Staggered (लहान-मोठे आयत + चौरस + अ‍ॅक्सेंट ब्लॉक्स)
-          drawAccentBox(925, 42, 70, 68, 0.16);
-          drawAccentBox(625, 445, 118, 125, 0.14);
-          drawAccentBox(1010, 495, 130, 90, 0.12);
-
-          const pool = [
-            [755, 44, 155, 215],   // उभा आयत (वर मधोमध)
-            [1010, 122, 145, 150], // चौरस (वर उजवीकडे)
-            [585, 275, 155, 150],  // चौरस (डावीकडे मधोमध)
-            [755, 275, 240, 165],  // मोठा आडवा आयत (मध्यभागी)
-            [1010, 286, 145, 195], // उभा आयत (उजवीकडे खाली)
-            [755, 454, 240, 136]   // आडवा आयत (तळाशी)
-          ];
-          rects = pool.slice(0, Math.min(n, pool.length));
-        } else {
-          // स्टाइल B: स्वच्छ आधुनिक Bento Grid (X=535 ते 1158)
-          const gx = 535, gy = 42, gw = 623, gh = 546, g = 14;
-          if (n === 1) {
-            rects = [[gx, gy, gw, gh]];
-          } else if (n === 2) {
-            const w1 = gw * 0.58;
-            rects = [
-              [gx, gy, w1 - g / 2, gh],
-              [gx + w1 + g / 2, gy, gw - w1 - g / 2, gh]
-            ];
-          } else if (n === 3) {
-            const w1 = gw * 0.55, w2 = gw - w1 - g, h2 = (gh - g) / 2;
-            rects = [
-              [gx, gy, w1, gh],
-              [gx + w1 + g, gy, w2, h2],
-              [gx + w1 + g, gy + h2 + g, w2, h2]
-            ];
-          } else if (n === 4) {
-            const h1 = gh * 0.55, h2 = gh - h1 - g;
-            const topW1 = gw * 0.60, topW2 = gw - topW1 - g;
-            const botW1 = gw * 0.40, botW2 = gw - botW1 - g;
-            rects = [
-              [gx, gy, topW1, h1],
-              [gx + topW1 + g, gy, topW2, h1],
-              [gx, gy + h1 + g, botW1, h2],
-              [gx + botW1 + g, gy + h1 + g, botW2, h2]
-            ];
-          } else {
-            const topH = gh * 0.56, botH = gh - topH - g;
-            const heroW = gw * 0.56, sideW = gw - heroW - g, sideH = (topH - g) / 2;
-            rects.push([gx, gy, heroW, topH]);
-            rects.push([gx + heroW + g, gy, sideW, sideH]);
-            rects.push([gx + heroW + g, gy + sideH + g, sideW, sideH]);
-            const botCols = Math.min(n - 3, 3);
-            const cellW = (gw - g * (botCols - 1)) / botCols;
-            for (let i = 0; i < botCols; i++) {
-              rects.push([gx + i * (cellW + g), gy + topH + g, cellW, botH]);
-            }
-          }
+        // सजावटीचे पांढरे (White) व सौम्य Squares
+        function drawWhiteSquare(x, y, w, h, alpha = 0.92) {
+          ctx.save();
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.shadowColor = "rgba(0,0,0,0.35)";
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, 8);
+          ctx.fill();
+          ctx.restore();
         }
 
-        rects.forEach((r, idx) => {
-          if (loadedImgs[idx]) drawCoverTile(loadedImgs[idx], r[0], r[1], r[2], r[3], 12);
+        // आजूबाजूचे पांढरे डेकोरेटिव्ह Squares
+        drawWhiteSquare(925, 38, 68, 66, 0.95);
+        drawWhiteSquare(618, 442, 118, 126, 0.92);
+        drawWhiteSquare(1010, 492, 134, 96, 0.92);
+        drawWhiteSquare(595, 110, 72, 72, 0.16);
+
+        // ६ निश्चित लहान-मोठे स्लॉट्स (स्टाइलनुसार क्रम बदलतो)
+        const poolA = [
+          [755, 272, 238, 162],  // मध्यभागी आडवा आयत (1ली बातमी)
+          [755, 42, 155, 214],   // वर उभा आयत (2री बातमी)
+          [1010, 120, 145, 150], // वर उजवीकडे चौरस (3री बातमी)
+          [582, 272, 156, 152],  // डावीकडे चौरस (4थी बातमी)
+          [1010, 286, 145, 190], // उजवीकडे उभा आयत (5वी बातमी)
+          [755, 450, 238, 138]   // तळाशी आडवा आयत (6वी बातमी)
+        ];
+
+        const poolB = [
+          [745, 195, 245, 180],  // मध्यभागी मुख्य चौकोन (1ली बातमी)
+          [1006, 65, 148, 175],  // वर उजवीकडे (2री बातमी)
+          [578, 120, 150, 150],  // डावीकडे वर चौरस (3री बातमी)
+          [1006, 256, 148, 165], // उजवीकडे मध्यभागी (4थी बातमी)
+          [745, 392, 245, 165],  // तळाशी (5वी बातमी)
+          [578, 288, 150, 140]   // डावीकडे खाली (6वी बातमी)
+        ];
+
+        const activePool = theme.style === 0 ? poolA : poolB;
+
+        // प्रत्येक स्लॉटवर फोटो असेल तर फोटो, नसेल तर सौम्य पांढरा/अर्धपारदर्शक बॉक्स दाखवा
+        activePool.forEach((r, idx) => {
+          if (loadedImgs[idx]) {
+            drawCoverTile(loadedImgs[idx], r[0], r[1], r[2], r[3], 10);
+          } else {
+            drawWhiteSquare(r[0], r[1], r[2], r[3], idx % 2 === 0 ? 0.14 : 0.08);
+          }
         });
 
-        // जास्त फोटो असल्यास शेवटच्या बॉक्सवर "+N" ओव्हरले
-        if (imgUrls.length > rects.length) {
-          const last = rects[rects.length - 1];
-          const extra = imgUrls.length - rects.length;
+        // ६ पेक्षा जास्त फोटो असल्यास शेवटच्या बॉक्सवर "+N" ओव्हरले
+        if (imgUrls.length > activePool.length) {
+          const last = activePool[activePool.length - 1];
+          const extra = imgUrls.length - activePool.length;
           ctx.save();
           ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-          ctx.beginPath(); ctx.roundRect(last[0], last[1], last[2], last[3], 12); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(last[0], last[1], last[2], last[3], 10); ctx.fill();
           ctx.fillStyle = theme.gold;
           ctx.textAlign = "center";
           ctx.font = '700 40px "Mukta", sans-serif';
