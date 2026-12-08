@@ -76,8 +76,8 @@
         .inserted-ad img { max-width: 100%; height: auto; border-radius: 4px; display: block; margin: 0 auto; }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 6000; display: none; align-items: center; justify-content: center; padding: 20px; }
-        .modal-content { background: white; padding: 10px; border-radius: 8px; position: relative; max-width: 450px; width: 100%; text-align: center; box-shadow: 0 5px 25px rgba(0,0,0,0.2); }
-        .modal-content img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 0 auto; }
+        .modal-content { background: white; padding: 10px; border-radius: 12px; position: relative; width: auto; max-width: min(450px, 92vw); max-height: 90vh; text-align: center; box-shadow: 0 5px 25px rgba(0,0,0,0.2); display: inline-flex; flex-direction: column; align-items: center; }
+        .modal-content img { max-width: 100%; max-height: 82vh; width: auto; height: auto; object-fit: contain; border-radius: 6px; display: block; margin: 0 auto; }
         .modal-close { position: absolute; top: -12px; right: -12px; background: #ff9933; color: white; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
         /* Poll Box */
@@ -357,18 +357,17 @@
             const container = document.getElementById("processedArticle");
             const paragraphs = container.querySelectorAll("p");
 
-            // १. In-Article Ads (पॅराग्राफ क्रमांकानुसार)
-            Object.keys(adsData).forEach(key => {
-                if (key.startsWith("Paragraph_") && adsData[key].isActive === "Yes") {
-                    const targetParaNum = parseInt(key.split("_")[1], 10) || 3;
-                    const adHtml = `<div class="inserted-ad"><span>जाहिरात</span>${formatAdHtml(adsData[key])}</div>`;
-                    if (paragraphs.length >= targetParaNum) {
-                        paragraphs[targetParaNum - 1].insertAdjacentHTML("afterend", adHtml);
-                    } else if (paragraphs.length > 0) {
-                        container.insertAdjacentHTML("beforeend", adHtml);
-                    }
-                }
-            });
+            // १. Shorts / In-Article Ads दिलेल्या क्रमाने घेणे (जितके पॅराग्राफ तेवढ्याच जाहिराती)
+            const activeAds = Object.keys(adsData || {})
+                .filter(k => k.startsWith("Paragraph_") && adsData[k]?.isActive === "Yes" && adsData[k]?.imageOrCode)
+                .sort((a, b) => (adsData[a].order ?? 999) - (adsData[b].order ?? 999))
+                .map(k => adsData[k]);
+
+            const maxAdsToShow = Math.min(paragraphs.length, activeAds.length);
+            for (let i = 0; i < maxAdsToShow; i++) {
+                const adHtml = `<div class="inserted-ad"><span>जाहिरात</span>${formatAdHtml(activeAds[i])}</div>`;
+                paragraphs[i].insertAdjacentHTML("afterend", adHtml);
+            }
 
             // २. Footer Ad
             if (adsData.Footer_Ad && adsData.Footer_Ad.isActive === "Yes") {
@@ -388,7 +387,7 @@
 
         function closePopupAd() { document.getElementById("popupAdModal").style.display = "none"; }
 
-        /* ================= CLOUDFLARE D1 POLL ================= */
+        /* ================= POLL ================= */
         async function injectArticlePoll(pollData) {
             const container = document.getElementById("processedArticle");
             const paragraphs = container.querySelectorAll("p");

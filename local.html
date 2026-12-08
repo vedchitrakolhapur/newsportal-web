@@ -99,8 +99,8 @@
         .ad-lbl { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; text-align: left; padding-left: 5px; }
 
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 6000; justify-content: center; align-items: center; padding: 20px; }
-        .modal-content { background: white; padding: 10px; border-radius: 12px; position: relative; max-width: 450px; width: 100%; text-align: center; box-shadow: 0 5px 25px rgba(0,0,0,0.2); }
-        .modal-content img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 0 auto; }
+        .modal-content { background: white; padding: 10px; border-radius: 12px; position: relative; width: auto; max-width: min(450px, 92vw); max-height: 90vh; text-align: center; box-shadow: 0 5px 25px rgba(0,0,0,0.2); display: inline-flex; flex-direction: column; align-items: center; }
+        .modal-content img { max-width: 100%; max-height: 82vh; width: auto; height: auto; object-fit: contain; border-radius: 6px; display: block; margin: 0 auto; }
         .modal-close { position: absolute; top: -12px; right: -12px; background: #ff9933; color: white; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
         .state-box { text-align: center; padding: 40px 20px; color: #666; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
@@ -182,6 +182,7 @@
                 <p style="margin-top:10px;">लोकल बुलेटिन लोड होत आहे...</p>
             </div>
         </div>
+		<div id="footerAdContainer"></div>
     </div>
 
     <div id="hubPopupModal" class="modal-overlay" onclick="if(event.target===this) closeHubAd()">
@@ -396,35 +397,56 @@
         }
 
         function processAdsInArticles(adsConfig) {
-            const activeInArticles = Object.keys(adsConfig || {})
-                .filter(k => k.startsWith("Paragraph_") && adsConfig[k].isActive === "Yes")
+            // सर्व बातम्यांमधील जुने [AD] टॅग स्वच्छ काढणे
+            document.querySelectorAll(".news-content").forEach(c => {
+                c.innerHTML = c.innerHTML.replace(/\[AD\]/gi, "");
+            });
+
+            // १. Shorts / In-Article Ads दिलेल्या क्रमाने (order नुसार) घेणे
+            const activeAds = Object.keys(adsConfig || {})
+                .filter(k => k.startsWith("Paragraph_") && adsConfig[k]?.isActive === "Yes" && adsConfig[k]?.imageOrCode)
+                .sort((a, b) => (adsConfig[a].order ?? 999) - (adsConfig[b].order ?? 999))
                 .map(k => adsConfig[k]);
 
-            if (!activeInArticles.length) {
-                document.querySelectorAll(".news-content").forEach(c => {
-                    c.innerHTML = c.innerHTML.replace(/\[AD\]/gi, "");
+            const newsCards = Array.from(document.querySelectorAll(".news-card"));
+
+            if (activeAds.length > 0 && newsCards.length > 0) {
+                let adIdx = 0;
+                // जर जाहिराती बातम्यांपेक्षा जास्त असतील (उदा. 7 ads, 5 news => 2 जादा ads)
+                let extraAds = Math.max(0, activeAds.length - newsCards.length);
+
+                const makeAdBox = (ad) =>
+                    `<div class="inline-ad-box"><div class="ad-lbl">जाहिरात</div>${formatAdHtml(ad)}</div>`;
+
+                newsCards.forEach((card) => {
+                    // जादा जाहिराती पहिल्या बातम्यांच्या 2ऱ्या पॅराग्राफनंतर क्रमाने बसवणे
+                    if (extraAds > 0 && adIdx < activeAds.length) {
+                        const paras = card.querySelectorAll(".news-content p");
+                        const targetP = paras[1] || paras[0];
+                        if (targetP) {
+                            targetP.insertAdjacentHTML("afterend", makeAdBox(activeAds[adIdx]));
+                            adIdx++;
+                            extraAds--;
+                        }
+                    }
+
+                    // प्रत्येक बातमीनंतर 1 जाहिरात क्रमाने बसवणे
+                    if (adIdx < activeAds.length) {
+                        card.insertAdjacentHTML("afterend", makeAdBox(activeAds[adIdx]));
+                        adIdx++;
+                    }
                 });
-                return;
             }
 
-            let adIndex = 0;
-            function getAdHtml() {
-                const currentAd = activeInArticles[adIndex % activeInArticles.length];
-                adIndex++;
-                return `<div class="inline-ad-box"><div class="ad-lbl">जाहिरात</div>${formatAdHtml(currentAd)}</div>`;
+            // २. Footer Ad (शेवटी)
+            const footerBox = document.getElementById("footerAdContainer");
+            if (footerBox) {
+                if (adsConfig?.Footer_Ad?.isActive === "Yes" && adsConfig.Footer_Ad.imageOrCode) {
+                    footerBox.innerHTML = `<div class="inline-ad-box"><div class="ad-lbl">जाहिरात</div>${formatAdHtml(adsConfig.Footer_Ad)}</div>`;
+                } else {
+                    footerBox.innerHTML = "";
+                }
             }
-
-            const newsCards = document.querySelectorAll(".news-card");
-            newsCards.forEach((card, index) => {
-                const contentContainer = card.querySelector(".news-content");
-                if (contentContainer && /\[AD\]/i.test(contentContainer.innerHTML)) {
-                    contentContainer.innerHTML = contentContainer.innerHTML.replace(/\[AD\]/gi, () => getAdHtml());
-                }
-                const isCondolence = card.classList.contains("condolence-card");
-                if (!isCondolence && index < newsCards.length - 1) {
-                    card.insertAdjacentHTML("afterend", getAdHtml());
-                }
-            });
         }
 
         function showPopupAdIfActive(adsConfig) {
