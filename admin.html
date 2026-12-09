@@ -505,6 +505,16 @@
         </div>
       </div>
     </div>
+	
+	<div class="form-group" style="display:flex; align-items:center; gap:12px; background:#f8fafc; padding:10px 14px; border-radius:8px; border:1px solid #cbd5e1;">
+      <label class="switch" style="margin:0;">
+        <input type="checkbox" id="cfg_hideSiteText">
+        <span class="slider"></span>
+      </label>
+      <label for="cfg_hideSiteText" style="margin:0; cursor:pointer; color:#000080;">
+        लोगो असल्यास हेडरमधील साईटचे नाव व स्लोगन लपवा
+      </label>
+    </div>
 
     <div class="form-group">
       <label>Default Featured Image:</label>
@@ -1366,6 +1376,7 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
     const metaArr = Array.isArray(cfg.metaTags) ? cfg.metaTags : (cfg.analyticsMeta ? [cfg.analyticsMeta] : []);
     if (metaArr.length) metaArr.forEach(m => addMetaTagRow(m));
     else addMetaTagRow("");
+	document.getElementById("cfg_hideSiteText").checked = !!cfg.hideSiteText;
   }
 
   async function saveSiteConfigData() {
@@ -1373,6 +1384,7 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
     const cfgObj = {};
     fields.forEach(f => { const el = document.getElementById("cfg_" + f); if (el) cfgObj[f] = el.value.trim(); });
     cfgObj.metaTags = Array.from(document.querySelectorAll(".cfg-meta-input")).map(i => i.value.trim()).filter(Boolean);
+	cfgObj.hideSiteText = document.getElementById("cfg_hideSiteText").checked;
 
     showLoader("सेटिंग्ज सेव्ह होत आहेत...");
     try {

@@ -168,6 +168,21 @@
             .special-cat-text .sp-title { font-size: 19px; }
             .news-img-wrap.special-split img { width: 128px; height: 128px; }
         }
+		/* फक्त लोगो दाखवताना तो मोठा व स्पष्ट दिसण्यासाठी */
+        .logo-only-mode {
+            height: 48px !important;
+            max-height: 48px !important;
+            max-width: 210px !important;
+            width: auto !important;
+            object-fit: contain;
+        }
+        @media (max-width: 480px) {
+            .logo-only-mode {
+                height: 42px !important;
+                max-height: 42px !important;
+                max-width: 175px !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -358,6 +373,19 @@
                 document.getElementById("dyn-site-logo").src = config.logoUrl;
                 document.getElementById("home-icon-btn").style.display = "none";
             }
+			const logoImgEl = document.getElementById("dyn-site-logo"); // तुमच्या लोगोच्या <img> चा id येथे तपासा
+        const nameEl = document.getElementById("dyn-site-name");
+        const sloganEl = document.getElementById("dyn-site-slogan");
+
+        if (config.logoUrl && config.hideSiteText) {
+            if (nameEl) nameEl.style.display = "none";
+            if (sloganEl) sloganEl.style.display = "none";
+            if (logoImgEl) logoImgEl.classList.add("logo-only-mode");
+        } else {
+            if (nameEl) nameEl.style.display = "";
+            if (sloganEl) sloganEl.style.display = "";
+            if (logoImgEl) logoImgEl.classList.remove("logo-only-mode");
+        }
             if (config.siteName) {
                 document.getElementById("dyn-site-name").innerHTML = config.siteName;
                 const plainName = config.siteName.replace(/<\/?[^>]+(>|$)/g, "");
