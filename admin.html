@@ -1417,7 +1417,7 @@ const featuredImage = document.getElementById("featuredImgUrl").value || default
       return `<tr>
         <td>${idx + 1}</td>
         <td><strong>${title}</strong></td>
-        <td><code>page.html?p=${slug}</code></td>
+        <td><a href="/${slug}" target="_blank" style="color:#000080; font-weight:600;">/${slug}</a></td>
         <td>
           <button class="btn btn-edit" onclick="openPageModal('${slug}')"><i class="fas fa-edit"></i></button>
           ${!isSystem ? `<button class="btn btn-danger" onclick="deleteCustomPage('${slug}')"><i class="fas fa-trash"></i></button>` : ""}
