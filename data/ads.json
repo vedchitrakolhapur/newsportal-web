@@ -10,19 +10,19 @@
     "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/14/img_1797245146573.webp",
     "link": "8805525431"
   },
-  "Paragraph_1_InArticleAd_3": {
+  "Paragraph_1_InArticleAd_1": {
     "order": 1,
     "isActive": "Yes",
     "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/14/img_1797244856621.webp",
     "link": "8805525431"
   },
-  "Paragraph_2_InArticleAd_7": {
+  "Paragraph_2_InArticleAd_5": {
     "order": 2,
     "isActive": "Yes",
-    "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/14/img_1797244999794.webp",
+    "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/14/img_1797244886618.webp",
     "link": ""
   },
-  "Paragraph_3_InArticleAd_1": {
+  "Paragraph_3_InArticleAd_3": {
     "order": 3,
     "isActive": "Yes",
     "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/14/img_1797244825757.webp",
@@ -34,23 +34,17 @@
     "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/14/img_1797244868119.webp",
     "link": ""
   },
-  "Paragraph_5_InArticleAd_5": {
+  "Paragraph_5_InArticleAd_6": {
     "order": 5,
-    "isActive": "Yes",
-    "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/14/img_1797244886618.webp",
-    "link": ""
-  },
-  "Paragraph_6_InArticleAd_2": {
-    "order": 6,
     "isActive": "Yes",
     "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/08/img_1796726070244.webp",
     "link": ""
   },
-  "Paragraph_7_InArticleAd_6": {
-    "order": 7,
+  "Paragraph_6_InArticleAd_7": {
+    "order": 6,
     "isActive": "Yes",
     "imageOrCode": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/newsportal-media-2026@main/2026/12/14/img_1797244903220.webp",
     "link": ""
   },
-  "updated_at": 1797245185
+  "updated_at": 1797245349
 }
