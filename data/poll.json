@@ -1,6 +1,6 @@
 {
-  "id": 1,
-  "question": "आजचा क्रिकेट सामना कोण जिंकेल?",
+  "id": 2,
+  "question": "तुम्ही कोणत्या IPL टीमचे कट्टर पाठीराखे आहात ?",
   "options": [
     "MI",
     "RCB",
@@ -11,5 +11,5 @@
   "showHome": false,
   "showArticle": false,
   "paraNum": 2,
-  "updated_at": 1797138665
+  "updated_at": 1797245603
 }
