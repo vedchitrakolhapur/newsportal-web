@@ -12,620 +12,202 @@
     <link id="dyn-favicon2" rel="apple-touch-icon" href="">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
-        :root {
-            --primary: #000080;
-            --primary-dark: #00005c;
-            --primary-light: #e8ecff;
-            --accent: #ff9933;
-            --danger: #dc2626;
-            --dark-bg: #0b132b;
-            --text-main: #111827;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-        }
-
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Mukta', sans-serif; }
-        body { background: #ffffff; color: var(--text-main); line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; -webkit-text-size-adjust: 100%; }
+        body { background: #f4f6f9; color: #333; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; -webkit-text-size-adjust: 100%; }
 
-        /* ================= TOP EDITORIAL HEADER ================= */
-        .top-utility-bar {
-            background: var(--primary);
-            color: #fff;
-            font-size: 13px;
-            padding: 6px 15px;
-        }
-        .top-utility-inner {
-            max-width: 1180px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-        .live-date-bar {
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: #e2e8f0;
-        }
-        .top-social-mini { display: flex; align-items: center; gap: 10px; }
-        .top-social-mini a { color: #fff; opacity: 0.85; font-size: 13px; text-decoration: none; transition: 0.2s; }
-        .top-social-mini a:hover { opacity: 1; color: var(--accent); }
+        /* Header */
+        header { background: #000080; color: white; padding: 12px 15px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header-container { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .logo-area { display: flex; flex-direction: column; text-decoration: none; color: white; min-width: 0; }
+        .logo-text-fallback { font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .logo-text-fallback span { color: #ff9933; }
+        .slogan-text-fallback { font-size: 11px; opacity: 0.85; margin-top: -2px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .menu-toggle-btn { background: rgba(255,255,255,0.15); border: none; color: white; width: 40px; height: 40px; border-radius: 8px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-        header {
-            background: #ffffff;
-            color: var(--primary);
-            padding: 14px 15px;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            border-bottom: 2px solid var(--primary);
-            box-shadow: 0 2px 12px rgba(0, 0, 128, 0.08);
-        }
-        .header-container {
-            max-width: 1180px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            align-items: center;
-            gap: 12px;
-        }
-        .header-left { display: flex; align-items: center; gap: 10px; }
-        .menu-toggle-btn {
-            background: var(--primary-light);
-            border: 1px solid #cbd5e1;
-            color: var(--primary);
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            font-size: 18px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: 0.2s;
-        }
-        .menu-toggle-btn:hover { background: var(--primary); color: #fff; }
-
-        .brand-center {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            text-decoration: none;
-        }
-        .logo-area { display: flex; flex-direction: column; text-decoration: none; color: var(--primary); text-align: center; }
-        .logo-text-fallback { font-size: 28px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary); line-height: 1.1; }
-        .logo-text-fallback span { color: var(--accent); }
-        .slogan-text-fallback { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 1px; }
-
-        .logo-only-mode {
-            height: 52px !important;
-            max-height: 52px !important;
-            max-width: 230px !important;
-            width: auto !important;
-            object-fit: contain;
-        }
-
-        .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-        .shorts-cta-btn {
-            background: var(--primary);
-            color: #fff;
-            text-decoration: none;
-            padding: 7px 16px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-            transition: 0.2s;
-            box-shadow: 0 3px 10px rgba(0, 0, 128, 0.2);
-        }
-        .shorts-cta-btn i { color: #fde047; }
-        .shorts-cta-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
-
-        /* ================= BREAKING NEWS TICKER ================= */
-        .breaking-bar { background: var(--dark-bg); color: #fff; display: none; align-items: center; overflow: hidden; border-bottom: 2px solid var(--accent); font-size: 14.5px; }
-        .breaking-label { background: var(--danger); color: #fff; padding: 7px 16px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 6px; z-index: 2; }
+        /* Breaking News Ticker (Marquee) */
+        .breaking-bar { background: #111827; color: #fff; display: none; align-items: center; overflow: hidden; border-bottom: 2px solid #dc2626; font-size: 14.5px; }
+        .breaking-label { background: #dc2626; color: #fff; padding: 7px 14px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 6px; z-index: 2; box-shadow: 3px 0 10px rgba(0,0,0,0.3); }
         .breaking-marquee { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
-        .breaking-track { display: inline-flex; align-items: center; gap: 35px; padding-left: 100%; animation: tickerScroll 48s linear infinite; }
+        .breaking-track { display: inline-flex; align-items: center; gap: 35px; padding-left: 100%; animation: tickerScroll 50s linear infinite; }
         .breaking-marquee:hover .breaking-track { animation-play-state: paused; }
         .breaking-track a { color: #f8fafc; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
         .breaking-track a:hover { color: #fde047; }
-        .breaking-dot { color: var(--accent); font-size: 8px; }
+        .breaking-dot { color: #ff9933; font-size: 9px; }
         @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
-        /* ================= SLIDE DRAWER MENU ================= */
+        /* Slide Drawer Menu */
         .nav-drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 5000; display: none; opacity: 0; transition: opacity 0.3s ease; }
-        .nav-drawer { position: fixed; top: 0; left: -290px; width: 280px; height: 100%; background: white; z-index: 5001; box-shadow: 5px 0 25px rgba(0,0,0,0.18); display: flex; flex-direction: column; transition: left 0.3s ease; }
-        .drawer-header { background: var(--primary); color: white; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .nav-drawer { position: fixed; top: 0; right: -280px; width: 280px; height: 100%; background: white; z-index: 5001; box-shadow: -5px 0 25px rgba(0,0,0,0.15); display: flex; flex-direction: column; transition: right 0.3s ease; }
+        .drawer-header { background: #000080; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
         .drawer-header h3 { font-size: 18px; font-weight: 700; }
         .drawer-close-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
         .drawer-menu-links { list-style: none; padding: 10px 0; flex: 1; overflow-y: auto; }
-        .drawer-menu-links li a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; color: #1e293b; text-decoration: none; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f1f5f9; }
-        .drawer-menu-links li a:hover { background: var(--primary-light); color: var(--primary); }
-        .drawer-menu-links li a i { width: 20px; color: var(--primary); }
-        .drawer-social-box { padding: 15px; background: #f8fafc; border-top: 1px solid #e2e8f0; text-align: center; }
-        .drawer-social-box p { font-size: 13px; font-weight: 700; color: #64748b; margin-bottom: 8px; }
+        .drawer-menu-links li a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; color: #333; text-decoration: none; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; }
+        .drawer-menu-links li a i { width: 20px; color: #000080; }
+        .drawer-social-box { padding: 15px; background: #f8f9fa; border-top: 1px solid #eee; text-align: center; }
+        .drawer-social-box p { font-size: 13px; font-weight: 700; color: #666; margin-bottom: 8px; }
         .drawer-social-icons { display: flex; justify-content: center; gap: 10px; }
-        .drawer-social-icons a { width: 35px; height: 35px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; }
+        .drawer-social-icons a { width: 35px; height: 35px; border-radius: 50%; background: #000080; color: white; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; }
         .drawer-social-icons a.fb-icon { background: #3b5998; }
         .drawer-social-icons a.tw-icon { background: #1da1f2; }
         .drawer-social-icons a.insta-icon { background: #e1306c; }
         .drawer-social-icons a.yt-icon { background: #ff0000; }
 
-        /* ================= MAIN CONTAINER ================= */
-        .container { max-width: 1180px; margin: 20px auto; padding: 0 15px; flex: 1; width: 100%; }
+        .container { max-width: 1100px; margin: 15px auto; padding: 0 12px; flex: 1; width: 100%; }
+        .live-date-bar { font-size: 13.5px; font-weight: 700; color: #334155; background: white; padding: 6px 14px; border-radius: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 15px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; }
 
-        /* Section Title (FONIX Line Style) */
-        .ed-sec-head {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-        .ed-sec-head h2 {
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--primary);
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .ed-sec-head .ed-line {
-            flex: 1;
-            height: 2px;
-            background: linear-gradient(90deg, var(--primary) 0%, #e2e8f0 100%);
-        }
+        /* Local News Slider */
+        .local-slider-section { background: white; border-radius: 10px; padding: 12px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e1e8ed; }
+        .slider-title { font-size: 15px; font-weight: 700; color: #000080; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .local-slider-wrapper { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+        .local-slider-wrapper::-webkit-scrollbar { height: 4px; }
+        .local-slider-wrapper::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+        .slider-item { flex: 0 0 auto; width: 230px; background: linear-gradient(135deg, #000080, #0040ff); color: white; padding: 12px; border-radius: 8px; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; height: 75px; }
+        .slider-item:nth-child(even) { background: linear-gradient(135deg, #ff9933, #e67e22); }
+        .slider-item-date { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .slider-item-click { font-size: 12px; opacity: 0.9; text-align: right; font-weight: bold; }
 
-        /* Election Live Banner */
-        .election-live-banner {
-            background: linear-gradient(135deg, #991b1b, #dc2626);
-            color: white;
-            border-radius: 10px;
-            padding: 14px 20px;
-            margin-bottom: 22px;
-            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.25);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            text-decoration: none;
-        }
-        .election-live-banner h3 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .election-live-banner .btn-live { background: #fff; color: #b91c1c; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+        /* Election Live Banner (लालसर थीम) */
+        .election-live-banner { background: linear-gradient(135deg, #991b1b, #dc2626); color: white; border-radius: 10px; padding: 15px; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3); display: flex; justify-content: space-between; align-items: center; text-decoration: none; border: 1px solid rgba(255,255,255,0.2); }
+        .election-live-banner h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .election-live-banner .btn-live { background: #ffffff; color: #b91c1c; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 5px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
 
-        /* ================= 1. HERO 3-COLUMN CARDS (FONIX TOP) ================= */
-        .hero-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            margin-bottom: 34px;
-        }
-        .hero-card {
-            text-decoration: none;
-            color: inherit;
-            display: flex;
-            flex-direction: column;
-            group: hero;
-        }
-        .hero-img-box {
-            width: 100%;
-            height: 245px;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #eef1f6;
-            position: relative;
-        }
-        .hero-img-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.35s ease;
-            display: block;
-        }
-        .hero-card:hover .hero-img-box img { transform: scale(1.04); }
+        /* Category Sections & Distinct Backgrounds */
+        .category-section { margin-bottom: 28px; background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .category-header { border-left: 5px solid #000080; padding-left: 10px; margin-bottom: 15px; font-size: 20px; color: #000080; font-weight: 700; display: flex; align-items: center; gap: 8px;}
 
-        .hero-overlay-card {
-            background: #ffffff;
-            width: 88%;
-            margin: -42px auto 0;
-            padding: 14px 16px 12px;
-            border-radius: 6px;
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            box-shadow: 0 6px 20px rgba(0, 0, 128, 0.08);
-            border-top: 3px solid var(--primary);
-        }
-        .hero-cat-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--primary);
-            text-transform: uppercase;
-            margin-bottom: 5px;
-        }
-        .hero-cat-pill::before {
-            content: '';
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--primary);
-            display: inline-block;
-        }
-        .hero-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-main);
-            line-height: 1.38;
-            margin-bottom: 7px;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .hero-card:hover .hero-title { color: var(--primary); }
-        .hero-meta { font-size: 12px; color: var(--text-muted); }
+        .cat-theme-local { background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%); border: 1px solid #bfdbfe; }
+        .cat-theme-1 { background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%); border: 1px solid #fed7aa; }
+        .cat-theme-1 .category-header { border-left-color: #ea580c; color: #c2410c; }
+        .cat-theme-2 { background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%); border: 1px solid #bbf7d0; }
+        .cat-theme-2 .category-header { border-left-color: #16a34a; color: #15803d; }
+        .cat-theme-3 { background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%); border: 1px solid #e9d5ff; }
+        .cat-theme-3 .category-header { border-left-color: #9333ea; color: #7e22ce; }
+        .cat-theme-4 { background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%); border: 1px solid #fecaca; }
+        .cat-theme-4 .category-header { border-left-color: #dc2626; color: #b91c1c; }
 
-        /* ================= 2. DARK STRIP: LOCAL BULLETINS (FONIX DARK CATEGORIES) ================= */
-        .dark-bulletin-strip {
-            background: var(--dark-bg);
-            border-radius: 12px;
-            padding: 24px 22px;
-            margin-bottom: 34px;
-            border-top: 4px solid var(--primary);
-        }
-        .dark-strip-head {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-        .dark-strip-head h2 { color: #ffffff; font-size: 20px; font-weight: 700; white-space: nowrap; }
-        .dark-strip-head .d-line { flex: 1; height: 1px; background: rgba(255,255,255,0.2); }
+        /* News Cards */
+        .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .news-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.03); display: flex; flex-direction: column; transition: 0.2s; text-decoration: none; color: inherit; }
+        .news-card:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.09); }
 
-        .local-slider-wrapper {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 14px;
-        }
-        .dark-cat-card {
-            background: linear-gradient(145deg, var(--primary), #1e3a8a);
-            border-radius: 8px;
-            overflow: hidden;
-            text-decoration: none;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            min-height: 112px;
-            border: 1px solid rgba(255,255,255,0.14);
-            transition: 0.25s;
-        }
-        .dark-cat-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-        .dark-cat-top {
-            padding: 14px 14px 10px;
-            color: #e2e8f0;
-            font-size: 13px;
-            font-weight: 600;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .dark-cat-top i { color: var(--accent); font-size: 18px; }
-        .dark-cat-bottom {
-            background: #ffffff;
-            color: var(--primary);
-            padding: 9px 12px;
-            font-size: 15px;
-            font-weight: 700;
-            text-align: center;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+        .news-img-wrap { width: 100%; height: 170px; background: #eef1f6; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+        .news-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-        /* ================= 3. CIRCULAR NUMBERED ROW (FONIX WEEKLY CHOICE) ================= */
-        .circle-choice-section { margin-bottom: 36px; }
-        .circle-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-        }
-        .circle-card {
-            text-decoration: none;
-            color: inherit;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .circle-img-wrap {
-            position: relative;
-            width: 135px;
-            height: 135px;
-            margin-bottom: 12px;
-        }
-        .circle-img-wrap img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid var(--primary-light);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: 0.25s;
-        }
-        .circle-card:hover .circle-img-wrap img { border-color: var(--primary); transform: scale(1.04); }
-        .circle-num-badge {
-            position: absolute;
-            top: 4px;
-            left: 4px;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: var(--primary);
-            color: #fff;
-            font-size: 13px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #fff;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-        }
-        .circle-title {
-            font-size: 15.5px;
-            font-weight: 700;
-            color: var(--text-main);
-            line-height: 1.38;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .circle-card:hover .circle-title { color: var(--primary); }
-        .circle-cat { font-size: 12px; color: var(--primary); font-weight: 700; margin-top: 3px; }
-
-        /* ================= 4. TWO-COLUMN MAGAZINE LAYOUT ================= */
-        .magazine-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 2.2fr) minmax(280px, 1fr);
-            gap: 28px;
-            align-items: start;
-        }
-
-        /* Recent / Local Horizontal List Cards */
-        .recent-list { display: flex; flex-direction: column; gap: 18px; }
-        .recent-card {
-            display: grid;
-            grid-template-columns: 54px 210px 1fr;
-            gap: 14px;
-            align-items: start;
-            padding-bottom: 18px;
-            border-bottom: 1px solid var(--border-color);
-            text-decoration: none;
-            color: inherit;
-        }
-        .recent-date-col {
-            text-align: center;
-            border-right: 2px solid var(--primary-light);
-            padding-right: 10px;
-            padding-top: 4px;
-        }
-        .recent-date-day { font-size: 20px; font-weight: 800; color: var(--primary); line-height: 1; }
-        .recent-date-mon { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
-
-        .recent-img-wrap {
-            width: 100%;
-            height: 136px;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #eef1f6;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-        .recent-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-        .recent-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-        .recent-cat { font-size: 12px; font-weight: 700; color: var(--primary); }
-        .recent-title { font-size: 18px; font-weight: 700; color: var(--text-main); line-height: 1.38; }
-        .recent-card:hover .recent-title { color: var(--primary); }
-        .recent-summary {
-            font-size: 14px;
-            color: var(--text-muted);
-            line-height: 1.5;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .recent-time { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-
-        /* Portrait / Special Split Card Handling */
-        .news-img-wrap.portrait-card { padding: 6px; }
-        .news-img-wrap.portrait-card img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+        /* सामान्य उभ्या/Square फोटोसाठी */
+        .news-img-wrap.portrait-card { padding: 8px; }
+        .news-img-wrap.portrait-card img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
         .news-img-wrap.theme-default { background: linear-gradient(135deg, #0f172a, #1e3a8a); }
-        .news-img-wrap.special-split { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; gap: 8px; }
-        .special-cat-text { flex: 1; color: #fff; text-align: left; }
-        .special-cat-text .sp-badge { font-size: 10px; font-weight: 700; background: rgba(255,255,255,0.22); padding: 1px 7px; border-radius: 10px; display: inline-block; }
-        .special-cat-text .sp-title { font-size: 15px; font-weight: 700; line-height: 1.2; margin-top: 3px; }
-        .news-img-wrap.special-split img { width: 92px; height: 92px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+        .news-img-wrap.theme-default img { border: 2.5px solid rgba(255,255,255,0.6); }
+
+        /* वाढदिवस / अभिनंदन / निधन वार्ता (डावीकडे आकर्षक नाव + उजवीकडे Rounded Square फोटो) */
+        .news-img-wrap.special-split { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; gap: 12px; }
+        .special-cat-text { flex: 1; color: #fff; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
+        .special-cat-text .sp-badge { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; background: rgba(255,255,255,0.22); padding: 2px 9px; border-radius: 12px; width: fit-content; }
+        .special-cat-text .sp-title { font-size: 21px; font-weight: 700; line-height: 1.25; text-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+        .news-img-wrap.special-split img { width: 136px; height: 136px; object-fit: cover; border-radius: 14px; flex-shrink: 0; box-shadow: 0 6px 16px rgba(0,0,0,0.38); }
+
         .news-img-wrap.theme-birthday { background: linear-gradient(135deg, #4c1d95, #db2777, #f59e0b); }
+        .news-img-wrap.theme-birthday img { border: 2.5px solid #fde047; }
         .news-img-wrap.theme-congrats { background: linear-gradient(135deg, #1e3a8a, #0f766e, #d97706); }
+        .news-img-wrap.theme-congrats img { border: 2.5px solid #fef08a; }
         .news-img-wrap.theme-condolence { background: linear-gradient(135deg, #0f172a, #334155); }
+        .news-img-wrap.theme-condolence img { border: 2.5px solid rgba(255,255,255,0.75); }
 
-        .img-fallback-box { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f1f5f9; color: #94a3b8; font-size: 12px; }
-        .img-fallback-box i { font-size: 24px; color: #cbd5e1; }
+        /* Broken Image Fallback Placeholder */
+        .img-fallback-box { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #e2e8f0, #f1f5f9); color: #94a3b8; gap: 4px; font-size: 12px; font-weight: 600; }
+        .img-fallback-box i { font-size: 28px; color: #cbd5e1; }
 
-        /* Category 2-Col Grid inside Main Column */
-        .cat-block { margin-top: 30px; }
-        .cat-news-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-        .cat-grid-card {
-            text-decoration: none;
-            color: inherit;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            overflow: hidden;
-            background: #fff;
-            display: flex;
-            flex-direction: column;
-            transition: 0.2s;
-        }
-        .cat-grid-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,128,0.08); }
-        .cat-grid-card .news-img-wrap { width: 100%; height: 155px; background: #eef1f6; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .cat-grid-card .news-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-        .cat-grid-body { padding: 12px; flex: 1; display: flex; flex-direction: column; }
-        .cat-grid-title { font-size: 16px; font-weight: 700; line-height: 1.38; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .cat-grid-date { font-size: 12px; color: var(--text-muted); margin-top: auto; }
+        .news-content { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+        .news-title { font-size: 16px; font-weight: 700; color: #111; margin-bottom: 8px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .news-date { font-size: 12px; color: #64748b; margin-top: auto; display: flex; align-items: center; gap: 4px; }
 
         /* Pagination */
-        .pagination-area { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; }
-        .pag-btn { background: var(--primary); color: white; border: none; padding: 7px 16px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .pagination-area { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 15px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
+        .pag-btn { background: #000080; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; }
         .pag-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
-        .pag-info { font-size: 14px; font-weight: 700; color: #475569; }
+        .pag-info { font-size: 13px; font-weight: bold; color: #475569; }
 
-        /* ================= RIGHT SIDEBAR (TRENDING + POLL + SOCIAL) ================= */
-        .sidebar-col { display: flex; flex-direction: column; gap: 24px; position: sticky; top: 88px; }
-        .sidebar-widget {
-            background: #f8fafc;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 18px;
-        }
-        .widget-title {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--primary);
-            text-align: center;
-            margin-bottom: 16px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid var(--primary);
-        }
-
-        .trending-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 10px 0;
-            border-bottom: 1px dashed #cbd5e1;
-            text-decoration: none;
-            color: inherit;
-        }
-        .trending-item:last-child { border-bottom: none; padding-bottom: 0; }
-        .trend-num {
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--primary);
-            opacity: 0.35;
-            line-height: 1;
-            min-width: 28px;
-        }
-        .trending-item:hover .trend-num { opacity: 1; }
-        .trend-title { font-size: 15px; font-weight: 700; line-height: 1.38; color: var(--text-main); }
-        .trending-item:hover .trend-title { color: var(--primary); }
-        .trend-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
-
-        /* Poll Box */
-        .poll-box { background: linear-gradient(145deg, var(--dark-bg), var(--primary)); color: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 8px 20px rgba(0, 0, 128, 0.16); }
-        .poll-header { color: #fde047; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.14); padding: 3px 11px; border-radius: 20px; }
-        .poll-question { font-size: 17.5px; color: #fff; margin-bottom: 14px; font-weight: 700; line-height: 1.4; }
-        .poll-opt-btn { display: block; width: 100%; padding: 10px 14px; margin-bottom: 9px; background: rgba(255,255,255,0.12); color: #fff; border: 1.5px solid rgba(255,255,255,0.28); border-radius: 8px; text-align: left; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .poll-opt-btn:hover { background: var(--accent); border-color: #fde047; }
-        .poll-result-row { margin-bottom: 11px; }
-        .poll-result-label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #f8fafc; }
-        .poll-bar-bg { background: rgba(255,255,255,0.2); border-radius: 10px; height: 10px; overflow: hidden; }
-        .poll-bar-fill { background: linear-gradient(90deg, var(--accent), #fde047); height: 100%; width: 0%; transition: width 0.8s ease; border-radius: 10px; }
-        .poll-footer { margin-top: 10px; font-size: 12px; color: #cbd5e1; text-align: right; }
-        .poll-loader { display: none; text-align: center; padding: 12px; color: #fde047; font-weight: bold; }
-
-        /* Ads & Popup */
-        .ad-banner-top { text-align: center; margin: 22px 0; padding: 10px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--border-color); }
+        /* Ads */
+        .ad-banner-top { text-align: center; margin: 18px 0; padding: 8px; background: #fff; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
         .ad-banner-top img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 0 auto; }
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.72); z-index: 6000; display: none; align-items: center; justify-content: center; padding: 15px; }
-        .modal-content { background: white; padding: 8px; border-radius: 10px; position: relative; max-width: min(440px, 92vw); width: auto; max-height: 90vh; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 6000; display: none; align-items: center; justify-content: center; padding: 15px; }
+        .modal-content { background: white; padding: 8px; border-radius: 10px; position: relative; max-width: 440px; width: auto; max-height: 88vh; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
         .modal-content img { max-width: 100%; max-height: 82vh; width: auto; height: auto; object-fit: contain; border-radius: 6px; display: block; margin: 0 auto; }
-        .modal-close { position: absolute; top: -10px; right: -10px; background: var(--accent); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 6001; }
+        .modal-close { position: absolute; top: -10px; right: -10px; background: #ff9933; color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 6001; }
+
+        /* Poll Box (आकर्षक डिझाईन) */
+        .poll-box { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; border-radius: 14px; padding: 20px; margin: 25px 0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2); border: 1px solid rgba(255,255,255,0.15); position: relative; overflow: hidden; }
+        .poll-box::before { content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%; background: #ff9933; }
+        .poll-header { color: #fde047; font-size: 13px; font-weight: 700; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.12); padding: 3px 12px; border-radius: 20px; }
+        .poll-question { font-size: 19px; color: #ffffff; margin-bottom: 16px; font-weight: 700; line-height: 1.4; }
+        .poll-opt-btn { display: block; width: 100%; padding: 11px 16px; margin-bottom: 10px; background: rgba(255,255,255,0.1); color: #fff; border: 1.5px solid rgba(255,255,255,0.28); border-radius: 8px; text-align: left; font-size: 15.5px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .poll-opt-btn:hover { background: #ff9933; border-color: #fde047; transform: translateX(4px); }
+        .poll-result-row { margin-bottom: 12px; }
+        .poll-result-label { display: flex; justify-content: space-between; font-size: 14.5px; font-weight: 600; margin-bottom: 5px; color: #f8fafc; }
+        .poll-bar-bg { background: rgba(255,255,255,0.18); border-radius: 10px; height: 11px; overflow: hidden; }
+        .poll-bar-fill { background: linear-gradient(90deg, #ff9933, #fde047); height: 100%; width: 0%; transition: width 0.8s ease-in-out; border-radius: 10px; }
+        .poll-footer { margin-top: 12px; font-size: 12.5px; color: #cbd5e1; text-align: right; }
+        .poll-loader { display: none; text-align: center; padding: 15px; color: #fde047; font-weight: bold; }
 
         /* Footer */
-        footer { background: var(--dark-bg); color: #a0aec0; padding: 24px 15px; text-align: center; font-size: 14px; border-top: 4px solid var(--primary); margin-top: 40px; width: 100%; }
+        footer { background: #0b132b; color: #a0aec0; padding: 20px 10px; text-align: center; font-size: 14px; border-top: 3px solid #000080; margin-top: auto; width: 100%; }
         footer a { color: white; text-decoration: none; font-weight: 600; margin: 0 8px; }
-        footer a:hover { color: var(--accent); }
         .footer-credits { margin-top: 8px; font-size: 12px; color: #718096; }
-        .footer-credits a { color: #94a3b8; font-weight: normal; margin: 0; }
+        .footer-credits a { color: #718096; font-weight: normal; margin: 0; }
 
-        .loading-box { text-align: center; padding: 50px 15px; color: var(--text-muted); }
+        .loading-box { text-align: center; padding: 40px 15px; color: #666; background: white; border-radius: 8px; }
 
-        /* ================= RESPONSIVE (TABLET & MOBILE) ================= */
-        @media (max-width: 960px) {
-            .hero-grid { grid-template-columns: repeat(2, 1fr); }
-            .circle-grid { grid-template-columns: repeat(2, 1fr); }
-            .magazine-layout { grid-template-columns: 1fr; }
-            .sidebar-col { position: static; }
-        }
-        @media (max-width: 640px) {
-            .header-container { grid-template-columns: auto 1fr auto; }
-            .logo-text-fallback { font-size: 21px; }
-            .logo-only-mode { height: 42px !important; max-height: 42px !important; max-width: 170px !important; }
-            .hero-grid { grid-template-columns: 1fr; gap: 18px; }
-            .hero-img-box { height: 210px; }
-            .recent-card { grid-template-columns: 1fr; gap: 10px; }
-            .recent-date-col { display: none; }
-            .recent-img-wrap { height: 185px; }
-            .cat-news-grid { grid-template-columns: 1fr; }
-            .local-slider-wrapper { display: flex; overflow-x: auto; padding-bottom: 6px; }
-            .dark-cat-card { flex: 0 0 210px; }
+        @media (max-width: 600px) {
+            .news-grid { grid-template-columns: 1fr; }
             .election-live-banner { flex-direction: column; gap: 10px; text-align: center; }
+            .category-section { padding: 12px; }
+            .special-cat-text .sp-title { font-size: 19px; }
+            .news-img-wrap.special-split img { width: 128px; height: 128px; }
+        }
+		/* फक्त लोगो दाखवताना तो मोठा व स्पष्ट दिसण्यासाठी */
+        .logo-only-mode {
+            height: 48px !important;
+            max-height: 48px !important;
+            max-width: 210px !important;
+            width: auto !important;
+            object-fit: contain;
+        }
+        @media (max-width: 480px) {
+            .logo-only-mode {
+                height: 42px !important;
+                max-height: 42px !important;
+                max-width: 175px !important;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- Top Utility Bar -->
-    <div class="top-utility-bar">
-        <div class="top-utility-inner">
-            <div class="live-date-bar" id="currentDate"></div>
-            <div class="top-social-mini" id="topSocialMini" style="display:none;">
-                <a id="top-fb" href="#" target="_blank" style="display:none;"><i class="fab fa-facebook-f"></i></a>
-                <a id="top-tw" href="#" target="_blank" style="display:none;"><i class="fab fa-twitter"></i></a>
-                <a id="top-insta" href="#" target="_blank" style="display:none;"><i class="fab fa-instagram"></i></a>
-                <a id="top-yt" href="#" target="_blank" style="display:none;"><i class="fab fa-youtube"></i></a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main Editorial Header -->
     <header>
         <div class="header-container">
-            <div class="header-left">
+            <div style="display:flex; align-items:center; gap:15px;">
+                <a href="index.html" id="home-icon-btn" style="font-size:18px; color:white; text-decoration:none; display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.15); flex-shrink:0;">
+                    <i class="fas fa-home"></i>
+                </a>
+                <a href="index.html" id="dyn-logo-wrapper" style="display:none; text-decoration:none;">
+                    <img id="dyn-site-logo" src="" alt="Logo" style="max-height:40px; width:auto; object-fit:contain; display:block; border-radius:4px;">
+                </a>
+                <a href="index.html" class="logo-area" id="dyn-site-text-container">
+                    <div class="logo-text-fallback" id="dyn-site-name">महाराष्ट्र <span>LIVE</span></div>
+                    <div class="slogan-text-fallback" id="dyn-site-slogan">ताज्या घडामोडी</div>
+                </a>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <a href="shorts.html" style="background:#ff3b30; color:#fff; text-decoration:none; padding:6px 12px; border-radius:20px; font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;">
+                    <i class="fas fa-bolt"></i> Shorts
+                </a>
                 <button class="menu-toggle-btn" onclick="toggleNavDrawer(true)" aria-label="Open Menu">
                     <i class="fas fa-bars"></i>
                 </button>
-            </div>
-
-            <a href="index.html" class="brand-center">
-                <span id="dyn-logo-wrapper" style="display:none;">
-                    <img id="dyn-site-logo" src="" alt="Logo" style="max-height:42px; width:auto; object-fit:contain; display:block; border-radius:4px;">
-                </span>
-                <div class="logo-area" id="dyn-site-text-container">
-                    <div class="logo-text-fallback" id="dyn-site-name">महाराष्ट्र <span>LIVE</span></div>
-                    <div class="slogan-text-fallback" id="dyn-site-slogan">ताज्या घडामोडी</div>
-                </div>
-            </a>
-
-            <div class="header-right">
-                <a href="shorts.html" class="shorts-cta-btn">
-                    <i class="fas fa-bolt"></i> Shorts
-                </a>
             </div>
         </div>
     </header>
@@ -638,7 +220,6 @@
         </div>
     </div>
 
-    <!-- Slide Drawer Menu -->
     <div class="nav-drawer-overlay" id="navDrawerOverlay" onclick="toggleNavDrawer(false)"></div>
     <nav class="nav-drawer" id="navDrawer">
         <div class="drawer-header">
@@ -647,8 +228,6 @@
         </div>
         <ul class="drawer-menu-links">
             <li><a href="index.html"><i class="fas fa-home"></i> होमपेज (Home)</a></li>
-            <li><a href="shorts.html"><i class="fas fa-bolt"></i> न्यूज शॉर्ट्स (Shorts)</a></li>
-            <li><a href="local.html"><i class="fas fa-map-marked-alt"></i> लोकल बुलेटिन</a></li>
             <li><a href="/about"><i class="fas fa-info-circle"></i> आमच्याबद्दल (About Us)</a></li>
             <li><a href="/contact"><i class="fas fa-address-book"></i> संपर्क साधा (Contact)</a></li>
             <li><a href="/privacy"><i class="fas fa-user-shield"></i> Privacy Policy</a></li>
@@ -666,59 +245,23 @@
     </nav>
 
     <div class="container">
-        <!-- Election Live Banner -->
+        <div class="live-date-bar" id="currentDate"></div>
+
+        <div class="local-slider-section" id="localSliderSection" style="display:none;">
+            <div class="slider-title" id="dyn-local-slider-title"><i class="fas fa-map-marked-alt"></i> आपल्या भागातील संपूर्ण बातम्या एकाच क्लिकवर</div>
+            <div class="local-slider-wrapper" id="localNewsSlider"></div>
+        </div>
+
         <div id="electionBannerContainer"></div>
 
-        <!-- 1. Hero 3-Column Section -->
-        <div id="heroSection">
+        <div id="dynamicCategoriesContainer">
             <div class="loading-box"><i class="fas fa-spinner fa-spin fa-2x" style="color:#000080;"></i><p style="margin-top:10px;">ताज्या बातम्या लोड होत आहेत...</p></div>
         </div>
 
-        <!-- 2. Dark Local Bulletins Strip -->
-        <section class="dark-bulletin-strip" id="localSliderSection" style="display:none;">
-            <div class="dark-strip-head">
-                <h2 id="dyn-local-slider-title"><i class="fas fa-map-marked-alt" style="color:#ff9933;"></i> दैनिक लोकल बुलेटिन</h2>
-                <div class="d-line"></div>
-            </div>
-            <div class="local-slider-wrapper" id="localNewsSlider"></div>
-        </section>
-
-        <!-- 3. Circular Numbered Choice Row -->
-        <section class="circle-choice-section" id="circleChoiceSection" style="display:none;">
-            <div class="ed-sec-head">
-                <h2><i class="fas fa-star" style="color:#ff9933;"></i> विशेष निवड</h2>
-                <div class="ed-line"></div>
-            </div>
-            <div class="circle-grid" id="circleChoiceGrid"></div>
-        </section>
-
-        <!-- 4. Magazine 2-Column Layout -->
-        <div class="magazine-layout" id="magazineLayout" style="display:none;">
-            <!-- Left Main Column -->
-            <main id="mainNewsColumn"></main>
-
-            <!-- Right Sticky Sidebar -->
-            <aside class="sidebar-col" id="sidebarColumn">
-                <div class="sidebar-widget" id="trendingWidget" style="display:none;">
-                    <div class="widget-title">/ ट्रेंडिंग बातम्या /</div>
-                    <div id="trendingList"></div>
-                </div>
-
-                <div id="sidebarPollWrap"></div>
-                <div id="sidebarAdWrap"></div>
-
-                <div class="sidebar-widget" id="sidebarSocialWidget" style="display:none; text-align:center;">
-                    <div class="widget-title">/ सोशल मीडिया /</div>
-                    <div class="drawer-social-icons" id="sidebarSocialIcons"></div>
-                </div>
-            </aside>
-        </div>
-
-        <!-- Footer Ad -->
+        <!-- Footer Ad तळात -->
         <div id="footerAdContainer"></div>
     </div>
 
-    <!-- Popup Ad Modal -->
     <div id="popupAdModal" class="modal-overlay" onclick="if(event.target===this) closePopupAd()">
         <div class="modal-content">
             <button class="modal-close" onclick="closePopupAd()">&times;</button>
@@ -744,27 +287,26 @@
         const WORKER_URL = "https://newsportal-api.vedchitra.info";
         /* ================================================= */
 
-        const mrDays = ["रविवार","सोमवार","मंगळवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
-        const mrMonths = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
-        const mrShortMonths = ["जाने","फेब्रु","मार्च","एप्रि","मे","जून","जुलै","ऑग","सप्टें","ऑक्टो","नोव्हें","डिसें"];
-        const bulletinCategories = ["लोकल न्यूज", "स्थानिक", "अपघात", "क्राईम", "वाढदिवस", "अभिनंदन वार्ता", "निधन वार्ता"];
-
         let masterNewsList = [];
         let adsConfigData = {};
         let pollConfigData = null;
         let bulletinPage = 1;
-        const bulletinItemsPerPage = 10;
+        const bulletinItemsPerPage = 20;
+        const bulletinCategories = ["लोकल न्यूज", "स्थानिक", "अपघात", "क्राईम", "वाढदिवस", "अभिनंदन वार्ता", "निधन वार्ता"];
 
         function isLocalNews(n) {
             if (n.mainCategory) return n.mainCategory === "लोकल न्यूज";
             return bulletinCategories.includes(n.category);
         }
 
+        /* ================= LIVE DATE & TIME (ENGLISH DIGITS) ================= */
         function updateLiveDateTime() {
             const now = new Date();
+            const mrDays = ["रविवार","सोमवार","मंगळवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+            const mrMonths = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
             const timeStr = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
             document.getElementById("currentDate").innerHTML =
-                `<i class="far fa-clock" style="color:#ff9933;"></i> ${timeStr} &nbsp;|&nbsp; ${mrDays[now.getDay()]}, ${now.getDate()} ${mrMonths[now.getMonth()]} ${now.getFullYear()}`;
+                `<i class="far fa-clock" style="color:#000080;"></i> ${timeStr} &nbsp;|&nbsp; ${mrDays[now.getDay()]}, ${now.getDate()} ${mrMonths[now.getMonth()]}, ${now.getFullYear()}`;
         }
         updateLiveDateTime();
         setInterval(updateLiveDateTime, 60000);
@@ -797,17 +339,16 @@
             if (newsRes.status === "fulfilled" && Array.isArray(newsRes.value)) masterNewsList = newsRes.value;
 
             renderBreakingTicker();
-            renderHeroSection();
             generateLocalSliderHTML();
-            renderCircleChoiceSection();
-            renderMagazineLayout();
+            generateDynamicCategoriesLayout();
         })();
 
         /* ================= BREAKING NEWS TICKER ================= */
         function renderBreakingTicker() {
             const top5 = masterNewsList.slice(0, 5);
             if (!top5.length) return;
-            document.getElementById("breakingNewsTrack").innerHTML = top5.map(n =>
+            const track = document.getElementById("breakingNewsTrack");
+            track.innerHTML = top5.map(n =>
                 `<a href="news?date=${n.date}&id=${n.id}"><i class="fas fa-circle breaking-dot"></i> ${n.title}</a>`
             ).join("");
             document.getElementById("breakingNewsBar").style.display = "flex";
@@ -820,39 +361,43 @@
                 const temp = document.createElement("div");
                 temp.innerHTML = String(tagStr || "").trim();
                 const el = temp.firstElementChild;
-                if (el && (el.tagName === "META" || el.tagName === "LINK")) document.head.appendChild(el);
+                if (el && (el.tagName === "META" || el.tagName === "LINK")) {
+                    document.head.appendChild(el);
+                }
             });
         }
 
         function applySiteConfig(config) {
-            const logoImgEl = document.getElementById("dyn-site-logo");
-            const nameEl = document.getElementById("dyn-site-name");
-            const sloganEl = document.getElementById("dyn-site-slogan");
-
             if (config.logoUrl && config.logoUrl.trim() !== "") {
                 document.getElementById("dyn-logo-wrapper").style.display = "block";
-                logoImgEl.src = config.logoUrl;
+                document.getElementById("dyn-site-logo").src = config.logoUrl;
+                document.getElementById("home-icon-btn").style.display = "none";
             }
-            if (config.logoUrl && config.hideSiteText) {
-                if (nameEl) nameEl.style.display = "none";
-                if (sloganEl) sloganEl.style.display = "none";
-                if (logoImgEl) logoImgEl.classList.add("logo-only-mode");
-            } else {
-                if (nameEl) nameEl.style.display = "";
-                if (sloganEl) sloganEl.style.display = "";
-                if (logoImgEl) logoImgEl.classList.remove("logo-only-mode");
-            }
+			const logoImgEl = document.getElementById("dyn-site-logo"); // तुमच्या लोगोच्या <img> चा id येथे तपासा
+        const nameEl = document.getElementById("dyn-site-name");
+        const sloganEl = document.getElementById("dyn-site-slogan");
 
+        if (config.logoUrl && config.hideSiteText) {
+            if (nameEl) nameEl.style.display = "none";
+            if (sloganEl) sloganEl.style.display = "none";
+            if (logoImgEl) logoImgEl.classList.add("logo-only-mode");
+        } else {
+            if (nameEl) nameEl.style.display = "";
+            if (sloganEl) sloganEl.style.display = "";
+            if (logoImgEl) logoImgEl.classList.remove("logo-only-mode");
+        }
             if (config.siteName) {
-                nameEl.innerHTML = config.siteName;
+                document.getElementById("dyn-site-name").innerHTML = config.siteName;
                 const plainName = config.siteName.replace(/<\/?[^>]+(>|$)/g, "");
                 document.title = `ताज्या बातम्या | ${plainName}`;
                 document.getElementById("dyn-footer-name").innerText = plainName;
             }
-            if (config.slogan) sloganEl.innerHTML = config.slogan;
-            if (config.areaName && config.areaName.trim() !== "") {
-                document.getElementById("dyn-local-slider-title").innerHTML =
-                    `<i class="fas fa-map-marked-alt" style="color:#ff9933;"></i> ${config.areaName.trim()} भागातील दैनिक बुलेटिन`;
+            if (config.slogan) document.getElementById("dyn-site-slogan").innerHTML = config.slogan;
+			if (config.areaName && config.areaName.trim() !== "") {
+                const sliderTitleEl = document.getElementById("dyn-local-slider-title");
+                if (sliderTitleEl) {
+                    sliderTitleEl.innerHTML = `<i class="fas fa-map-marked-alt"></i> आपल्या ${config.areaName.trim()} भागातील संपूर्ण बातम्या एकाच क्लिकवर..`;
+                }
             }
             if (config.faviconUrl) {
                 document.getElementById("dyn-favicon1").href = config.faviconUrl;
@@ -863,35 +408,19 @@
             if (config.metaTags) injectCustomMetaTags(config.metaTags);
 
             const normalizeUrl = (u) => /^https?:\/\//i.test(u) ? u : "https://" + u;
-            const socialDefs = [
-                { k: "fbLink", drId: "dyn-fb-link", topId: "top-fb", cls: "fb-icon", ic: "fab fa-facebook-f" },
-                { k: "twLink", drId: "dyn-tw-link", topId: "top-tw", cls: "tw-icon", ic: "fab fa-twitter" },
-                { k: "instaLink", drId: "dyn-insta-link", topId: "top-insta", cls: "insta-icon", ic: "fab fa-instagram" },
-                { k: "ytLink", drId: "dyn-yt-link", topId: "top-yt", cls: "yt-icon", ic: "fab fa-youtube" }
-            ];
             let showSocial = false;
-            let sideIconsHtml = "";
-
-            socialDefs.forEach(s => {
-                if (config[s.k] && config[s.k].trim()) {
-                    const href = normalizeUrl(config[s.k].trim());
-                    const drEl = document.getElementById(s.drId);
-                    const topEl = document.getElementById(s.topId);
-                    if (drEl) { drEl.href = href; drEl.style.display = "flex"; }
-                    if (topEl) { topEl.href = href; topEl.style.display = "inline-block"; }
-                    sideIconsHtml += `<a href="${href}" target="_blank" class="${s.cls}"><i class="${s.ic}"></i></a>`;
+            [["fbLink","dyn-fb-link"],["twLink","dyn-tw-link"],["instaLink","dyn-insta-link"],["ytLink","dyn-yt-link"]].forEach(([k, id]) => {
+                if (config[k] && config[k].trim()) {
+                    const el = document.getElementById(id);
+                    el.href = normalizeUrl(config[k].trim());
+                    el.style.display = "flex";
                     showSocial = true;
                 }
             });
-            if (showSocial) {
-                document.getElementById("dyn-social-box").style.display = "block";
-                document.getElementById("topSocialMini").style.display = "flex";
-                document.getElementById("sidebarSocialIcons").innerHTML = sideIconsHtml;
-                document.getElementById("sidebarSocialWidget").style.display = "block";
-            }
+            if (showSocial) document.getElementById("dyn-social-box").style.display = "block";
         }
 
-        /* ================= ADS & ELECTION ================= */
+        /* ================= ADS & ELECTION BANNER ================= */
         function formatAdHtml(adData) {
             if (!adData || !adData.imageOrCode) return "";
             const val = String(adData.imageOrCode).trim();
@@ -917,6 +446,7 @@
                 }
             }
         }
+
         function closePopupAd() { document.getElementById("popupAdModal").style.display = "none"; }
 
         function renderElectionBanner(el) {
@@ -927,27 +457,64 @@
                 </a>`;
         }
 
-        /* ================= HELPERS ================= */
+        /* ================= LOCAL SLIDER ================= */
+        function generateLocalSliderHTML() {
+            const slider = document.getElementById("localNewsSlider");
+            const mrMonths = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
+            let html = "", validDaysCount = 0;
+
+            for (let i = 0; i < 5; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, "0");
+                const dd = String(d.getDate()).padStart(2, "0");
+                const dateKey = `${yyyy}-${mm}-${dd}`;
+
+                const hasNewsForDay = masterNewsList.some(n => n.date === dateKey && isLocalNews(n));
+                if (hasNewsForDay) {
+                    validDaysCount++;
+                    const mrLabel = i === 0 ? "आजच्या सर्व बातम्या" : (i === 1 ? "कालच्या सर्व बातम्या" : `${d.getDate()} ${mrMonths[d.getMonth()]} च्या बातम्या`);
+                    const displayDate = `${d.getDate()} ${mrMonths[d.getMonth()]} ${yyyy}`;
+                    html += `
+                        <a href="local.html?date=${dateKey}" class="slider-item">
+                            <div class="slider-item-date"><i class="far fa-newspaper"></i> ${mrLabel}</div>
+                            <div class="slider-item-click">${displayDate} <i class="fas fa-chevron-right"></i></div>
+                        </a>`;
+                }
+            }
+            if (validDaysCount > 0) {
+                slider.innerHTML = html;
+                document.getElementById("localSliderSection").style.display = "block";
+            }
+        }
+
+        /* ================= NEWS GRID & CATEGORIES ================= */
         function formatDateDisplay(dateStr) {
             if (!dateStr) return "";
-            const p = dateStr.split("-");
-            return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : dateStr;
+            const parts = dateStr.split("-");
+            return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : dateStr;
         }
 
         function handleImgError(imgEl) {
-            const wrap = imgEl.parentElement;
-            if (wrap) wrap.innerHTML = `<div class="img-fallback-box"><i class="fas fa-newspaper"></i></div>`;
+            const wrap = imgEl.closest(".news-img-wrap");
+            if (wrap) {
+                wrap.className = "news-img-wrap";
+                wrap.innerHTML = `<div class="img-fallback-box"><i class="fas fa-newspaper"></i><span>फोटो उपलब्ध नाही</span></div>`;
+            }
         }
 
         function checkCardPortrait(imgEl, category) {
             if (imgEl.naturalHeight >= imgEl.naturalWidth * 0.95) {
                 const wrap = imgEl.closest(".news-img-wrap");
                 if (!wrap) return;
+
                 const specialMap = {
                     "वाढदिवस": { theme: "theme-birthday", badge: "🎂 शुभेच्छा", title: "Happy Birthday" },
                     "अभिनंदन वार्ता": { theme: "theme-congrats", badge: "🎉 गौरवास्पद", title: "हार्दिक अभिनंदन" },
                     "निधन वार्ता": { theme: "theme-condolence", badge: "🙏 दुःखद", title: "भावपूर्ण श्रद्धांजली" }
                 };
+
                 if (specialMap[category]) {
                     const sp = specialMap[category];
                     wrap.classList.add("special-split", sp.theme);
@@ -964,208 +531,91 @@
             }
         }
 
-        /* ================= 1. HERO 3-COLUMN ================= */
-        function renderHeroSection() {
-            const box = document.getElementById("heroSection");
-            if (!masterNewsList.length) {
-                box.innerHTML = `<div class="loading-box">अजून कोणत्याही बातम्या प्रकाशित झालेल्या नाहीत.</div>`;
-                return;
-            }
-            const top3 = masterNewsList.slice(0, 3);
-            box.innerHTML = `<div class="hero-grid">${top3.map(n => {
-                const imgHtml = n.featuredImage
-                    ? `<img src="${n.featuredImage}" alt="News" onerror="handleImgError(this)">`
-                    : `<div class="img-fallback-box"><i class="fas fa-newspaper"></i></div>`;
-                return `
-                    <a href="news?date=${n.date}&id=${n.id}" class="hero-card">
-                        <div class="hero-img-box">${imgHtml}</div>
-                        <div class="hero-overlay-card">
-                            <div class="hero-cat-pill">${n.category || "ताजी बातमी"}</div>
-                            <h2 class="hero-title">${n.title}</h2>
-                            <div class="hero-meta"><i class="far fa-calendar-alt"></i> ${formatDateDisplay(n.date)} ${n.time ? "• " + n.time : ""}</div>
-                        </div>
-                    </a>`;
-            }).join("")}</div>`;
-        }
-
-        /* ================= 2. DARK LOCAL SLIDER ================= */
-        function generateLocalSliderHTML() {
-            const slider = document.getElementById("localNewsSlider");
-            let html = "", count = 0;
-            for (let i = 0; i < 5; i++) {
-                const d = new Date(); d.setDate(d.getDate() - i);
-                const yyyy = d.getFullYear();
-                const mm = String(d.getMonth() + 1).padStart(2, "0");
-                const dd = String(d.getDate()).padStart(2, "0");
-                const dateKey = `${yyyy}-${mm}-${dd}`;
-
-                if (masterNewsList.some(n => n.date === dateKey && isLocalNews(n))) {
-                    count++;
-                    const mrLabel = i === 0 ? "आजच्या सर्व बातम्या" : (i === 1 ? "कालच्या सर्व बातम्या" : `${d.getDate()} ${mrMonths[d.getMonth()]} च्या बातम्या`);
-                    const displayDate = `${d.getDate()} ${mrMonths[d.getMonth()]} ${yyyy}`;
-                    html += `
-                        <a href="local.html?date=${dateKey}" class="dark-cat-card">
-                            <div class="dark-cat-top">
-                                <span>${displayDate}</span>
-                                <i class="far fa-newspaper"></i>
-                            </div>
-                            <div class="dark-cat-bottom">${mrLabel}</div>
-                        </a>`;
-                }
-            }
-            if (count > 0) {
-                slider.innerHTML = html;
-                document.getElementById("localSliderSection").style.display = "block";
-            }
-        }
-
-        /* ================= 3. CIRCULAR CHOICE ROW (01–04) ================= */
-        function renderCircleChoiceSection() {
-            const specialNews = masterNewsList.filter(n => !isLocalNews(n));
-            const picks = (specialNews.length >= 4 ? specialNews : masterNewsList.slice(3)).slice(0, 4);
-            if (!picks.length) return;
-
-            document.getElementById("circleChoiceGrid").innerHTML = picks.map((n, i) => {
-                const num = String(i + 1).padStart(2, "0");
-                const imgSrc = n.featuredImage || "";
-                const imgEl = imgSrc
-                    ? `<img src="${imgSrc}" alt="News" loading="lazy" onerror="handleImgError(this)">`
-                    : `<div class="img-fallback-box" style="border-radius:50%;"><i class="fas fa-newspaper"></i></div>`;
-                return `
-                    <a href="news?date=${n.date}&id=${n.id}" class="circle-card">
-                        <div class="circle-img-wrap">
-                            ${imgEl}
-                            <span class="circle-num-badge">${num}</span>
-                        </div>
-                        <div class="circle-title">${n.title}</div>
-                        <div class="circle-cat">${n.category || "विशेष"}</div>
-                    </a>`;
-            }).join("");
-            document.getElementById("circleChoiceSection").style.display = "block";
-        }
-
-        /* ================= 4. MAGAZINE 2-COLUMN LAYOUT ================= */
-        function buildRecentLocalCard(news) {
-            const safeCat = (news.category || "").replace(/'/g, "");
-            const p = (news.date || "").split("-");
-            const dayNum = p[2] || "";
-            const monName = p[1] ? (mrShortMonths[parseInt(p[1], 10) - 1] || "") : "";
-
-            const imgCode = news.featuredImage
-                ? `<div class="recent-img-wrap news-img-wrap"><img src="${news.featuredImage}" alt="News" loading="lazy" onload="checkCardPortrait(this, '${safeCat}')" onerror="handleImgError(this)"></div>`
-                : `<div class="recent-img-wrap news-img-wrap"><div class="img-fallback-box"><i class="fas fa-newspaper"></i></div></div>`;
-
-            return `
-                <a href="news?date=${news.date}&id=${news.id}" class="recent-card">
-                    <div class="recent-date-col">
-                        <div class="recent-date-day">${dayNum}</div>
-                        <div class="recent-date-mon">${monName}</div>
-                    </div>
-                    ${imgCode}
-                    <div class="recent-body">
-                        <span class="recent-cat">${news.category || "स्थानिक"}</span>
-                        <h3 class="recent-title">${news.title}</h3>
-                        ${news.summary ? `<p class="recent-summary">${news.summary}</p>` : ""}
-                        <div class="recent-time"><i class="far fa-clock"></i> ${formatDateDisplay(news.date)} ${news.time ? "• " + news.time : ""}</div>
-                    </div>
-                </a>`;
-        }
-
-        function buildCategoryGridCard(news) {
+        function buildNewsCard(news) {
             const safeCat = (news.category || "").replace(/'/g, "");
             const imgCode = news.featuredImage
-                ? `<div class="news-img-wrap"><img src="${news.featuredImage}" alt="News" loading="lazy" onload="checkCardPortrait(this, '${safeCat}')" onerror="handleImgError(this)"></div>`
+                ? `<div class="news-img-wrap"><img src="${news.featuredImage}" class="news-img" alt="News" loading="lazy" onload="checkCardPortrait(this, '${safeCat}')" onerror="handleImgError(this)"></div>`
                 : `<div class="news-img-wrap"><div class="img-fallback-box"><i class="fas fa-newspaper"></i></div></div>`;
             return `
-                <a href="news?date=${news.date}&id=${news.id}" class="cat-grid-card">
+                <a href="news?date=${news.date}&id=${news.id}" class="news-card">
                     ${imgCode}
-                    <div class="cat-grid-body">
-                        <h3 class="cat-grid-title">${news.title}</h3>
-                        <div class="cat-grid-date"><i class="far fa-calendar-alt"></i> ${formatDateDisplay(news.date)} ${news.time ? "• " + news.time : ""}</div>
+                    <div class="news-content">
+                        <h3 class="news-title">${news.title}</h3>
+                        <div class="news-date"><i class="far fa-calendar-alt"></i> ${formatDateDisplay(news.date)} ${news.time ? "• " + news.time : ""}</div>
                     </div>
                 </a>`;
         }
 
-        function renderMagazineLayout() {
-            if (!masterNewsList.length) return;
-            document.getElementById("magazineLayout").style.display = "grid";
+        function generateDynamicCategoriesLayout() {
+            const container = document.getElementById("dynamicCategoriesContainer");
+            if (!masterNewsList.length) {
+                container.innerHTML = `<div class="loading-box">अजून कोणत्याही बातम्या प्रकाशित झालेल्या नाहीत.</div>`;
+                return;
+            }
 
-            const bulletinList = masterNewsList.filter(isLocalNews);
-            const sepMap = {};
-            masterNewsList.forEach(n => {
-                if (!isLocalNews(n)) {
-                    const cat = n.category || "इतर";
-                    if (!sepMap[cat]) sepMap[cat] = [];
-                    sepMap[cat].push(n);
+            const bulletinNewsList = [];
+            const separateCategoriesMap = {};
+            masterNewsList.forEach(news => {
+                const cat = news.category || "इतर";
+                if (isLocalNews(news)) bulletinNewsList.push(news);
+                else {
+                    if (!separateCategoriesMap[cat]) separateCategoriesMap[cat] = [];
+                    separateCategoriesMap[cat].push(news);
                 }
             });
 
-            const inArticleAds = Object.keys(adsConfigData)
-                .filter(k => k.startsWith("Paragraph_") && adsConfigData[k]?.isActive === "Yes" && adsConfigData[k]?.imageOrCode)
-                .sort((a, b) => (adsConfigData[a].order ?? 999) - (adsConfigData[b].order ?? 999))
-                .map(k => adsConfigData[k]);
-
-            let mainHtml = `
-                <section id="bulletinCategorySection">
-                    <div class="ed-sec-head">
-                        <h2><i class="fas fa-newspaper"></i> स्थानिक घडामोडी</h2>
-                        <div class="ed-line"></div>
-                    </div>
-                    <div class="recent-list" id="bulletinNewsGrid"></div>
+            let compiledHtml = `
+                <div class="category-section cat-theme-local" id="bulletinCategorySection">
+                    <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> स्थानिक घडामोडी</div>
+                    <div class="news-grid" id="bulletinNewsGrid"></div>
                     <div class="pagination-area">
                         <button class="pag-btn" id="btnPrevBulletin" onclick="changeBulletinPage(-1)"><i class="fas fa-chevron-left"></i> मागचे</button>
                         <span class="pag-info" id="bulletinPageInfo">Page 1 of 1</span>
                         <button class="pag-btn" id="btnNextBulletin" onclick="changeBulletinPage(1)">पुढचे <i class="fas fa-chevron-right"></i></button>
                     </div>
-                </section>`;
+                </div>`;
 
-            let catIdx = 0;
-            Object.keys(sepMap).forEach(catName => {
-                const list = sepMap[catName];
+            const inArticleAds = Object.keys(adsConfigData)
+                .filter(k => k.startsWith("Paragraph_") && adsConfigData[k].isActive === "Yes")
+                .map(k => adsConfigData[k]);
+
+            let sectionIdx = 0;
+            let pollInjected = false;
+
+            Object.keys(separateCategoriesMap).forEach(catName => {
+                const list = separateCategoriesMap[catName];
                 if (!list.length) return;
-                if (inArticleAds[catIdx]) {
-                    mainHtml += `<div class="ad-banner-top">${formatAdHtml(inArticleAds[catIdx])}</div>`;
+                sectionIdx++;
+                const themeCls = "cat-theme-" + (((sectionIdx - 1) % 4) + 1);
+
+                compiledHtml += `
+                    <div class="category-section ${themeCls}">
+                        <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> ${catName}</div>
+                        <div class="news-grid">${list.slice(0, 6).map(buildNewsCard).join("")}</div>
+                    </div>`;
+
+                if (sectionIdx === 1 && inArticleAds.length > 0) {
+                    compiledHtml += `<div class="ad-banner-top">${formatAdHtml(inArticleAds[0])}</div>`;
                 }
-                catIdx++;
-                mainHtml += `
-                    <section class="cat-block">
-                        <div class="ed-sec-head">
-                            <h2><i class="fas fa-layer-group"></i> ${catName}</h2>
-                            <div class="ed-line"></div>
-                        </div>
-                        <div class="cat-news-grid">${list.slice(0, 4).map(buildCategoryGridCard).join("")}</div>
-                    </section>`;
+                if (sectionIdx === 2 && pollConfigData && pollConfigData.isActive && pollConfigData.showHome) {
+                    compiledHtml += `<div id="dynamicHomePollBoxBlock"></div>`;
+                    pollInjected = true;
+                }
+                if (sectionIdx > 2 && sectionIdx % 2 === 1 && inArticleAds.length > 1) {
+                    const adIdx = Math.min(Math.floor(sectionIdx / 2), inArticleAds.length - 1);
+                    compiledHtml += `<div class="ad-banner-top">${formatAdHtml(inArticleAds[adIdx])}</div>`;
+                }
             });
 
-            document.getElementById("mainNewsColumn").innerHTML = mainHtml;
-            renderPaginatedBulletinGrid(bulletinList);
-
-            // Sidebar: Trending Items (01 - 05)
-            const trending = masterNewsList.slice(0, 5);
-            if (trending.length) {
-                document.getElementById("trendingList").innerHTML = trending.map((n, i) => `
-                    <a href="news?date=${n.date}&id=${n.id}" class="trending-item">
-                        <span class="trend-num">${String(i + 1).padStart(2, "0")}</span>
-                        <div>
-                            <div class="trend-title">${n.title}</div>
-                            <div class="trend-meta">${n.category || "ताजी बातमी"} • ${formatDateDisplay(n.date)}</div>
-                        </div>
-                    </a>`).join("");
-                document.getElementById("trendingWidget").style.display = "block";
+            if (!pollInjected && pollConfigData && pollConfigData.isActive && pollConfigData.showHome) {
+                compiledHtml += `<div id="dynamicHomePollBoxBlock"></div>`;
             }
 
-            // Sidebar: Poll
-            if (pollConfigData && pollConfigData.isActive && pollConfigData.showHome) {
-                const wrap = document.getElementById("sidebarPollWrap");
-                wrap.innerHTML = `<div id="dynamicHomePollBoxBlock"></div>`;
-                initHomePoll(document.getElementById("dynamicHomePollBoxBlock"));
-            }
+            container.innerHTML = compiledHtml;
+            renderPaginatedBulletinGrid(bulletinNewsList);
 
-            // Sidebar: Ad
-            if (inArticleAds.length > 0) {
-                document.getElementById("sidebarAdWrap").innerHTML =
-                    `<div class="ad-banner-top" style="margin:0;">${formatAdHtml(inArticleAds[0])}</div>`;
-            }
+            const pollBox = document.getElementById("dynamicHomePollBoxBlock");
+            if (pollBox) initHomePoll(pollBox);
         }
 
         function renderPaginatedBulletinGrid(list) {
@@ -1177,7 +627,7 @@
             const totalPages = Math.ceil(list.length / bulletinItemsPerPage);
             bulletinPage = Math.max(1, Math.min(bulletinPage, totalPages));
             const start = (bulletinPage - 1) * bulletinItemsPerPage;
-            grid.innerHTML = list.slice(start, start + bulletinItemsPerPage).map(buildRecentLocalCard).join("");
+            grid.innerHTML = list.slice(start, start + bulletinItemsPerPage).map(buildNewsCard).join("");
             document.getElementById("bulletinPageInfo").innerText = `Page ${bulletinPage} of ${totalPages}`;
             document.getElementById("btnPrevBulletin").disabled = bulletinPage === 1;
             document.getElementById("btnNextBulletin").disabled = bulletinPage === totalPages;
@@ -1185,11 +635,12 @@
 
         function changeBulletinPage(delta) {
             bulletinPage += delta;
-            renderPaginatedBulletinGrid(masterNewsList.filter(isLocalNews));
+            const list = masterNewsList.filter(isLocalNews);
+            renderPaginatedBulletinGrid(list);
             document.getElementById("bulletinCategorySection").scrollIntoView({ behavior: "smooth" });
         }
 
-        /* ================= POLL (D1) ================= */
+        /* ================= POLL ================= */
         async function initHomePoll(container) {
             container.className = "poll-box";
             const pollKey = "voted_poll_" + pollConfigData.id;
@@ -1207,7 +658,7 @@
 
         function showPollOptions(container, poll, pollKey) {
             container.innerHTML = `
-                <div class="poll-header"><i class="fas fa-poll-h"></i> आजचा जनमत कौल</div>
+                <div class="poll-header"><i class="fas fa-poll-h"></i> आजचा पोल</div>
                 <div class="poll-question">${poll.question}</div>
                 <div id="pollOptionsArea">
                     ${poll.options.map((opt, idx) => `<button class="poll-opt-btn" onclick="submitVote(${poll.id}, ${idx}, '${pollKey}')">${opt}</button>`).join("")}
@@ -1249,7 +700,7 @@
                     </div>`;
             }).join("");
             container.innerHTML = `
-                <div class="poll-header"><i class="fas fa-poll-h"></i> जनमत कौल - निकाल</div>
+                <div class="poll-header"><i class="fas fa-poll-h"></i> आजचा पोल - निकाल</div>
                 <div class="poll-question">${poll.question}</div>
                 ${rows}
                 <div class="poll-footer">एकूण मते: ${total} | तुमचं मत नोंदवलं गेलं आहे.</div>`;
@@ -1261,9 +712,9 @@
             const drawer = document.getElementById("navDrawer");
             if (open) {
                 overlay.style.display = "block";
-                setTimeout(() => { overlay.style.opacity = "1"; drawer.style.left = "0"; }, 10);
+                setTimeout(() => { overlay.style.opacity = "1"; drawer.style.right = "0"; }, 10);
             } else {
-                drawer.style.left = "-290px";
+                drawer.style.right = "-280px";
                 overlay.style.opacity = "0";
                 setTimeout(() => { overlay.style.display = "none"; }, 300);
             }
