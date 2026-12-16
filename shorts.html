@@ -804,9 +804,12 @@
         let currentSiteName = "महाराष्ट्र LIVE";
         let latestNewsList = [];
 
+        const R2_URL = "https://newsportal-cdn.vedchitra.info"; // तुमचा R2 Custom Domain
+
         async function fetchJson(path) {
             try {
-                const res = await fetch(`${path}?t=${Date.now()}`);
+                const cleanPath = String(path || "").replace(/^\/+/, "");
+                const res = await fetch(`${R2_URL}/${cleanPath}?t=${Date.now()}`);
                 return res.ok ? await res.json() : null;
             } catch { return null; }
         }
