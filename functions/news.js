@@ -19,10 +19,11 @@ export async function onRequestGet(context) {
   }
 
   // ३. त्या तारखेची JSON फाईल व config.json थेट Assets मधून वाचा
+  const r2Base = (env.R2_PUBLIC_URL || "https://newsportal-cdn.vedchitra.info").replace(/\/+$/, "");
   const [yyyy, mm, dd] = dateStr.split("-");
   const [archiveRes, configRes] = await Promise.all([
-    env.ASSETS.fetch(new URL(`/data/archive/${yyyy}/${mm}/${dd}.json`, url.origin)),
-    env.ASSETS.fetch(new URL("/data/config.json", url.origin)),
+    fetch(`${r2Base}/data/archive/${yyyy}/${mm}/${dd}.json`),
+    fetch(`${r2Base}/data/config.json`),
   ]);
 
   let siteName = "महाराष्ट्र LIVE";

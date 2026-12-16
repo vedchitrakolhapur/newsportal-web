@@ -25,9 +25,8 @@ export async function onRequest(context) {
   if (dateStr === todayStr) ogTitle = `आजच्या सर्व बातम्या वाचा (${dateLabel}, ${dayLabel})`;
   else if (dateStr === yestStr) ogTitle = `कालच्या सर्व बातम्या वाचा (${dateLabel}, ${dayLabel})`;
 
-  const owner = env.GITHUB_OWNER || "vedchitrakolhapur";
-  const mediaPrefix = env.MEDIA_REPO_PREFIX || "newsportal-media-";
-  const ogImage = `https://cdn.jsdelivr.net/gh/${owner}/${mediaPrefix}${yyyy}@main/og/${dateStr}.jpg?v=${Math.floor(Date.now() / 60000)}`;
+  const r2Base = (env.R2_PUBLIC_URL || "https://newsportal-cdn.vedchitra.info").replace(/\/+$/, "");
+  const ogImage = `${r2Base}/media/og/${dateStr}.jpg?v=${Math.floor(Date.now() / 60000)}`;
   const ogDesc = `${dateLabel} (${dayLabel}) रोजीच्या आपल्या भागातील संपूर्ण बातम्या एकाच क्लिकवर वाचा.`;
 
   let html = await response.text();

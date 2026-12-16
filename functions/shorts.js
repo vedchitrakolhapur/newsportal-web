@@ -19,9 +19,8 @@ export async function onRequest(context) {
   const ogTitle = `आजच्या ठळक न्यूज शॉर्ट्स वाचा (${dateLabel}, ${dayLabel})`;
   const ogDesc = `${dateLabel} (${dayLabel}) रोजीच्या ताज्या बातम्यांचा झटपट सारांश — स्वाईप करा आणि वाचा.`;
 
-  const owner = env.GITHUB_OWNER || "vedchitrakolhapur";
-  const mediaPrefix = env.MEDIA_REPO_PREFIX || "newsportal-media-";
-  const ogImage = `https://cdn.jsdelivr.net/gh/${owner}/${mediaPrefix}${yyyy}@main/og/${yyyy}-shorts.jpg?v=${todayStr}`;
+  const r2Base = (env.R2_PUBLIC_URL || "https://newsportal-cdn.vedchitra.info").replace(/\/+$/, "");
+  const ogImage = `${r2Base}/media/og/${yyyy}-shorts.jpg?v=${todayStr}`;
 
   let html = await response.text();
   html = html

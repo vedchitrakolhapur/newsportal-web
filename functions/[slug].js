@@ -9,9 +9,10 @@ export async function onRequestGet(context) {
     return context.next();
   }
 
+  const r2Base = (env.R2_PUBLIC_URL || "https://newsportal-cdn.vedchitra.info").replace(/\/+$/, "");
   const [pagesRes, configRes, templateRes] = await Promise.all([
-    env.ASSETS.fetch(new URL("/data/pages.json", url.origin)),
-    env.ASSETS.fetch(new URL("/data/config.json", url.origin)),
+    fetch(`${r2Base}/data/pages.json`),
+    fetch(`${r2Base}/data/config.json`),
     env.ASSETS.fetch(new URL("/page.html", url.origin)),
   ]);
 
