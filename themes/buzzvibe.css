@@ -1,5 +1,5 @@
 /* =========================================================
-   THEME: BUZZVIBE (Bold Magazine + 5-Col Strip + What's Hot)
+   THEME: BUZZVIBE (Bold Magazine + 5-Col Strip + Skewed Headers)
 ========================================================= */
 body[data-theme="buzzvibe"] {
     background: #ffffff;
@@ -18,41 +18,70 @@ body[data-theme="buzzvibe"] .logo-text-fallback {
     transform: skewX(-8deg);
     display: inline-block;
 }
-body[data-theme="buzzvibe"] .container {
-    max-width: 1240px;
+body[data-theme="buzzvibe"] .container { max-width: 1240px; }
+
+/* Local Slider & Election Banner (Theme-Matched) */
+body[data-theme="buzzvibe"] .local-slider-section {
+    background: #141926;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+}
+body[data-theme="buzzvibe"] .slider-title {
+    color: #ffffff;
+    font-weight: 800;
+}
+body[data-theme="buzzvibe"] .slider-title i { color: var(--accent, #ff9933); }
+body[data-theme="buzzvibe"] .slider-item {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: 3px solid var(--accent, #ff9933);
+    border-radius: 6px;
+    height: 68px;
+}
+body[data-theme="buzzvibe"] .slider-item:nth-child(even) {
+    background: rgba(255, 255, 255, 0.08);
+    border-bottom-color: var(--primary, #000080);
+}
+body[data-theme="buzzvibe"] .slider-item:hover {
+    background: var(--primary, #000080);
+}
+
+body[data-theme="buzzvibe"] .election-live-banner {
+    background: linear-gradient(135deg, #141926, var(--primary, #000080));
+    border-left: 6px solid #dc2626;
+    border-radius: 8px;
+}
+body[data-theme="buzzvibe"] .election-live-banner .btn-live {
+    background: #dc2626;
+    color: #ffffff;
 }
 
 /* Top 3-Col Asymmetric Hero */
 .buzz-hero-grid {
     display: grid;
-    grid-template-columns: 1.6fr 1fr 290px;
+    grid-template-columns: 1.55fr 1fr 290px;
     gap: 20px;
-    margin-bottom: 26px;
+    margin-bottom: 24px;
     align-items: start;
 }
 
-/* Left Big Hero with White Overlapping Card */
-.buzz-lead-card {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-}
+.buzz-lead-card { display: block; text-decoration: none; color: inherit; }
 .buzz-lead-img {
     width: 100%;
     height: 330px;
-    border-radius: 6px;
+    border-radius: 8px;
     overflow: hidden;
     background: #1e293b;
 }
-.buzz-lead-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: 0.3s; }
-.buzz-lead-card:hover .buzz-lead-img img { transform: scale(1.03); }
 .buzz-lead-box {
     background: #ffffff;
     width: 90%;
-    margin: -64px 0 0 0;
-    padding: 18px 20px 10px 4px;
+    margin: -56px 0 0 0;
+    padding: 16px 18px 8px 4px;
     position: relative;
     z-index: 2;
+    border-radius: 0 8px 0 0;
 }
 .buzz-badge {
     display: inline-block;
@@ -63,14 +92,14 @@ body[data-theme="buzzvibe"] .container {
     padding: 2px 9px;
     border-radius: 3px;
     text-transform: uppercase;
-    margin-bottom: 7px;
+    margin-bottom: 6px;
 }
 .buzz-lead-title {
-    font-size: 27px;
+    font-size: 26px;
     font-weight: 800;
     line-height: 1.28;
     color: #0f172a;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
 }
 .buzz-lead-card:hover .buzz-lead-title { color: var(--primary, #000080); }
 .buzz-lead-summary {
@@ -88,31 +117,25 @@ body[data-theme="buzzvibe"] .container {
 .buzz-mid-card { text-decoration: none; color: inherit; display: block; }
 .buzz-mid-img {
     width: 100%;
-    height: 145px;
-    border-radius: 6px;
+    height: 155px;
+    border-radius: 8px;
     overflow: hidden;
     background: #eef1f6;
     margin-bottom: 8px;
 }
-.buzz-mid-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.buzz-mid-title {
-    font-size: 16px;
-    font-weight: 800;
-    line-height: 1.35;
-    color: #0f172a;
-}
+.buzz-mid-title { font-size: 16px; font-weight: 800; line-height: 1.35; color: #0f172a; }
 .buzz-mid-card:hover .buzz-mid-title { color: var(--primary, #000080); }
 
-/* Right: What's Hot Numbered Squares */
+/* Right: What's Hot */
 .buzz-hot-head {
-    background: #111827;
+    background: #141926;
     color: #ffffff;
     font-size: 14px;
     font-weight: 800;
     padding: 5px 14px;
     display: inline-block;
     transform: skewX(-10deg);
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 .buzz-hot-head span { display: inline-block; transform: skewX(10deg); }
 .buzz-hot-item {
@@ -147,20 +170,19 @@ body[data-theme="buzzvibe"] .container {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 16px;
-    margin: 24px 0;
-    padding-top: 20px;
+    margin: 22px 0;
+    padding-top: 18px;
     border-top: 2px solid #f1f5f9;
 }
 .buzz-five-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; }
 .buzz-five-img {
     width: 100%;
-    height: 135px;
-    border-radius: 6px;
+    height: 145px;
+    border-radius: 8px;
     overflow: hidden;
     background: #eef1f6;
     margin-bottom: 8px;
 }
-.buzz-five-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .buzz-five-title {
     font-size: 14.5px;
     font-weight: 700;
@@ -173,28 +195,57 @@ body[data-theme="buzzvibe"] .container {
 }
 .buzz-five-card:hover .buzz-five-title { color: var(--primary, #000080); }
 
-/* Bold Skewed Category Headers */
+/* Unified Category Sections (Bold BuzzVibe Cards - NOT Classic!) */
 body[data-theme="buzzvibe"] .category-section {
     border: none;
     box-shadow: none;
     background: transparent;
-    padding: 8px 0;
+    padding: 8px 0 20px;
+    border-radius: 0;
 }
 body[data-theme="buzzvibe"] .category-header {
     border-left: none;
-    background: #111827;
+    background: #141926;
     color: #ffffff;
     padding: 6px 18px;
     display: inline-flex;
     transform: skewX(-10deg);
-    font-size: 18px;
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 18px;
 }
 body[data-theme="buzzvibe"] .category-header i { color: var(--accent, #ff9933); }
+body[data-theme="buzzvibe"] .news-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+body[data-theme="buzzvibe"] .news-card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: none;
+    background: transparent;
+}
+body[data-theme="buzzvibe"] .news-card:hover {
+    transform: translateY(-2px);
+    box-shadow: none;
+}
+body[data-theme="buzzvibe"] .news-img-wrap {
+    height: 165px;
+    border-radius: 8px;
+}
+body[data-theme="buzzvibe"] .news-content {
+    padding: 10px 2px 4px;
+}
+body[data-theme="buzzvibe"] .news-title {
+    font-size: 16px;
+    font-weight: 800;
+}
 
 @media (max-width: 1024px) {
     .buzz-hero-grid { grid-template-columns: 1fr 1fr; }
     .buzz-hero-right { grid-column: 1 / -1; }
     .buzz-five-grid { grid-template-columns: repeat(3, 1fr); }
+    body[data-theme="buzzvibe"] .news-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {
     .buzz-hero-grid { grid-template-columns: 1fr; }
@@ -202,4 +253,5 @@ body[data-theme="buzzvibe"] .category-header i { color: var(--accent, #ff9933); 
     .buzz-lead-box { width: 96%; margin-top: -36px; padding: 14px 12px 6px 0; }
     .buzz-lead-title { font-size: 20px; }
     .buzz-five-grid { grid-template-columns: 1fr 1fr; }
+    body[data-theme="buzzvibe"] .news-grid { grid-template-columns: 1fr; }
 }
