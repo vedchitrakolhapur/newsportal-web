@@ -90,20 +90,45 @@ body[data-theme="reporter"] .election-live-banner .btn-live {
     background: #eef1f6;
 }
 
-/* 4-Column Compact Grid under Lead */
+/* Plain Full-Cover Images (No special background, border, or overlay label) */
+body[data-theme="reporter"] .smart-img-box.plain-cover {
+    padding: 0 !important;
+    background: #eef1f6 !important;
+    border: none !important;
+}
+body[data-theme="reporter"] .smart-img-box.plain-cover > img.smart-news-img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: auto !important;
+    object-fit: cover !important;
+    object-position: 50% 15% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* 4-Column Compact Grid under Lead & Category Sections */
 .rep-four-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
 }
-.rep-grid-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+.rep-grid-card {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+}
 .rep-grid-img {
     width: 100%;
-    height: 130px;
-    border-radius: 5px;
+    height: auto;
+    aspect-ratio: 1 / 0.92;
+    border-radius: 6px;
     overflow: hidden;
     background: #eef1f6;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
+    display: block;
 }
 .rep-grid-title {
     font-size: 14.5px;
@@ -116,6 +141,14 @@ body[data-theme="reporter"] .election-live-banner .btn-live {
     overflow: hidden;
 }
 .rep-grid-card:hover .rep-grid-title { color: var(--primary, #000080); }
+.rep-grid-date {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
 
 /* Right Sidebar: Top Headlines 01-05 */
 .rep-side-head {
@@ -144,16 +177,47 @@ body[data-theme="reporter"] .election-live-banner .btn-live {
 .rep-hl-title { font-size: 14.5px; font-weight: 700; line-height: 1.38; color: #0f172a; }
 .rep-hl-item:hover .rep-hl-title { color: var(--primary, #000080); }
 
+/* Sidebar Ad Styling in Reporter Theme */
+body[data-theme="reporter"] .ad-card-slot {
+    margin: 0;
+    padding: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+body[data-theme="reporter"] .ad-card-slot img {
+    max-width: 100%;
+    max-height: 360px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+}
+body[data-theme="reporter"] .rep-top-layout aside .ad-card-slot {
+    margin-top: 16px;
+}
+
 /* Top Stories 3-Col Band */
 .rep-stories-band {
     display: grid;
-    grid-template-columns: 1.25fr 1fr 290px;
+    grid-template-columns: 1.25fr 1fr 300px;
     gap: 22px;
     padding-top: 22px;
     margin-top: 8px;
     border-top: 3px double #cbd5e1;
     margin-bottom: 26px;
     align-items: start;
+}
+.rep-stories-band.no-side {
+    grid-template-columns: 1.25fr 1fr;
+}
+.rep-stories-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+body[data-theme="reporter"] .rep-stories-side .poll-box {
+    margin: 0;
 }
 .rep-story-big { text-decoration: none; color: inherit; display: block; }
 .rep-story-big-img {
@@ -189,7 +253,7 @@ body[data-theme="reporter"] .election-live-banner .btn-live {
 .rep-mid-row-title { font-size: 14px; font-weight: 700; line-height: 1.35; color: #0f172a; }
 .rep-mid-row:hover .rep-mid-row-title { color: var(--primary, #000080); }
 
-/* Unified Category Sections (Editorial Reporter Style - NOT Classic!) */
+/* Unified Category Sections with Sidebar Ad (Matches 4-Col Compact Grid under Lead) */
 body[data-theme="reporter"] .category-section {
     background: #ffffff;
     border: none;
@@ -197,6 +261,7 @@ body[data-theme="reporter"] .category-section {
     border-radius: 0;
     box-shadow: none;
     padding: 18px 0 12px;
+    margin-bottom: 24px;
 }
 body[data-theme="reporter"] .category-header {
     border-left: none;
@@ -207,33 +272,62 @@ body[data-theme="reporter"] .category-header {
     margin-bottom: 16px;
 }
 body[data-theme="reporter"] .category-header i { color: #dc2626; }
-body[data-theme="reporter"] .news-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
+
+.rep-cat-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 26px;
+    align-items: start;
 }
-body[data-theme="reporter"] .news-card {
-    border: none;
-    border-bottom: 1px solid #e2e8f0;
-    border-radius: 0;
-    box-shadow: none;
-    padding-bottom: 8px;
+.rep-cat-layout.no-sidebar {
+    grid-template-columns: 1fr;
 }
-body[data-theme="reporter"] .news-img-wrap {
-    height: 160px;
-    border-radius: 5px;
+.rep-cat-main { min-width: 0; }
+.rep-cat-sidebar {
+    min-width: 0;
+    height: 100%;
 }
-body[data-theme="reporter"] .news-content { padding: 10px 0 4px; }
+.rep-cat-sticky {
+    position: sticky;
+    top: 82px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
 
 @media (max-width: 1024px) {
-    .rep-top-layout { grid-template-columns: 1fr; }
-    .rep-four-grid,
-    body[data-theme="reporter"] .news-grid { grid-template-columns: repeat(2, 1fr); }
+    .rep-top-layout,
+    .rep-cat-layout,
     .rep-stories-band { grid-template-columns: 1fr; }
+    .rep-four-grid { grid-template-columns: repeat(2, 1fr); }
+    .rep-cat-sticky { position: static; }
 }
 @media (max-width: 640px) {
     .rep-lead-split { grid-template-columns: 1fr; }
     .rep-lead-img { height: 215px; order: -1; }
     .rep-lead-title { font-size: 21px; }
-    .rep-four-grid { grid-template-columns: 1fr 1fr; }
-    body[data-theme="reporter"] .news-grid { grid-template-columns: 1fr; }
+    .rep-four-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .rep-grid-title { font-size: 13.5px; }
+}
+
+/* Mobile Landscape: 2 Columns with Square Thumbnails */
+@media (orientation: landscape) and (max-height: 540px) {
+    body[data-theme="reporter"] .rep-top-layout,
+    body[data-theme="reporter"] .rep-cat-layout,
+    body[data-theme="reporter"] .rep-stories-band {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+    body[data-theme="reporter"] .rep-four-grid,
+    body[data-theme="reporter"] .rep-cat-grid,
+    body[data-theme="reporter"] .news-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 16px;
+    }
+    body[data-theme="reporter"] .rep-grid-img,
+    body[data-theme="reporter"] .news-img-wrap {
+        height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+    }
+    .rep-cat-sticky { position: static; }
 }
