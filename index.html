@@ -30,7 +30,7 @@
                 if (t && t !== "classic") {
                     document.documentElement.setAttribute("data-pretheme", t);
                     const link = document.getElementById("dyn-theme-css");
-                    if (link) link.href = "/themes/" + t + ".css?v=3";
+                    if (link) link.href = "/themes/" + t + ".css?v=4";
                 }
             } catch (e) {}
         })();
@@ -258,19 +258,29 @@
         .pag-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
         .pag-info { font-size: 13px; font-weight: bold; color: #475569; }
 
-        /* ================= BOUNDED ADS ================= */
+        /* ================= UNIFORM ADS (Same Width for Vertical, Square & Footer Ads) ================= */
         .ad-banner-top {
-            max-width: 728px;
+            max-width: 300px;
             width: 100%;
             margin: 20px auto;
-            padding: 8px 10px;
+            padding: 8px;
             background: #f8fafc;
-            border-radius: 10px;
+            border-radius: 8px;
             border: 1px solid #e2e8f0;
             text-align: center;
         }
+        .ad-banner-top.wide-banner-ad {
+            max-width: 728px;
+        }
+        .ad-banner-top a,
+        .ad-card-slot a,
+        .news-grid-ad-card a {
+            display: block;
+            width: 100%;
+        }
         .ad-banner-top .ad-lbl,
         .ad-card-slot .ad-lbl,
+        .mobile-inline-ad .ad-lbl,
         .news-grid-ad-card .ad-lbl {
             font-size: 10px;
             color: #94a3b8;
@@ -281,10 +291,10 @@
             font-weight: 700;
         }
         .ad-banner-top img {
+            width: 100%;
             max-width: 100%;
-            max-height: 210px;
-            width: auto;
             height: auto;
+            max-height: none;
             object-fit: contain;
             border-radius: 6px;
             display: block;
@@ -294,7 +304,8 @@
         /* Sidebar / Card-Sized Ad Slot */
         .ad-card-slot {
             width: 100%;
-            margin: 14px 0 0;
+            max-width: 300px;
+            margin: 14px auto 0;
             padding: 8px;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -306,10 +317,10 @@
             justify-content: center;
         }
         .ad-card-slot img {
+            width: 100%;
             max-width: 100%;
-            max-height: 290px;
-            width: auto;
             height: auto;
+            max-height: none;
             object-fit: contain;
             border-radius: 6px;
             display: block;
@@ -573,7 +584,7 @@
                     if (link) link.href = "";
                     return resolve();
                 }
-                const targetHref = `/themes/${themeName}.css?v=3`;
+                const targetHref = `/themes/${themeName}.css?v=4`;
                 if (link.getAttribute("href") === targetHref && link.sheet) {
                     return resolve();
                 }
@@ -783,6 +794,11 @@
                     handleSmartImage(img);
                 }
             });
+            document.querySelectorAll(".ad-banner-top img, .mobile-inline-ad img").forEach(img => {
+                if (img.complete && img.naturalWidth > 0) {
+                    checkAdOrientation(img);
+                }
+            });
         }
 
         function smartImgHtml(news, extraBoxClass = "", eager = false, noFrame = false) {
@@ -804,6 +820,14 @@
                 .map(k => adsConfigData[k]);
         }
 
+        function checkAdOrientation(imgEl) {
+            if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+            const box = imgEl.closest(".ad-banner-top, .mobile-inline-ad");
+            if (box && imgEl.naturalWidth >= imgEl.naturalHeight * 1.8) {
+                box.classList.add("wide-banner-ad");
+            }
+        }
+
         function formatAdHtml(adData) {
             if (!adData || !adData.imageOrCode) return "";
             const val = String(adData.imageOrCode).trim();
@@ -811,9 +835,10 @@
             let linkUrl = (adData.link || "").trim();
             if (/^\+?[0-9\s\-]{10,15}$/.test(linkUrl)) linkUrl = "tel:" + linkUrl.replace(/\s+/g, "");
             const targetAttr = linkUrl.startsWith("tel:") ? "" : 'target="_blank" rel="noopener"';
+            const imgEl = `<img src="${val}" alt="जाहिरात" onload="checkAdOrientation(this)">`;
             return linkUrl
-                ? `<a href="${linkUrl}" ${targetAttr}><img src="${val}" alt="जाहिरात"></a>`
-                : `<img src="${val}" alt="जाहिरात">`;
+                ? `<a href="${linkUrl}" ${targetAttr}>${imgEl}</a>`
+                : imgEl;
         }
 
         function renderBannerAdBox(adData) {
@@ -824,6 +849,11 @@
         function renderCardAdBox(adData) {
             if (!adData) return "";
             return `<div class="ad-card-slot"><div class="ad-lbl">जाहिरात</div>${formatAdHtml(adData)}</div>`;
+        }
+
+        function renderMobileInlineAdBox(adData) {
+            if (!adData) return "";
+            return `<div class="mobile-inline-ad"><div class="ad-lbl">जाहिरात</div>${formatAdHtml(adData)}</div>`;
         }
 
         function renderGridAdCard(adData) {
@@ -1016,7 +1046,7 @@
                                 ${smartImgHtml(lead, "rep-lead-img", true, true)}
                             </a>
                             <div class="rep-four-grid">
-                                ${grid8.map(buildReporterGridCard).join("")}
+                                ${grid8.map((n, idx) => buildReporterGridCard(n) + (ads.length > 0 && idx === 3 && grid8.length > 4 ? renderMobileInlineAdBox(ads[0]) : "")).join("")}
                             </div>
                         </div>
 
@@ -1201,7 +1231,7 @@
                             <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> ${catName}</div>
                             <div class="rep-cat-layout${hasAds ? "" : " no-sidebar"}">
                                 <div class="rep-cat-main">
-                                    <div class="rep-four-grid rep-cat-grid">${list.slice(0, 8).map(buildReporterGridCard).join("")}</div>
+                                    <div class="rep-four-grid rep-cat-grid">${list.slice(0, 8).map((n, idx) => buildReporterGridCard(n) + (hasAds && (idx + 1) % 4 === 0 ? renderMobileInlineAdBox(inArticleAds[(repAdCursor + Math.floor(idx / 4)) % inArticleAds.length]) : "")).join("")}</div>
                                 </div>
                                 ${hasAds ? `<aside class="rep-cat-sidebar"><div class="rep-cat-sticky">${sideAdHtml}</div></aside>` : ""}
                             </div>
@@ -1256,11 +1286,14 @@
 
             const ads = getSortedInArticleAds();
             const isReporter = activeTheme === "reporter";
-            let adCursor = activeTheme === "classic" ? 0 : 1;
+            let adCursor = activeTheme === "classic" ? 0 : (isReporter ? 2 : 1);
             let cardsHtml = "";
             pageItems.forEach((news, idx) => {
                 cardsHtml += isReporter ? buildReporterGridCard(news) : buildNewsCard(news);
-                if (!isReporter && ads.length > 0 && (idx + 1) % 6 === 0 && idx < pageItems.length - 1) {
+                if (isReporter && ads.length > 0 && (idx + 1) % 4 === 0) {
+                    cardsHtml += renderMobileInlineAdBox(ads[adCursor % ads.length]);
+                    adCursor++;
+                } else if (!isReporter && ads.length > 0 && (idx + 1) % 6 === 0 && idx < pageItems.length - 1) {
                     cardsHtml += renderGridAdCard(ads[adCursor % ads.length]);
                     adCursor++;
                 }
