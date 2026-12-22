@@ -30,7 +30,7 @@
                 if (t && t !== "classic") {
                     document.documentElement.setAttribute("data-pretheme", t);
                     const link = document.getElementById("dyn-theme-css");
-                    if (link) link.href = "/themes/" + t + ".css?v=2";
+                    if (link) link.href = "/themes/" + t + ".css?v=3";
                 }
             } catch (e) {}
         })();
@@ -149,7 +149,7 @@
         body[data-theme="classic"] .cat-theme-4 { background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%); border: 1px solid #fecaca; }
         body[data-theme="classic"] .cat-theme-4 .category-header { border-left-color: #dc2626; color: #b91c1c; }
 
-        /* News Cards & Face-Safe Smart Images (Universal across ALL themes) */
+        /* News Cards & Face-Safe Smart Images */
         .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 16px; }
         .news-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.03); display: flex; flex-direction: column; transition: 0.2s; text-decoration: none; color: inherit; }
         .news-card:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.09); }
@@ -172,7 +172,19 @@
             display: block;
         }
 
-        /* Portrait / Square Framed (Rounded Rectangle — Never Crops Faces!) */
+        /* Plain Cover Mode (used in Reporter theme: no special background, border, or overlay label) */
+        .smart-img-box.plain-cover {
+            padding: 0;
+            background: #eef1f6;
+        }
+        .smart-img-box.plain-cover > img.smart-news-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 50% 15%;
+        }
+
+        /* Portrait / Square Framed (Rounded Rectangle — for Classic / Business / BuzzVibe) */
         .smart-img-box.portrait-framed {
             padding: 8px;
             background: linear-gradient(135deg, #0f172a, var(--primary));
@@ -246,7 +258,7 @@
         .pag-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
         .pag-info { font-size: 13px; font-weight: bold; color: #475569; }
 
-        /* ================= BOUNDED ADS (No Full-Width Giant Stretching) ================= */
+        /* ================= BOUNDED ADS ================= */
         .ad-banner-top {
             max-width: 728px;
             width: 100%;
@@ -258,7 +270,8 @@
             text-align: center;
         }
         .ad-banner-top .ad-lbl,
-        .ad-card-slot .ad-lbl {
+        .ad-card-slot .ad-lbl,
+        .news-grid-ad-card .ad-lbl {
             font-size: 10px;
             color: #94a3b8;
             text-transform: uppercase;
@@ -560,7 +573,7 @@
                     if (link) link.href = "";
                     return resolve();
                 }
-                const targetHref = `/themes/${themeName}.css?v=2`;
+                const targetHref = `/themes/${themeName}.css?v=3`;
                 if (link.getAttribute("href") === targetHref && link.sheet) {
                     return resolve();
                 }
@@ -603,7 +616,6 @@
             renderThemeHeroLayout();
             generateDynamicCategoriesLayout();
 
-            // थीम CSS आणि डेटा पूर्णपणे तयार झाल्यावरच Skeleton हटवा
             document.body.classList.remove("is-loading");
             requestAnimationFrame(hydrateRenderedImages);
         })();
@@ -641,7 +653,6 @@
             document.documentElement.style.setProperty("--primary", primaryCol);
             document.documentElement.style.setProperty("--accent", accentCol);
 
-            // पुढील व्हिजिटला झटपट प्री-लोडसाठी कॅश सेव्ह करा
             try {
                 if (!urlTheme) {
                     localStorage.setItem("np_theme_cache", JSON.stringify({
@@ -723,17 +734,17 @@
 
             const wrap = imgEl.closest(".smart-img-box");
             if (wrap) {
-                wrap.className = wrap.className.replace(/(portrait-framed|special-split|special-compact|theme-\w+)/g, "").trim();
+                wrap.className = wrap.className.replace(/\b(portrait-framed|special-split|special-compact|theme-\w+)\b/g, "").trim();
                 wrap.innerHTML = `<div class="img-fallback-box"><i class="fas fa-newspaper"></i><span>फोटो उपलब्ध नाही</span></div>`;
             }
         }
 
         function handleSmartImage(imgEl) {
             if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+            if (imgEl.dataset.noFrame === "1") return;
             if (imgEl.dataset.framedDone === "1") return;
             imgEl.dataset.framedDone = "1";
 
-            // उभी किंवा चौरस इमेज (Portrait / Square) असल्यास चेहरा कापला जाऊ नये म्हणून Rounded Rectangle फ्रेम
             if (imgEl.naturalHeight >= imgEl.naturalWidth * 0.92) {
                 const wrap = imgEl.closest(".smart-img-box");
                 if (!wrap) return;
@@ -774,13 +785,15 @@
             });
         }
 
-        function smartImgHtml(news, extraBoxClass = "", eager = false) {
+        function smartImgHtml(news, extraBoxClass = "", eager = false, noFrame = false) {
             const safeCat = (news?.category || "").replace(/"/g, "&quot;");
             const loadAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+            const frameAttr = noFrame ? 'data-no-frame="1"' : "";
+            const boxCls = noFrame ? `${extraBoxClass} plain-cover` : extraBoxClass;
             if (news && news.featuredImage) {
-                return `<div class="smart-img-box ${extraBoxClass}"><img src="${news.featuredImage}" data-orig-src="${news.featuredImage}" data-cat="${safeCat}" class="smart-news-img" alt="News" ${loadAttr} onload="handleSmartImage(this)" onerror="retryNewsImage(this)"></div>`;
+                return `<div class="smart-img-box ${boxCls}"><img src="${news.featuredImage}" data-orig-src="${news.featuredImage}" data-cat="${safeCat}" ${frameAttr} class="smart-news-img" alt="News" ${loadAttr} onload="handleSmartImage(this)" onerror="retryNewsImage(this)"></div>`;
             }
-            return `<div class="smart-img-box ${extraBoxClass}"><div class="img-fallback-box"><i class="fas fa-newspaper"></i></div></div>`;
+            return `<div class="smart-img-box ${boxCls}"><div class="img-fallback-box"><i class="fas fa-newspaper"></i></div></div>`;
         }
 
         /* ================= ADS & ELECTION BANNER ================= */
@@ -841,6 +854,16 @@
         }
 
         /* ================= THEME-SPECIFIC HERO RENDERERS ================= */
+        function buildReporterGridCard(news) {
+            return `
+                <a href="news?date=${news.date}&id=${news.id}" class="rep-grid-card">
+                    ${smartImgHtml(news, "rep-grid-img", false, true)}
+                    <span class="rep-badge" style="width:fit-content;">${news.category || "बातमी"}</span>
+                    <div class="rep-grid-title">${news.title}</div>
+                    <div class="rep-grid-date"><i class="far fa-calendar-alt"></i> ${formatDateDisplay(news.date)} ${news.time ? "• " + news.time : ""}</div>
+                </a>`;
+        }
+
         function renderThemeHeroLayout() {
             const heroBox = document.getElementById("themeHeroContainer");
             if (!heroBox || activeTheme === "classic" || masterNewsList.length < 3) {
@@ -976,6 +999,9 @@
                 const top5 = list.slice(0, 5);
                 const storyBig = list[9] || list[1];
                 const storyMid = list.slice(10, 14);
+                const hasStoriesPoll = Boolean(pollConfigData && pollConfigData.isActive && pollConfigData.showHome);
+                const storiesSideAd = ads.length > 0 ? ads[1 % ads.length] : null;
+                const hasStoriesSide = hasStoriesPoll || Boolean(storiesSideAd);
 
                 heroBox.innerHTML = `
                     <div class="rep-top-layout">
@@ -987,15 +1013,10 @@
                                     ${lead.summary ? `<p class="rep-lead-summary">${lead.summary}</p>` : ""}
                                     <div class="news-date"><i class="far fa-calendar-alt"></i> ${formatDateDisplay(lead.date)} ${lead.time ? "• " + lead.time : ""}</div>
                                 </div>
-                                ${smartImgHtml(lead, "rep-lead-img", true)}
+                                ${smartImgHtml(lead, "rep-lead-img", true, true)}
                             </a>
                             <div class="rep-four-grid">
-                                ${grid8.map(n => `
-                                    <a href="news?date=${n.date}&id=${n.id}" class="rep-grid-card">
-                                        ${smartImgHtml(n, "rep-grid-img", false)}
-                                        <span class="rep-badge" style="width:fit-content;">${n.category || "बातमी"}</span>
-                                        <div class="rep-grid-title">${n.title}</div>
-                                    </a>`).join("")}
+                                ${grid8.map(buildReporterGridCard).join("")}
                             </div>
                         </div>
 
@@ -1012,9 +1033,9 @@
                         </aside>
                     </div>
                     ${storyBig && storyMid.length ? `
-                        <div class="rep-stories-band">
+                        <div class="rep-stories-band${hasStoriesSide ? "" : " no-side"}">
                             <a href="news?date=${storyBig.date}&id=${storyBig.id}" class="rep-story-big">
-                                ${smartImgHtml(storyBig, "rep-story-big-img", false)}
+                                ${smartImgHtml(storyBig, "rep-story-big-img", false, true)}
                                 <span class="rep-badge">${storyBig.category || "प्रमुख बातमी"}</span>
                                 <div class="rep-story-big-title">${storyBig.title}</div>
                                 ${storyBig.summary ? `<p class="rep-lead-summary">${storyBig.summary}</p>` : ""}
@@ -1029,7 +1050,11 @@
                                         </div>
                                     </a>`).join("")}
                             </div>
-                            <div id="reporterSidePollSlot"></div>
+                            ${hasStoriesSide ? `
+                                <aside class="rep-stories-side">
+                                    <div id="reporterSidePollSlot"></div>
+                                    ${storiesSideAd ? renderCardAdBox(storiesSideAd) : ""}
+                                </aside>` : ""}
                         </div>` : ""}`;
             }
         }
@@ -1106,18 +1131,52 @@
                 }
             });
 
-            let compiledHtml = `
-                <div class="category-section cat-theme-local" id="bulletinCategorySection">
-                    <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> स्थानिक घडामोडी</div>
-                    <div class="news-grid" id="bulletinNewsGrid"></div>
-                    <div class="pagination-area">
-                        <button class="pag-btn" id="btnPrevBulletin" onclick="changeBulletinPage(-1)"><i class="fas fa-chevron-left"></i> मागचे</button>
-                        <span class="pag-info" id="bulletinPageInfo">Page 1 of 1</span>
-                        <button class="pag-btn" id="btnNextBulletin" onclick="changeBulletinPage(1)">पुढचे <i class="fas fa-chevron-right"></i></button>
-                    </div>
-                </div>`;
-
             const inArticleAds = getSortedInArticleAds();
+            const isReporter = activeTheme === "reporter";
+            let repAdCursor = 2; // ads[0] = Top Headlines, ads[1] = Top Stories 3rd Col
+
+            let compiledHtml = "";
+            if (isReporter) {
+                const hasAds = inArticleAds.length > 0;
+                let localSideAdsHtml = "";
+                if (hasAds) {
+                    const ad1 = inArticleAds[repAdCursor % inArticleAds.length];
+                    repAdCursor++;
+                    localSideAdsHtml += renderCardAdBox(ad1);
+                    if (inArticleAds.length > 1 && bulletinNewsList.length > 4) {
+                        const ad2 = inArticleAds[repAdCursor % inArticleAds.length];
+                        repAdCursor++;
+                        localSideAdsHtml += renderCardAdBox(ad2);
+                    }
+                }
+                compiledHtml += `
+                    <section class="category-section rep-cat-section" id="bulletinCategorySection">
+                        <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> स्थानिक घडामोडी</div>
+                        <div class="rep-cat-layout${hasAds ? "" : " no-sidebar"}">
+                            <div class="rep-cat-main">
+                                <div class="rep-four-grid rep-cat-grid" id="bulletinNewsGrid"></div>
+                                <div class="pagination-area">
+                                    <button class="pag-btn" id="btnPrevBulletin" onclick="changeBulletinPage(-1)"><i class="fas fa-chevron-left"></i> मागचे</button>
+                                    <span class="pag-info" id="bulletinPageInfo">Page 1 of 1</span>
+                                    <button class="pag-btn" id="btnNextBulletin" onclick="changeBulletinPage(1)">पुढचे <i class="fas fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+                            ${hasAds ? `<aside class="rep-cat-sidebar"><div class="rep-cat-sticky">${localSideAdsHtml}</div></aside>` : ""}
+                        </div>
+                    </section>`;
+            } else {
+                compiledHtml += `
+                    <div class="category-section cat-theme-local" id="bulletinCategorySection">
+                        <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> स्थानिक घडामोडी</div>
+                        <div class="news-grid" id="bulletinNewsGrid"></div>
+                        <div class="pagination-area">
+                            <button class="pag-btn" id="btnPrevBulletin" onclick="changeBulletinPage(-1)"><i class="fas fa-chevron-left"></i> मागचे</button>
+                            <span class="pag-info" id="bulletinPageInfo">Page 1 of 1</span>
+                            <button class="pag-btn" id="btnNextBulletin" onclick="changeBulletinPage(1)">पुढचे <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>`;
+            }
+
             let sectionIdx = 0;
             let pollInjected = false;
 
@@ -1125,30 +1184,51 @@
             if (repPollSlot && pollConfigData && pollConfigData.isActive && pollConfigData.showHome) {
                 repPollSlot.innerHTML = `<div id="dynamicHomePollBoxBlock"></div>`;
                 pollInjected = true;
+            } else if (repPollSlot) {
+                repPollSlot.style.display = "none";
             }
 
             Object.keys(separateCategoriesMap).forEach(catName => {
                 const list = separateCategoriesMap[catName];
                 if (!list.length) return;
                 sectionIdx++;
-                const themeCls = "cat-theme-" + (((sectionIdx - 1) % 4) + 1);
 
-                compiledHtml += `
-                    <div class="category-section ${themeCls}">
-                        <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> ${catName}</div>
-                        <div class="news-grid">${list.slice(0, 8).map(buildNewsCard).join("")}</div>
-                    </div>`;
+                if (isReporter) {
+                    const hasAds = inArticleAds.length > 0;
+                    const sideAdHtml = hasAds ? renderCardAdBox(inArticleAds[repAdCursor++ % inArticleAds.length]) : "";
+                    compiledHtml += `
+                        <section class="category-section rep-cat-section">
+                            <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> ${catName}</div>
+                            <div class="rep-cat-layout${hasAds ? "" : " no-sidebar"}">
+                                <div class="rep-cat-main">
+                                    <div class="rep-four-grid rep-cat-grid">${list.slice(0, 8).map(buildReporterGridCard).join("")}</div>
+                                </div>
+                                ${hasAds ? `<aside class="rep-cat-sidebar"><div class="rep-cat-sticky">${sideAdHtml}</div></aside>` : ""}
+                            </div>
+                        </section>`;
+                    if (sectionIdx === 2 && !pollInjected && pollConfigData && pollConfigData.isActive && pollConfigData.showHome) {
+                        compiledHtml += `<div id="dynamicHomePollBoxBlock"></div>`;
+                        pollInjected = true;
+                    }
+                } else {
+                    const themeCls = "cat-theme-" + (((sectionIdx - 1) % 4) + 1);
+                    compiledHtml += `
+                        <div class="category-section ${themeCls}">
+                            <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> ${catName}</div>
+                            <div class="news-grid">${list.slice(0, 8).map(buildNewsCard).join("")}</div>
+                        </div>`;
 
-                if (sectionIdx === 1 && inArticleAds.length > 0) {
-                    compiledHtml += renderBannerAdBox(inArticleAds[0]);
-                }
-                if (sectionIdx === 2 && !pollInjected && pollConfigData && pollConfigData.isActive && pollConfigData.showHome) {
-                    compiledHtml += `<div id="dynamicHomePollBoxBlock"></div>`;
-                    pollInjected = true;
-                }
-                if (sectionIdx > 2 && sectionIdx % 2 === 1 && inArticleAds.length > 1) {
-                    const adIdx = Math.min(Math.floor(sectionIdx / 2), inArticleAds.length - 1);
-                    compiledHtml += renderBannerAdBox(inArticleAds[adIdx]);
+                    if (sectionIdx === 1 && inArticleAds.length > 0) {
+                        compiledHtml += renderBannerAdBox(inArticleAds[0]);
+                    }
+                    if (sectionIdx === 2 && !pollInjected && pollConfigData && pollConfigData.isActive && pollConfigData.showHome) {
+                        compiledHtml += `<div id="dynamicHomePollBoxBlock"></div>`;
+                        pollInjected = true;
+                    }
+                    if (sectionIdx > 2 && sectionIdx % 2 === 1 && inArticleAds.length > 1) {
+                        const adIdx = Math.min(Math.floor(sectionIdx / 2), inArticleAds.length - 1);
+                        compiledHtml += renderBannerAdBox(inArticleAds[adIdx]);
+                    }
                 }
             });
 
@@ -1174,13 +1254,13 @@
             const start = (bulletinPage - 1) * bulletinItemsPerPage;
             const pageItems = list.slice(start, start + bulletinItemsPerPage);
 
-            // जाहिराती फुल-विड्थऐवजी ग्रिडमध्ये बातमीच्या आकारात (दर 6 बातम्यांनंतर 1) बसवणे
             const ads = getSortedInArticleAds();
+            const isReporter = activeTheme === "reporter";
             let adCursor = activeTheme === "classic" ? 0 : 1;
             let cardsHtml = "";
             pageItems.forEach((news, idx) => {
-                cardsHtml += buildNewsCard(news);
-                if (ads.length > 0 && (idx + 1) % 6 === 0 && idx < pageItems.length - 1) {
+                cardsHtml += isReporter ? buildReporterGridCard(news) : buildNewsCard(news);
+                if (!isReporter && ads.length > 0 && (idx + 1) % 6 === 0 && idx < pageItems.length - 1) {
                     cardsHtml += renderGridAdCard(ads[adCursor % ads.length]);
                     adCursor++;
                 }
