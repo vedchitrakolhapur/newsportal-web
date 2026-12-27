@@ -19,11 +19,11 @@ export async function onRequest(context) {
     return response;
   }
 
-  // data/config.json वाचणे (Cloudflare Assets मधून अतिशय वेगवान)
+  // data/config.json थेट R2 मधून वाचणे
   let config = null;
   try {
-    const cfgUrl = new URL("/data/config.json", url.origin);
-    const cfgRes = env.ASSETS ? await env.ASSETS.fetch(cfgUrl) : await fetch(cfgUrl);
+    const r2Base = (env.R2_PUBLIC_URL || "https://newsportal-cdn.vedchitra.info").replace(/\/+$/, "");
+    const cfgRes = await fetch(`${r2Base}/data/config.json?t=${Date.now()}`);
     if (cfgRes.ok) {
       config = await cfgRes.json();
     }
