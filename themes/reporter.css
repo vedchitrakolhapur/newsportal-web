@@ -12,32 +12,6 @@ body[data-theme="reporter"] header {
 }
 body[data-theme="reporter"] .container { max-width: 1220px; }
 
-/* Local Slider & Election Banner (Editorial Style) */
-body[data-theme="reporter"] .local-slider-section {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-top: 3px double var(--primary, #000080);
-    border-radius: 4px;
-    box-shadow: none;
-}
-body[data-theme="reporter"] .slider-item {
-    background: var(--primary, #000080);
-    border-radius: 4px;
-    height: 68px;
-}
-body[data-theme="reporter"] .slider-item:nth-child(even) {
-    background: #1e293b;
-    border-bottom: 3px solid var(--accent, #ff9933);
-}
-body[data-theme="reporter"] .election-live-banner {
-    background: var(--primary, #000080);
-    border: 1px solid var(--accent, #ff9933);
-    border-radius: 4px;
-}
-body[data-theme="reporter"] .election-live-banner .btn-live {
-    background: var(--accent, #ff9933);
-    color: #111827;
-}
 
 /* Top Split Editorial + Right Headlines */
 .rep-top-layout {
