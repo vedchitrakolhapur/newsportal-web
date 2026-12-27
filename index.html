@@ -30,7 +30,7 @@
                 if (t && t !== "classic") {
                     document.documentElement.setAttribute("data-pretheme", t);
                     const link = document.getElementById("dyn-theme-css");
-                    if (link) link.href = "/themes/" + t + ".css?v=4";
+                    if (link) link.href = "/themes/" + t + ".css?v=5";
                 }
             } catch (e) {}
         })();
@@ -260,7 +260,7 @@
 
         /* ================= UNIFORM ADS (Same Width for Vertical, Square & Footer Ads) ================= */
         .ad-banner-top {
-            max-width: 300px;
+            max-width: 340px;
             width: 100%;
             margin: 20px auto;
             padding: 8px;
@@ -304,7 +304,7 @@
         /* Sidebar / Card-Sized Ad Slot */
         .ad-card-slot {
             width: 100%;
-            max-width: 300px;
+            max-width: 340px;
             margin: 14px auto 0;
             padding: 8px;
             background: #f8fafc;
@@ -325,6 +325,21 @@
             border-radius: 6px;
             display: block;
             margin: 0 auto;
+        }
+
+        .desktop-only-ad { display: block; width: 100%; }
+        .mobile-only-ad { display: none; width: 100%; }
+        @media (max-width: 1024px) {
+            .desktop-only-ad { display: none !important; }
+            .mobile-only-ad { display: block !important; }
+            .ad-banner-top, .ad-card-slot { max-width: 440px; }
+        }
+        @media (max-width: 640px) {
+            .ad-banner-top, .ad-card-slot { max-width: 100%; padding: 6px; }
+        }
+        @media (orientation: landscape) and (max-height: 540px) {
+            .desktop-only-ad { display: none !important; }
+            .mobile-only-ad { display: block !important; }
         }
 
         /* Inline Grid Ad (Matches News Card Height & Width!) */
@@ -550,6 +565,19 @@
         let pollConfigData = null;
         let activeTheme = "classic";
         let bulletinPage = 1;
+        let desktopAdCursor = 0;
+        let mobileAdCursor = 0;
+        let bulletinMobileAdStart = 0;
+
+        function nextDesktopAd(ads) {
+            if (!ads || !ads.length) return null;
+            return ads[desktopAdCursor++ % ads.length];
+        }
+        function nextMobileAd(ads) {
+            if (!ads || !ads.length) return null;
+            return ads[mobileAdCursor++ % ads.length];
+        }
+
         const bulletinItemsPerPage = 16;
         const bulletinCategories = ["लोकल न्यूज", "स्थानिक", "अपघात", "क्राईम", "वाढदिवस", "अभिनंदन वार्ता", "निधन वार्ता"];
 
@@ -584,7 +612,7 @@
                     if (link) link.href = "";
                     return resolve();
                 }
-                const targetHref = `/themes/${themeName}.css?v=4`;
+                const targetHref = `/themes/${themeName}.css?v=5`;
                 if (link.getAttribute("href") === targetHref && link.sheet) {
                     return resolve();
                 }
@@ -624,6 +652,8 @@
 
             renderBreakingTicker();
             generateLocalSliderHTML();
+            desktopAdCursor = 0;
+            mobileAdCursor = 0;
             renderThemeHeroLayout();
             generateDynamicCategoriesLayout();
 
@@ -953,7 +983,7 @@
                                 </a>`).join("")}
                         </div>
                     </div>
-                    ${ads[0] ? renderBannerAdBox(ads[0]) : ""}
+                    ${ads.length ? renderBannerAdBox(nextDesktopAd(ads)) : ""}
                     ${strip.length ? `
                         <div class="biz-strip-sec">
                             <div class="biz-col-head"><i class="fas fa-bolt"></i> ताज्या घडामोडी</div>
@@ -1006,7 +1036,7 @@
                                     <span class="buzz-num-sq">${i + 1}</span>
                                     <div class="buzz-hot-title">${n.title}</div>
                                 </a>`).join("")}
-                            ${ads[0] ? renderCardAdBox(ads[0]) : ""}
+                            ${ads.length ? renderCardAdBox(nextDesktopAd(ads)) : ""}
                         </div>
                     </div>
                     ${five.length ? `
@@ -1018,7 +1048,7 @@
                                     <div class="buzz-five-title">${n.title}</div>
                                 </a>`).join("")}
                         </div>` : ""}
-                    ${ads[1] ? renderBannerAdBox(ads[1]) : ""}`;
+                    ${ads.length ? renderBannerAdBox(nextDesktopAd(ads)) : ""}`;
                 return;
             }
 
@@ -1030,8 +1060,7 @@
                 const storyBig = list[9] || list[1];
                 const storyMid = list.slice(10, 14);
                 const hasStoriesPoll = Boolean(pollConfigData && pollConfigData.isActive && pollConfigData.showHome);
-                const storiesSideAd = ads.length > 0 ? ads[1 % ads.length] : null;
-                const hasStoriesSide = hasStoriesPoll || Boolean(storiesSideAd);
+                const hasStoriesSide = hasStoriesPoll || ads.length > 0;
 
                 heroBox.innerHTML = `
                     <div class="rep-top-layout">
@@ -1046,7 +1075,7 @@
                                 ${smartImgHtml(lead, "rep-lead-img", true, true)}
                             </a>
                             <div class="rep-four-grid">
-                                ${grid8.map((n, idx) => buildReporterGridCard(n) + (ads.length > 0 && idx === 3 && grid8.length > 4 ? renderMobileInlineAdBox(ads[0]) : "")).join("")}
+                                ${grid8.map((n, idx) => buildReporterGridCard(n) + (ads.length > 0 && idx === 3 && grid8.length > 4 ? renderMobileInlineAdBox(nextMobileAd(ads)) : "")).join("")}
                             </div>
                         </div>
 
@@ -1059,7 +1088,7 @@
                                         <div class="rep-hl-title">${n.title}</div>
                                     </a>`).join("")}
                             </div>
-                            ${ads[0] ? renderCardAdBox(ads[0]) : ""}
+                            ${ads.length ? `<div class="desktop-only-ad">${renderCardAdBox(nextDesktopAd(ads))}</div><div class="mobile-only-ad">${renderCardAdBox(nextMobileAd(ads))}</div>` : ""}
                         </aside>
                     </div>
                     ${storyBig && storyMid.length ? `
@@ -1083,7 +1112,7 @@
                             ${hasStoriesSide ? `
                                 <aside class="rep-stories-side">
                                     <div id="reporterSidePollSlot"></div>
-                                    ${storiesSideAd ? renderCardAdBox(storiesSideAd) : ""}
+                                    ${ads.length ? `<div class="desktop-only-ad">${renderCardAdBox(nextDesktopAd(ads))}</div><div class="mobile-only-ad">${renderCardAdBox(nextMobileAd(ads))}</div>` : ""}
                                 </aside>` : ""}
                         </div>` : ""}`;
             }
@@ -1163,22 +1192,19 @@
 
             const inArticleAds = getSortedInArticleAds();
             const isReporter = activeTheme === "reporter";
-            let repAdCursor = 2; // ads[0] = Top Headlines, ads[1] = Top Stories 3rd Col
 
             let compiledHtml = "";
             if (isReporter) {
                 const hasAds = inArticleAds.length > 0;
                 let localSideAdsHtml = "";
                 if (hasAds) {
-                    const ad1 = inArticleAds[repAdCursor % inArticleAds.length];
-                    repAdCursor++;
-                    localSideAdsHtml += renderCardAdBox(ad1);
+                    localSideAdsHtml += renderCardAdBox(nextDesktopAd(inArticleAds));
                     if (inArticleAds.length > 1 && bulletinNewsList.length > 4) {
-                        const ad2 = inArticleAds[repAdCursor % inArticleAds.length];
-                        repAdCursor++;
-                        localSideAdsHtml += renderCardAdBox(ad2);
+                        localSideAdsHtml += renderCardAdBox(nextDesktopAd(inArticleAds));
                     }
                 }
+                bulletinMobileAdStart = mobileAdCursor;
+                mobileAdCursor += Math.floor(Math.min(bulletinNewsList.length, bulletinItemsPerPage) / 4);
                 compiledHtml += `
                     <section class="category-section rep-cat-section" id="bulletinCategorySection">
                         <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> स्थानिक घडामोडी</div>
@@ -1225,13 +1251,13 @@
 
                 if (isReporter) {
                     const hasAds = inArticleAds.length > 0;
-                    const sideAdHtml = hasAds ? renderCardAdBox(inArticleAds[repAdCursor++ % inArticleAds.length]) : "";
+                    const sideAdHtml = hasAds ? renderCardAdBox(nextDesktopAd(inArticleAds)) : "";
                     compiledHtml += `
                         <section class="category-section rep-cat-section">
                             <div class="category-header"><i class="fa-solid fa-circle-arrow-right"></i> ${catName}</div>
                             <div class="rep-cat-layout${hasAds ? "" : " no-sidebar"}">
                                 <div class="rep-cat-main">
-                                    <div class="rep-four-grid rep-cat-grid">${list.slice(0, 8).map((n, idx) => buildReporterGridCard(n) + (hasAds && (idx + 1) % 4 === 0 ? renderMobileInlineAdBox(inArticleAds[(repAdCursor + Math.floor(idx / 4)) % inArticleAds.length]) : "")).join("")}</div>
+                                    <div class="rep-four-grid rep-cat-grid">${list.slice(0, 8).map((n, idx) => buildReporterGridCard(n) + (hasAds && (idx + 1) % 4 === 0 ? renderMobileInlineAdBox(nextMobileAd(inArticleAds)) : "")).join("")}</div>
                                 </div>
                                 ${hasAds ? `<aside class="rep-cat-sidebar"><div class="rep-cat-sticky">${sideAdHtml}</div></aside>` : ""}
                             </div>
@@ -1249,15 +1275,14 @@
                         </div>`;
 
                     if (sectionIdx === 1 && inArticleAds.length > 0) {
-                        compiledHtml += renderBannerAdBox(inArticleAds[0]);
+                        compiledHtml += renderBannerAdBox(nextDesktopAd(inArticleAds));
                     }
                     if (sectionIdx === 2 && !pollInjected && pollConfigData && pollConfigData.isActive && pollConfigData.showHome) {
                         compiledHtml += `<div id="dynamicHomePollBoxBlock"></div>`;
                         pollInjected = true;
                     }
                     if (sectionIdx > 2 && sectionIdx % 2 === 1 && inArticleAds.length > 1) {
-                        const adIdx = Math.min(Math.floor(sectionIdx / 2), inArticleAds.length - 1);
-                        compiledHtml += renderBannerAdBox(inArticleAds[adIdx]);
+                        compiledHtml += renderBannerAdBox(nextDesktopAd(inArticleAds));
                     }
                 }
             });
@@ -1286,7 +1311,7 @@
 
             const ads = getSortedInArticleAds();
             const isReporter = activeTheme === "reporter";
-            let adCursor = activeTheme === "classic" ? 0 : (isReporter ? 2 : 1);
+            let adCursor = isReporter ? bulletinMobileAdStart : (activeTheme === "classic" ? 0 : 1);
             let cardsHtml = "";
             pageItems.forEach((news, idx) => {
                 cardsHtml += isReporter ? buildReporterGridCard(news) : buildNewsCard(news);
